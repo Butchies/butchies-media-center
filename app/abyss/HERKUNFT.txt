@@ -1,0 +1,4 @@
+Abyss – Theme für die Jellyfin-Weboberfläche
+Quelle: https://github.com/AumGupta/abyss-jellyfin (Commit 2f80917, 29.11.2026)
+Lizenz: MIT (siehe LICENSE), Copyright (c) 2026 Om Gupta. Unverändert übernommen.
+fonts/material-icons-round.woff2: von github.com/marella/material-icons v1.13.12 (Apache-2.0), lokal statt jsdelivr

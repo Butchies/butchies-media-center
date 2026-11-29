@@ -2,6 +2,12 @@
 
 Neueste zuerst.
 
+## 29.11.2026 – Butchies Media Center 3.14.0: Abyss-Theme
+- Das Theme **Abyss** (github.com/AumGupta/abyss-jellyfin, MIT-Lizenz, unverändert übernommen, Ordner `app/abyss/`) ist fest eingebaut: neues Aussehen der Jellyfin-Oberfläche plus „Spotlight“-Laufband auf der Startseite.
+- Die Symbole (Material Icons Round) liegen jetzt auf dem NAS statt aus dem Internet geladen zu werden. Die Schrift „Google Sans“ kommt weiterhin von Google Fonts (ohne Internet: Ersatzschrift).
+- Getestet in der Testumgebung (PC 1440 px und Handy 360 px): Theme aktiv, Spotlight da, Symbole und Bilder laden, keine Fehler.
+- Tipp: In Jellyfin unter Einstellungen → Anzeige das Design **Dark** wählen (Abyss baut darauf auf).
+
 ## 29.11.2026 – Butchies Media Center 3.13.0: zurück auf den Stand von 3.1.0 (Original-Jellyfin-Oberfläche)
 - Auf Wunsch komplett zurückgesetzt auf den Stand von **3.1.0** (18.11.2026, Projekt butchies-raucherstube, Commit 7616a65): eigener Python-Server mit der **originalen Jellyfin-Weboberfläche** (unverändert, GPL; holt der Bau weiterhin aus dem Release von Butchies/jellyfin). Alle Änderungen von 3.2.0 bis 3.12.0 sind damit aus der App entfernt (u. a. eigenes Design, eigener Player, Untertitel, Metadaten/TMDb, Verwaltung im Jellyfin-Dashboard, Einrichtungsassistent). In der Git-Geschichte bleiben sie erhalten.
 - Versionsnummer 3.13.0 statt 3.1.0, damit das WD-Dashboard das Paket als Update annimmt.

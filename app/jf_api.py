@@ -683,11 +683,21 @@ def send_file(h, f, mime, cache='no-store'):
 WEB = None
 
 
+# Abyss theme (MIT, github.com/AumGupta/abyss-jellyfin), shipped unchanged in app/abyss/:
+# /web/abyss/* = theme CSS, /web/ui/* = Spotlight; both are linked into index.html when it is served,
+# so the Jellyfin files themselves stay untouched.
+ABYSS_HEAD = b'<link rel="stylesheet" href="abyss/abyss.css" data-bmc-abyss>'
+ABYSS_BODY = b'<script src="ui/spotlight-loader.js" data-abyss-spotlight></script>'
+
+
 def serve_web(h, rel):
     rel = urllib.parse.unquote(rel or 'index.html')
     if rel in ('', '/'):
         rel = 'index.html'
     root = (S.ROOT / 'jfweb').resolve()
+    if rel.startswith('abyss/') or rel.startswith('ui/'):
+        root = (S.ROOT / 'abyss').resolve()
+        rel = rel[len('abyss/'):] if rel.startswith('abyss/') else rel
     try:
         f = (root / rel).resolve(strict=True)
         if root not in f.parents or not f.is_file():
@@ -704,6 +714,8 @@ def serve_web(h, rel):
     hashed = bool(re.search(r'\.[0-9a-f]{16,}\.', f.name))
     cache = 'public, max-age=31536000, immutable' if hashed else 'no-cache'
     data = f.read_bytes()
+    if rel == 'index.html' and root == (S.ROOT / 'jfweb').resolve() and (S.ROOT / 'abyss' / 'abyss.css').is_file():
+        data = data.replace(b'</head>', ABYSS_HEAD + b'</head>', 1).replace(b'</body>', ABYSS_BODY + b'</body>', 1)
     etag = '"%x-%x"' % (int(f.stat().st_mtime), len(data))
     if h.headers.get('If-None-Match') == etag:
         h.send_response(304); h.send_header('ETag', etag); h.end_headers(); return
