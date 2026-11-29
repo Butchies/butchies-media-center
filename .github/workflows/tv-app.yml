@@ -1,0 +1,50 @@
+# Baut die TV-App „Butchies Media Center“ (Android TV / Fire TV) aus der offiziellen
+# Jellyfin-App für Android TV (GPL-2.0, github.com/jellyfin/jellyfin-androidtv), Version aus tvapp/VERSION,
+# mit den Butchies-Anpassungen aus tvapp/patch.py. Ergebnis: Release „tv-<Version>-…“ mit ButchiesMediaCenterTV.apk
+# (nicht „latest“, damit die WD-App-Releases vorne bleiben).
+name: TV-App bauen
+on:
+  push:
+    branches: [main]
+    paths: ['tvapp/**', '.github/workflows/tv-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version lesen
+        id: v
+        run: echo "ver=$(tr -d ' \n' < tvapp/VERSION)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Jellyfin-TV-App holen und anpassen
+        run: |
+          git clone --depth 1 --branch "v${{ steps.v.outputs.ver }}" https://github.com/jellyfin/jellyfin-androidtv.git atv
+          cd atv
+          # gleicher Signaturschlüssel wie die bisherige Butchies-TV-App → Update ohne Neuinstallation
+          mkdir -p butchies
+          curl -fsSL -o butchies/butchies.jks https://raw.githubusercontent.com/Butchies/jellyfin/tv-app/butchies/butchies.jks
+          python3 ../tvapp/patch.py ../tvapp
+      - uses: gradle/actions/setup-gradle@v4
+      - name: APK bauen
+        run: |
+          cd atv
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease -Pjellyfin.version=${{ steps.v.outputs.ver }}
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n1)
+          ls -la "$APK"
+          cp "$APK" ../ButchiesMediaCenterTV.apk
+          cd .. && sha256sum ButchiesMediaCenterTV.apk > ButchiesMediaCenterTV.apk.sha256
+      - name: Als Release ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="tv-${{ steps.v.outputs.ver }}-$(date -u +%Y%m%d-%H%M)-${{ github.run_number }}"
+          gh release create "$TAG" ButchiesMediaCenterTV.apk ButchiesMediaCenterTV.apk.sha256 --latest=false \
+            --title "Butchies Media Center – TV-App ${{ steps.v.outputs.ver }}" \
+            --notes "TV-App für Android TV / Fire TV (Fire OS). Basiert unverändert auf Jellyfin für Android TV ${{ steps.v.outputs.ver }} (GPL-2.0, https://github.com/jellyfin/jellyfin-androidtv/tree/v${{ steps.v.outputs.ver }}); geändert sind nur Name, Paketname, Signatur und Symbole (tvapp/patch.py). Erkennt selbst, was das Gerät abspielen kann (bis 4K, HDR, HEVC, Ton). Server-Adresse: http://<NAS-IP>:8097"
