@@ -1,0 +1,40 @@
+# Baut die originale Jellyfin-Weboberfläche (jellyfin-web, GPL, unverändert) in der Version aus
+# webui/VERSION und legt sie als Release „webui-<Version>“ ab (nicht „latest“, damit die App-Releases
+# vorne bleiben). build.sh holt sie von dort ins Paket.
+name: Jellyfin-Weboberfläche bauen
+on:
+  push:
+    branches: [main]
+    paths: ['webui/VERSION', '.github/workflows/webui.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version lesen
+        id: v
+        run: echo "ver=$(tr -d ' \n' < webui/VERSION)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: jellyfin-web holen und bauen
+        run: |
+          git clone --depth 1 --branch "v${{ steps.v.outputs.ver }}" https://github.com/jellyfin/jellyfin-web.git jw
+          cd jw
+          npm ci --no-audit --no-fund
+          npm run build:production
+          test -f dist/index.html
+          (cd dist && tar --exclude='*.map' -cJf ../../jellyfin-web-${{ steps.v.outputs.ver }}.tar.xz .)
+          ls -la ../jellyfin-web-*.tar.xz
+      - name: Als Release ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="webui-${{ steps.v.outputs.ver }}"
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" jellyfin-web-${{ steps.v.outputs.ver }}.tar.xz --latest=false \
+            --title "Jellyfin-Weboberfläche ${{ steps.v.outputs.ver }} (unverändert, GPL)" \
+            --notes "Unveränderter Bau von github.com/jellyfin/jellyfin-web Tag v${{ steps.v.outputs.ver }} (GPL-2.0). Quelle: https://github.com/jellyfin/jellyfin-web/tree/v${{ steps.v.outputs.ver }}"
