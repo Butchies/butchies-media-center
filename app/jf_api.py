@@ -1109,13 +1109,39 @@ def send_file(h, f, mime, cache='no-store'):
 WEB = None
 
 
-ABYSS_HEAD = (b'<link rel="stylesheet" href="abyss/abyss.css" data-bmc-abyss>'
-              b'<link rel="stylesheet" href="bmc/bmc-abyss-fix.css" data-bmc-abyss>')
-ABYSS_BODY = (b'<script src="ui/spotlight-loader.js" data-abyss-spotlight></script>'
-              # Wie im echten Jellyfin: das Admin-Dashboard bekommt kein Theme (Abyss gestaltet nur die normale Oberfläche)
-              b'<script>(function(){function f(){var d=/^#\\/(dashboard|configurationpage)/i.test(location.hash||"");'
-              b'document.querySelectorAll("link[data-bmc-abyss]").forEach(function(l){l.disabled=d})}'
-              b'f();addEventListener("hashchange",f);addEventListener("popstate",f);setInterval(f,1000)})();</script>')
+# Zusätzliche Designs (unverändert übernommen), in Jellyfin unter Einstellungen → Anzeige → Design wählbar.
+# id → (Anzeigename, Jellyfin-Grunddesign, Stylesheets). bmcweb/bmc-themes.js schaltet sie je nach Auswahl ein/aus.
+EXTRA_THEMES = {
+    'abyss': ('Abyss', 'dark', ['abyss/abyss.css', 'bmc/bmc-abyss-fix.css']),
+}
+DEFAULT_THEME = 'abyss'
+
+
+def theme_head():
+    links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
+                    for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
+    return (links + '<script src="bmc/bmc-themes.js"></script>').encode()
+
+
+def web_config(data):
+    """config.json der Jellyfin-Oberfläche: Zusatz-Designs in die Design-Liste aufnehmen."""
+    try:
+        cfg = json.loads(data.decode('utf-8'))
+    except ValueError:
+        return data
+    themes = [t for t in cfg.get('themes') or [] if t.get('id') not in EXTRA_THEMES]
+    for tid, (name, base, _f) in EXTRA_THEMES.items():
+        themes.append({'name': name, 'id': tid, 'color': '#000000'})
+    for t in themes:
+        t.pop('default', None)
+        if t['id'] == DEFAULT_THEME:
+            t['default'] = True
+    if not any(t.get('default') for t in themes):
+        for t in themes:
+            if t['id'] == 'dark':
+                t['default'] = True
+    cfg['themes'] = sorted(themes, key=lambda t: t['name'].lower())
+    return json.dumps(cfg, ensure_ascii=False, indent=2).encode('utf-8')
 
 
 def serve_web(h, rel):
@@ -1130,6 +1156,9 @@ def serve_web(h, rel):
         # Abyss-Theme (MIT, unverändert): abyss/… und ui/… (Spotlight) aus dem Ordner abyss/
         root = (S.ROOT / 'abyss').resolve()
         rel = rel[len('abyss/'):] if rel.startswith('abyss/') else rel
+    m = re.fullmatch(r'themes/([a-z0-9]+)/theme\.css', rel)
+    if m and m.group(1) in EXTRA_THEMES and root == (S.ROOT / 'jfweb').resolve():
+        rel = 'themes/%s/theme.css' % EXTRA_THEMES[m.group(1)][1]  # Grunddesign (z. B. Dark) als Basis
     try:
         f = (root / rel).resolve(strict=True)
         if root not in f.parents or not f.is_file():
@@ -1148,8 +1177,11 @@ def serve_web(h, rel):
     hashed = bool(re.search(r'\.[0-9a-f]{16,}\.', f.name))
     cache = 'public, max-age=31536000, immutable' if hashed else 'no-cache'
     data = f.read_bytes()
-    if rel == 'index.html' and root == (S.ROOT / 'jfweb').resolve() and (S.ROOT / 'abyss' / 'abyss.css').is_file():
-        data = data.replace(b'</head>', ABYSS_HEAD + b'</head>', 1).replace(b'</body>', ABYSS_BODY + b'</body>', 1)
+    if root == (S.ROOT / 'jfweb').resolve() and (S.ROOT / 'abyss' / 'abyss.css').is_file():
+        if rel == 'index.html':
+            data = data.replace(b'</head>', theme_head() + b'</head>', 1)
+        elif rel == 'config.json':
+            data = web_config(data)
     etag = '"%x-%x"' % (int(f.stat().st_mtime), len(data))
     if h.headers.get('If-None-Match') == etag:
         h.send_response(304); h.send_header('ETag', etag); h.end_headers(); return

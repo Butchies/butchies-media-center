@@ -3,3 +3,17 @@
   .detailPagePrimaryContainer .mainDetailButtons { flex-wrap: wrap; max-width: 100%; box-sizing: border-box; row-gap: .5em; }
   .detailPagePrimaryContainer .infoWrapper, .detailPagePrimaryContainer .detailPagePrimaryContent { min-width: 0; max-width: 100%; }
 }
+
+/* Design-Auswahl nicht sperren: Abyss ist bei Butchies ein wählbares Design (Einstellungen → Anzeige → Design),
+   man muss jederzeit zu einem anderen Design zurück können. */
+html .selectContainer:has(#selectTheme), html .selectDashboardThemeContainer,
+html .selectContainer:has(#selectTheme option[value="dark"]:checked),
+html .selectContainer:has(#selectDashboardTheme option[value="dark"]:checked) { cursor: auto !important; }
+html .selectContainer #selectTheme, html .selectContainer #selectDashboardTheme { pointer-events: auto !important; opacity: 1 !important; }
+html .selectContainer #selectTheme + .selectArrow, html .selectContainer #selectDashboardTheme + .selectArrow { opacity: 1 !important; }
+html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="theme"]),
+html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="dashboardTheme"]) { cursor: auto !important; }
+html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="theme"]) .MuiInputLabel-root,
+html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="theme"]) .MuiInputBase-root,
+html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="dashboardTheme"]) .MuiInputLabel-root,
+html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="dashboardTheme"]) .MuiInputBase-root { opacity: 1 !important; pointer-events: auto !important; }

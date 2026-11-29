@@ -2,6 +2,12 @@
 
 Neueste zuerst.
 
+## 29.11.2026 – Butchies Media Center 3.17.0: Abyss als wählbares Design
+- **Abyss ist jetzt ein Design in der Jellyfin-Auswahl** (Einstellungen → Anzeige → Design), neben Dark, Light, Apple TV, Blue Radiance, Purple Haze und WMC. Jeder Benutzer wählt selbst; Standard für neue Benutzer/Geräte ist Abyss.
+- Technik: `bmcweb/bmc-themes.js` (eigener Code) erkennt die Auswahl, stellt bei Abyss das nötige Grunddesign „Dark“ ein und schaltet die Abyss-Dateien bzw. das Spotlight ein oder aus; `config.json` der Oberfläche bekommt den Eintrag „Abyss“ (Design-Liste `EXTRA_THEMES` in `jf_api.py`, weitere Designs lassen sich dort ergänzen). Abyss-Dateien selbst unverändert.
+- Abyss sperrt normalerweise die Design-Auswahl; bei Butchies bleibt sie frei, damit man jederzeit wechseln kann (`bmc-abyss-fix.css`).
+- Getestet (PC + Handy, Deutsch): Wechsel Abyss → Dark → Abyss → Blue Radiance, auch nach Neuladen; Dashboard bleibt im Standard-Aussehen.
+
 ## 29.11.2026 – Butchies Media Center 3.16.0: Film-Daten, Abgleich und Verwaltung zurück
 - Unter der originalen Jellyfin-12.4-Oberfläche (mit Abyss) arbeitet wieder der vollständige Server-Teil von 3.12.0 – **ohne** das eigene Butchies-Aussehen, den eigenen Player oder eigene Seiten:
   - **Film-Daten:** Cover, Hintergrundbilder, Logos, Beschreibungen, Altersfreigaben, Bewertungen, Genres, Regie und Schauspieler. Eigene `.nfo`-Dateien und Bilder neben den Filmen haben immer Vorrang; aus dem Internet (themoviedb.org) nur mit eigenem kostenlosem TMDb-Schlüssel (Dashboard → Plugins → TMDb-Metadaten).
