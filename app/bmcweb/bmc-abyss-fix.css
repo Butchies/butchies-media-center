@@ -1,0 +1,5 @@
+/* Butchies-Ergänzung zu Abyss (eigener Code, Abyss selbst bleibt unverändert): auf Handys (≤ 600 px) dürfen die Knöpfe der Film-Seite umbrechen, sonst ragen sie über den Rand. */
+@media (max-width: 600px) {
+  .detailPagePrimaryContainer .mainDetailButtons { flex-wrap: wrap; max-width: 100%; box-sizing: border-box; row-gap: .5em; }
+  .detailPagePrimaryContainer .infoWrapper, .detailPagePrimaryContainer .detailPagePrimaryContent { min-width: 0; max-width: 100%; }
+}

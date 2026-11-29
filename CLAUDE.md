@@ -10,3 +10,4 @@
 - Lokal testen: `BMC_DATA=… BMC_MEDIA=… BMC_PORT=18099 python3 app/server.py`, Playwright + `/usr/bin/google-chrome`, Desktop und Handy (360 px).
 
 - **29.11.2026: App auf Nutzerwunsch auf den Stand von 3.1.0 zurückgesetzt (als 3.13.0).** Quelle von 3.1.0: butchies-raucherstube Commit 7616a65 (`nas/mediacenter/butchiesmediacenter/`). 3.12.0 und alles dazwischen liegen in der Git-Geschichte (Commit 29cac09).
+- **29.11.2026, 3.16.0:** Server-Code wieder = 3.12.0 (Commit 29cac09: jf_meta/jf_admin/jf_subs/…), aber ohne eigene Oberfläche (bmcweb nur noch tmdb-config.html, switch-config.html, bmc-abyss-fix.css; `player_look()`/`x265_helper()` = False). Weboberfläche = jellyfin-web aus `webui/VERSION` (Workflow „Jellyfin-Weboberfläche bauen“ → Release `webui-<Version>`), Abyss-Theme in `app/abyss/` (MIT, unverändert, wird in index.html eingebunden, im Dashboard abgeschaltet).

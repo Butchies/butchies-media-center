@@ -2,6 +2,16 @@
 
 Neueste zuerst.
 
+## 29.11.2026 – Butchies Media Center 3.16.0: Film-Daten, Abgleich und Verwaltung zurück
+- Unter der originalen Jellyfin-12.4-Oberfläche (mit Abyss) arbeitet wieder der vollständige Server-Teil von 3.12.0 – **ohne** das eigene Butchies-Aussehen, den eigenen Player oder eigene Seiten:
+  - **Film-Daten:** Cover, Hintergrundbilder, Logos, Beschreibungen, Altersfreigaben, Bewertungen, Genres, Regie und Schauspieler. Eigene `.nfo`-Dateien und Bilder neben den Filmen haben immer Vorrang; aus dem Internet (themoviedb.org) nur mit eigenem kostenlosem TMDb-Schlüssel (Dashboard → Plugins → TMDb-Metadaten).
+  - **Abgleich:** „Identifizieren“ (⋮ auf der Film-Seite) korrigiert falsche Treffer, „Metadaten aktualisieren“ gleicht neu ab, „Metadaten bearbeiten“ zum Ändern von Hand.
+  - **Verwaltung im Jellyfin-Dashboard:** Benutzer, Bibliotheken, Scans, Branding, Geräte, Aktivitäten.
+  - Untertitel, Wiedergabelisten/Sammlungen, Musik-Künstler, Live-Verbindung (WebSocket).
+- Wiedergabe: reiner Direkt-Stream (das NAS gibt die Originaldatei weiter, rechnet nichts um).
+- Abyss gestaltet nur die normale Oberfläche, das Dashboard bleibt im Jellyfin-Standard (wie im echten Jellyfin). Kleine eigene Ergänzung `bmcweb/bmc-abyss-fix.css`: auf Handys brechen die Knöpfe der Film-Seite um statt über den Rand zu ragen.
+- Getestet (PC + Handy 360/412/768 px, Deutsch, TMDb-Attrappe): Schlüssel eintragen, automatischer Abgleich, Identifizieren, Startseite mit Spotlight, Film-Seite, Bibliothek, Wiedergabe, alle Dashboard-Seiten; Update 3.12.0 → 3.15.0 → 3.16.0 → zurück 3.12.0 mit allen Daten. Echter TMDb-Abruf hier nicht prüfbar (Internet gesperrt).
+
 ## 29.11.2026 – Butchies Media Center 3.15.0: Jellyfin-12-Oberfläche
 - Die Weboberfläche ist jetzt die originale **Jellyfin 12.4** (vorher 10.11.11), unverändert (GPL). Damit gibt es die neue **„Modern“-Oberfläche** von Jellyfin 12; die alte Ansicht lässt sich unter Einstellungen → Anzeige → Anzeigemodus „Desktop (Legacy)“ weiter wählen.
 - Abyss-Theme bleibt eingebaut und gestaltet beide Ansichten.

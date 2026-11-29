@@ -280,7 +280,7 @@ def _mp4_details(f, out):
         return
 
 
-INFO, TIMESCALE, DURATION, CODEC_ID, LANGUAGE, NAME, FLAG_DEFAULT = 0x1549A966, 0x2AD7B1, 0x4489, 0x86, 0x22B59C, 0x536E, 0x88
+INFO, TIMESCALE, DURATION, CODEC_ID, LANGUAGE, NAME, FLAG_DEFAULT, FLAG_FORCED = 0x1549A966, 0x2AD7B1, 0x4489, 0x86, 0x22B59C, 0x536E, 0x88, 0x55AA
 
 
 def _mkv_details(f, out):
@@ -323,6 +323,8 @@ def _mkv_details(f, out):
                                     st['title'] = txt
                             elif c2 == FLAG_DEFAULT:
                                 st['default'] = bool(_uint(f, cs, ce))
+                            elif c2 == FLAG_FORCED:
+                                st['forced'] = bool(_uint(f, cs, ce))
                         if st['type']:
                             out['streams'].append(st)
             if dur:
