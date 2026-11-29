@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 29.11.2026 – Butchies Media Center 3.19.0: Abyss-Voreinstellungen
+- **Startseite** wie von Abyss empfohlen: Weiterschauen, Als Nächstes, Meine Medien, Zuletzt hinzugefügt (Rest „Keine“). Gilt für alle, die die Startseite noch nicht selbst eingestellt haben; eigene Auswahl unter Einstellungen → Startseite bleibt erhalten (`HOME_SECTIONS` in `jf_api.py`).
+- **Hintergründe** (Einstellungen → Anzeige) sind voreingestellt an (`bmcweb/bmc-defaults.js`, wird im Browser gespeichert; nur gesetzt, wenn dort noch nichts eingestellt ist – wer sie ausschaltet, behält „aus“).
+- Das offizielle Abyss-Installationsskript wird nicht gebraucht (und soll auf dem NAS nicht laufen: es zielt standardmäßig auf Port 8096 = Emby).
+
 ## 29.11.2026 – Butchies Media Center 3.18.0: Dashboard-Seitenleiste repariert, Links bei den IDs
 - **Fehler behoben:** Wer per Klick aus der normalen Oberfläche ins Dashboard ging, hatte dort noch Abyss aktiv – die Seitenleiste wurde zum schwebenden Fenster und schloss sich nach der Auswahl nicht. Grund: die Jellyfin-Oberfläche wechselt Seiten per `history.pushState`, das wurde nicht bemerkt. `bmc-themes.js` fängt das jetzt ab (plus Prüfung alle 0,5 s). Getestet: Dashboard per Klick → Standard-Aussehen, schmale Ansicht → Seitenleiste schließt nach der Auswahl, zurück → Abyss wieder an.
 - **Neu:** Unter den ID-Feldern (TheMovieDb, IMDb, TheTVDB) in „Identifizieren“ und „Metadaten bearbeiten“ steht ein Link (`bmcweb/bmc-links.js`): leeres Feld → Suche nach dem Namen auf der jeweiligen Seite, ausgefülltes Feld → direkt zur Seite des Films/der Serie. Öffnet in neuem Tab.

@@ -1120,7 +1120,8 @@ DEFAULT_THEME = 'abyss'
 def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
-    return (links + '<script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>').encode()
+    return (links + '<script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>'
+                    '<script defer src="bmc/bmc-defaults.js"></script>').encode()
 
 
 def web_config(data):
@@ -2212,6 +2213,12 @@ def notify_userdata(cat, user_id, jids):
         print('JF Live-Meldung:', type(e).__name__, str(e)[:120], flush=True)
 
 
+# Startseite wie von Abyss empfohlen: Weiterschauen, Als Nächstes, Meine Medien, Zuletzt hinzugefügt.
+# Voreinstellung für alle, die die Startseite noch nicht selbst eingestellt haben (Einstellungen → Startseite).
+HOME_SECTIONS = dict([('homesection0', 'resume'), ('homesection1', 'nextup'), ('homesection2', 'smalllibrarytiles'),
+                      ('homesection3', 'latestmedia')] + [('homesection%d' % i, 'none') for i in range(4, 10)])
+
+
 def display_prefs(h, method, user, pref_id, q):
     client = (q.get('client') or 'emby')[:40]
     if method == 'POST':
@@ -2227,11 +2234,13 @@ def display_prefs(h, method, user, pref_id, q):
             d = json.loads(r[0])
             if pref_id == 'usersettings' and isinstance(d.get('CustomPrefs'), dict):
                 d['CustomPrefs'].setdefault('skipForwardLength', '10000')  # wie Emby: 10 s vor (änderbar in den Einstellungen)
+                for k, v in HOME_SECTIONS.items():  # nur fehlende Abschnitte ergänzen – eigene Auswahl bleibt
+                    d['CustomPrefs'].setdefault(k, v)
             return J(h, d)
         except ValueError:
             pass
     if pref_id == 'usersettings':
-        return J(h, {'Id': pref_id, 'SortBy': 'SortName', 'RememberIndexing': False, 'CustomPrefs': {'skipForwardLength': '10000'},
+        return J(h, {'Id': pref_id, 'SortBy': 'SortName', 'RememberIndexing': False, 'CustomPrefs': dict(HOME_SECTIONS, skipForwardLength='10000'),
                      'ScrollDirection': 'Horizontal', 'ShowBackdrop': True, 'RememberSorting': False, 'SortOrder': 'Ascending',
                      'ShowSidebar': False, 'Client': client})
     return J(h, {'Id': pref_id, 'SortBy': 'SortName', 'RememberIndexing': False, 'PrimaryImageHeight': 250, 'PrimaryImageWidth': 250,
