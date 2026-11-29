@@ -17,7 +17,7 @@ TLS_KEY=os.environ.get('BMC_TLS_KEY','')
 SETUP_CODE_FILE=Path(os.environ.get('BMC_SETUP_CODE_FILE',str(MEDIA/'Butchies_Media_Center_Einrichtungscode.txt')))
 setup_code_hash=None
 setup_lock=threading.Lock()
-VERSION='3.12.0'
+VERSION='3.13.0'
 # Explicit host allowlist for a future trusted TLS reverse proxy.
 # Empty by default: no LAN hostname is trusted implicitly.
 EXTRA_HOSTS=frozenset(x.strip().lower() for x in os.environ.get('BMC_ALLOWED_HOSTS','').split(',') if x.strip())
@@ -71,8 +71,12 @@ def init():
   c.execute('CREATE TABLE IF NOT EXISTS libraries (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE, category TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1, position INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0)')
   c.execute('CREATE TABLE IF NOT EXISTS library_folders (library_id INTEGER NOT NULL, path TEXT NOT NULL, PRIMARY KEY(library_id,path))')
   if not c.execute("SELECT 1 FROM settings WHERE key='libraries_migrated'").fetchone():
-   # Nutzerwunsch 19.11.2026: keine automatische Bibliothek über den ganzen Medienordner –
-   # der Nutzer bestimmt selbst, welche Ordner freigegeben werden (Dashboard → Bibliotheken).
+   # Migration from the single-root model: one mixed library over the whole media folder,
+   # so behaviour stays exactly as before. Runs once; deleting all libraries later is respected.
+   if not c.execute('SELECT 1 FROM libraries').fetchone():
+    now=int(time.time())
+    c.execute("INSERT INTO libraries(name,category,enabled,position,created,updated) VALUES('Mediathek','mixed',1,0,?,?)",(now,now))
+    c.execute("INSERT INTO library_folders(library_id,path) VALUES(?, '')",(c.execute('SELECT last_insert_rowid()').fetchone()[0],))
    c.execute("INSERT INTO settings(key,value) VALUES('libraries_migrated','1')")
   default=c.execute('SELECT MIN(id) FROM libraries').fetchone()[0]
   if default is not None:c.execute('UPDATE media SET library_id=? WHERE library_id IS NULL',(default,))
@@ -204,8 +208,7 @@ def validate_library(c,data,library_id=None):
   if other['name'].lower()==name.lower():raise ValueError('NAME_EXISTS')
   for theirs in other['folders']:
    for mine in clean:
-    # Wie Jellyfin: ein Unterordner darf eine eigene Bibliothek sein (die genauere gewinnt), nur derselbe Ordner nicht.
-    if mine==theirs:raise ValueError('FOLDER_USED:'+other['name'])
+    if folders_overlap(mine,theirs):raise ValueError('FOLDER_USED:'+other['name'])
  return name,category,sorted(clean),enabled
 def prune_library_index(c,library_id,category,folders):
  """Drop index rows (never files) of a library that are no longer inside its folders or no
@@ -408,15 +411,12 @@ def scan(trigger='manual',allow_mass_removal=False):
     if folder and (top.is_symlink() or not top.is_dir()):
      # A library folder that vanished counts as a read error: nothing is removed.
      walk_errors.append(OSError(2,'Bibliotheksordner fehlt',str(top)));continue
-    walks.append((library,top,folder))
-  # Ordner, die einer anderen (genaueren) Bibliothek gehören, überspringt die äußere Bibliothek.
-  all_folders=[(f,l['id']) for l in libraries for f in l['folders']]
+    walks.append((library,top))
   last_commit=time.monotonic()
-  for library,top,folder in walks:
+  for library,top in walks:
    extensions=category_extensions(library['category'])
-   inner={str(MEDIA/f) for f,i in all_folders if i!=library['id'] and f!=folder and (folder=='' or f.startswith(folder+'/'))}
    for base,dirs,files in os.walk(str(top),onerror=walk_errors.append):
-    dirs[:]=[d for d in dirs if not d.startswith('.') and not (Path(base)/d).is_symlink() and str(Path(base)/d) not in inner]
+    dirs[:]=[d for d in dirs if not d.startswith('.') and not (Path(base)/d).is_symlink()]
     for name in files:
      path=Path(base)/name
      if path.suffix.lower() not in extensions or path.is_symlink():continue
@@ -438,7 +438,7 @@ def scan(trigger='manual',allow_mass_removal=False):
   missing=[ident for (ident,) in c.execute('SELECT id FROM media WHERE library_id IN ('+marks+')',scanned_ids).fetchall() if ident not in seen]
   total=c.execute('SELECT COUNT(*) FROM media WHERE library_id IN ('+marks+')',scanned_ids).fetchone()[0]
   if not libraries:
-   warning='Keine aktive Bibliothek. Lege unter Dashboard › Bibliotheken eine Bibliothek an.'
+   warning='Keine aktive Bibliothek. Lege unter Einstellungen › Mediathek eine Bibliothek an.'
   if missing:
    if walk_errors:
     warning='Einige Ordner waren nicht lesbar. '+str(len(missing))+' fehlende Einträge wurden vorsichtshalber nicht entfernt.'
@@ -493,18 +493,6 @@ def device_label(user_agent):
  platform='Android' if 'Android' in ua else 'iPhone/iPad' if ('iPhone' in ua or 'iPad' in ua) else 'Windows' if 'Windows' in ua else 'Mac' if 'Macintosh' in ua else 'Linux' if 'Linux' in ua else 'Gerät'
  return platform+' · '+browser
 
-TRUSTED_PROXIES=('127.0.0.1','::1','::ffff:127.0.0.1')
-def client_ip(handler):
- """Echte Adresse des Zuschauers. Kommt die Anfrage über den eigenen HTTPS-Proxy (Apache auf dem NAS,
- für Zugriff von unterwegs), steht sie in X-Forwarded-For (letzter Eintrag = vom Proxy angehängt)."""
- ip=handler.client_address[0]
- if ip in TRUSTED_PROXIES:
-  fwd=(handler.headers.get('X-Forwarded-For') or '').split(',')
-  last=fwd[-1].strip() if fwd and fwd[-1].strip() else ''
-  if last:return last
- return ip
-def via_proxy(handler):
- return handler.client_address[0] in TRUSTED_PROXIES and bool((handler.headers.get('X-Forwarded-For') or '').strip())
 def host_allowed(host,server_port):
  host=(host or '').strip().lower()
  port=str(server_port)
@@ -834,7 +822,7 @@ class Handler(BaseHTTPRequestHandler):
    if not updater.start(DATA,ROOT,version):return self.send(409,json.dumps({'error':'UPDATE_RUNNING','message':'Ein Update läuft bereits.'}))
    return self.send(202,json.dumps({'job':updater.read_status(DATA)}))
   if p=='/api/account/setup':
-   client=client_ip(self);now=time.monotonic()
+   client=self.client_address[0];now=time.monotonic()
    with login_lock:
     hits=[t for t in login_attempts.get('setup:'+client,[]) if now-t<300]
     if len(hits)>=10:return self.send(429,'{"error":"RATE_LIMITED"}',extra={'Retry-After':'300'})
@@ -856,7 +844,7 @@ class Handler(BaseHTTPRequestHandler):
   if p=='/api/account/login':
    data=self.payload() or {}
    name=str(data.get('username',''))[:64];password=str(data.get('password',''))[:256]
-   client=client_ip(self)
+   client=self.client_address[0]
    now=time.monotonic()
    with login_lock:
     if len(login_attempts)>512:
@@ -875,7 +863,7 @@ class Handler(BaseHTTPRequestHandler):
    if not self.authorized():return self.send(401,'{"error":"AUTH_REQUIRED"}')
    return self.send(200,json.dumps({'code':accounts.pair_start(),'expires_in':180}))
   if p=='/api/pair/redeem':
-   client=client_ip(self);now=time.monotonic()
+   client=self.client_address[0];now=time.monotonic()
    with login_lock:
     hits=[t for t in login_attempts.get('pair:'+client,[]) if now-t<300]
     if len(hits)>=10:return self.send(429,'{"error":"RATE_LIMITED"}',extra={'Retry-After':'300'})
@@ -1061,9 +1049,7 @@ class MediaServer(ThreadingHTTPServer):
   try:first=request.recv(1,socket.MSG_PEEK)
   except OSError:return
   if not first:return
-  # Klartext-HTTP: wie bei Jellyfin direkt bedienen (Jellyfin-Apps auf Handy/TV akzeptieren kein selbst
-  # ausgestelltes Zertifikat). Browser nutzen weiter https://. Nur im Heimnetz verwenden.
-  if first!=b'\x16':return super().finish_request(request,client_address)
+  if first!=b'\x16':return redirect_plain_http(request,self.server_port)
   secure=self.tls_context.wrap_socket(request,server_side=True)
   try:self.RequestHandlerClass(secure,client_address,self)
   finally:

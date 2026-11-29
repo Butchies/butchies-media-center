@@ -8,3 +8,5 @@
 - Einschränkungen (z. B. Firefox kann x265/DTS/AC3 nicht) dem Nutzer immer sofort klar sagen.
 - Ablauf: Änderung in `app/` → Versionsnummer in `app/apkg.rc`, `app/apkg.xml`, `app/server.py` erhöhen → Eintrag oben in `CHANGELOG.md` → push auf `main` → Workflow „WD-App bauen“ legt die `.bin` unter Releases ab. Nutzer installiert selbst (WD-Dashboard → Apps → Manuell installieren). Neue Versionen erst nach komplett abgeschlossener Phase.
 - Lokal testen: `BMC_DATA=… BMC_MEDIA=… BMC_PORT=18099 python3 app/server.py`, Playwright + `/usr/bin/google-chrome`, Desktop und Handy (360 px).
+
+- **29.11.2026: App auf Nutzerwunsch auf den Stand von 3.1.0 zurückgesetzt (als 3.13.0).** Quelle von 3.1.0: butchies-raucherstube Commit 7616a65 (`nas/mediacenter/butchiesmediacenter/`). 3.12.0 und alles dazwischen liegen in der Git-Geschichte (Commit 29cac09).
