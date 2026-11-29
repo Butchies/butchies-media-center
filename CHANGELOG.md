@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 29.11.2026 – Butchies Media Center 3.20.1: Seiten bleiben nicht mehr beim Ladekreis hängen
+- **Fehler behoben (Rückmeldung vom Handy):** Seiten der Jellyfin-12-Oberfläche blieben mit Ladekreis und leerer Leiste hängen. Ursachen: (1) Für unbekannte Einträge antwortete der Server bei `/Items/{id}/Ancestors` mit einer Fehlermeldung statt einer Liste → Absturz in der Kopfzeile („w.find is not a function“). (2) Genres und Studios gab es nicht als eigene Einträge → die Genre-Seite (z. B. „Drama“ auf der Film-Seite antippen) lud ewig.
+- Jetzt: Listen-Anfragen liefern immer eine (ggf. leere) Liste; Genres/Studios sind als Einträge abrufbar (`tag_entities`), Filter `GenreIds`/`StudioIds` funktionieren. Unbekannte Einträge werden im Protokoll als „JF unbekannt“ notiert.
+- Getestet: Genre-Seite „Drama“ am Handy und PC (alte Version: Ladekreis für immer, neue: Liste mit dem Film), unbekannte ID ohne Absturz.
+
 ## 29.11.2026 – Butchies Media Center 3.20.0: Butchies-Logo, Start-Animation, Bilder neben den Filmen, Metadaten-Übersicht
 - **Butchies-Logo statt Jellyfin-Logo:** drei Leuchtringe mit Play-Knopf und Klangwellen (Ocean-Blau) in Kopfzeile, Dashboard, Anmeldeseite (großes Logo über dem Anmeldefeld), Browser-Tab (favicon), Handy-Startbildschirm (touchicon/manifest), Seitentitel „Butchies Media Center“. Dateien in `bmcweb/brand/`, Ersatz der Jellyfin-Bilder in `serve_web` (`brand_file`, `brand_index`, `brand_manifest`), `bmc-brand.css/.js`. Schrift Quicksand (OFL) liegt bei.
 - **Start-Animation** (`bmc-splash.css/.js`) im Stil der anderen Butchies-Apps: schwarzer Hintergrund, drehende, pulsierende Ringe, „Willkommen im Butchies Media Center“; Ton selbst erzeugt (Web Audio): zweimal Herzschlag, Anschwellen, Kino-Schlag mit Lichtwellen. Nach dem Anmelden mit Ton, sonst einmal pro Sitzung ohne Ton (Browser erlauben Ton erst nach einem Klick). Ein/aus: Dashboard → Plugins → „Start-Animation“ (Standard an).

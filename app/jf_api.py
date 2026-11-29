@@ -890,6 +890,20 @@ SORTS = {
 }
 
 
+def tag_entities(cat):
+    """Genres und Studios als eigene Einträge (Jellyfin-Seiten „Genre“/„Studio“): Id → (Typ, Name)."""
+    t = cat.get('_tags')
+    if t is None:
+        t = {}
+        for o in cat['items'].values():
+            for g in o.get('genres') or []:
+                t[_h('genre', g) + '00'] = ('Genre', g)
+            for n in o.get('studios') or []:
+                t[_h('studio', n) + '00'] = ('Studio', n)
+        cat['_tags'] = t
+    return t
+
+
 def query_items(cat, q, user, state, forced_parent=None):
     items = cat['items']
     parent = norm_id(forced_parent or q.get('parentid', ''))
@@ -970,6 +984,13 @@ def query_items(cat, q, user, state, forced_parent=None):
     if years:
         pool = [o for o in pool if o.get('year') in years]
     genres = {g.lower() for g in csv(q.get('genres'))} | {g.lower() for g in (q.get('genres') or '').split('|') if g}
+    tags = tag_entities(cat) if (q.get('genreids') or q.get('studioids')) else {}
+    genres |= {tags[norm_id(x)][1].lower() for x in csv(q.get('genreids')) if norm_id(x) in tags}
+    studios = {tags[norm_id(x)][1].lower() for x in csv(q.get('studioids')) if norm_id(x) in tags}
+    if studios:
+        pool = [o for o in pool if studios & {n.lower() for n in o.get('studios') or []}]
+    if q.get('genreids') and not genres:
+        pool = []
     if genres:
         pool = [o for o in pool if genres & {g.lower() for g in o.get('genres', [])}]
     sort = [s.lower() for s in csv(q.get('sortby'))] or (['indexnumber'] if parent and items.get(parent, {}).get('type') in ('Season', 'Series', 'MusicAlbum') else ['sortname'])
@@ -1730,7 +1751,21 @@ def route(h, method, path, p):
             if r is not None:
                 return True
             return image(h, cat, o, rest)
+        if not o and iid in tag_entities(cat):
+            typ, name = tag_entities(cat)[iid]
+            if rest == '' and method == 'GET':
+                return J(h, {'Name': name, 'Id': iid, 'ServerId': sid, 'Type': typ, 'IsFolder': True, 'ImageTags': {},
+                             'BackdropImageTags': [], 'UserData': {'IsFavorite': False, 'Played': False, 'PlaybackPositionTicks': 0,
+                                                                   'PlayCount': 0, 'Key': iid, 'ItemId': iid}})
         if not o:
+            # Listen-Anfragen nie mit Fehlerobjekt beantworten – die Jellyfin-12-Oberfläche erwartet hier immer eine Liste
+            # (sonst stürzt die Seite ab und bleibt beim Ladekreis hängen, z. B. bei /Ancestors eines unbekannten Eintrags)
+            if rest in ('ancestors', 'localtrailers', 'specialfeatures'):
+                return J(h, [])
+            if rest in ('similar', 'intros', 'criticreviews'):
+                return J(h, {'Items': [], 'TotalRecordCount': 0, 'StartIndex': 0})
+            if rest:
+                print('JF unbekannt: Element %s nicht gefunden (%s)' % (iid, rest), flush=True)
             return J(h, {'error': 'NOT_FOUND'}, 404)
         if rest == '' and method == 'GET':
             return J(h, dto(cat, o, state, sid, full=True))
