@@ -634,8 +634,13 @@ def dto(cat, o, state, sid, full=False):
     return d
 
 
+MAX_W, MAX_H = 4096, 2304   # bis 4K (UHD 3840×2160, Kino-4K 4096×2160) – nur Direkt-Stream, das NAS rechnet nichts um
+
+
 def blocked(o):
-    return o['kind'] == 'video' and (not o.get('width') or not o.get('height') or o['width'] > 1920 or o['height'] > 1080)
+    """Gesperrt sind nur Videos über 4K oder mit unbekannter Auflösung. Bis 4K gibt das NAS die Originaldatei weiter;
+    ob das Gerät sie abspielen kann (HEVC, HDR, Ton), erkennt die App bzw. der Browser selbst."""
+    return o['kind'] == 'video' and (not o.get('width') or not o.get('height') or o['width'] > MAX_W or o['height'] > MAX_H)
 
 
 AUDIO_NAMES = {'ac3': 'Dolby Digital', 'eac3': 'Dolby Digital+', 'truehd': 'Dolby TrueHD', 'dts': 'DTS', 'aac': 'AAC',

@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 29.11.2026 – Butchies Media Center 3.21.0: 4K frei (Direkt-Stream) + neue TV-App
+- **4K-Sperre aufgehoben:** Videos bis 4K (3840×2160, Kino-4K 4096×2160) werden jetzt abgespielt – als reiner Direkt-Stream, das NAS gibt die Originaldatei weiter und rechnet nichts um (`blocked()` in `jf_api.py`, `MAX_W/MAX_H`). Gesperrt bleiben nur Videos über 4K oder mit unbekannter Auflösung. Ob ein Gerät HEVC/HDR/Kino-Ton kann, erkennt die App bzw. der Browser selbst; das Media Center meldet dafür Codec, Bit-Tiefe, HDR-Art und Tonformat (ffprobe).
+- **Neue TV-App** „Butchies Media Center“ für Android TV / Fire TV (Fire OS): offizielle Jellyfin-App für Android TV **0.19.9** (vorher 0.19.4), nur Name, Paketname (`de.butchies.mediacenter.tv`), Signatur (gleicher Schlüssel → Update über die alte App) und Symbole/Banner/Logo/Platzhalter im Butchies-Look geändert. Gebaut vom Workflow „TV-App bauen“ (`tvapp/`), Release `tv-<Version>-…` mit `ButchiesMediaCenterTV.apk`.
+- Getestet: 4K-HEVC-10-Bit-Testfilm wird gefunden, PlaybackInfo liefert die Quelle mit 3840×2160/HEVC/Main 10, Direkt-Stream liefert die ganze Datei. TV-App: Signatur = bisheriger Butchies-Schlüssel, Paketname/Name/Version geprüft; auf einem echten Fire TV ungetestet.
+
 ## 29.11.2026 – Butchies Media Center 3.20.1: Seiten bleiben nicht mehr beim Ladekreis hängen
 - **Fehler behoben (Rückmeldung vom Handy):** Seiten der Jellyfin-12-Oberfläche blieben mit Ladekreis und leerer Leiste hängen. Ursachen: (1) Für unbekannte Einträge antwortete der Server bei `/Items/{id}/Ancestors` mit einer Fehlermeldung statt einer Liste → Absturz in der Kopfzeile („w.find is not a function“). (2) Genres und Studios gab es nicht als eigene Einträge → die Genre-Seite (z. B. „Drama“ auf der Film-Seite antippen) lud ewig.
 - Jetzt: Listen-Anfragen liefern immer eine (ggf. leere) Liste; Genres/Studios sind als Einträge abrufbar (`tag_entities`), Filter `GenreIds`/`StudioIds` funktionieren. Unbekannte Einträge werden im Protokoll als „JF unbekannt“ notiert.
