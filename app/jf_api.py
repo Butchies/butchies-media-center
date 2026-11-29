@@ -1120,7 +1120,7 @@ DEFAULT_THEME = 'abyss'
 def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
-    return (links + '<script src="bmc/bmc-themes.js"></script>').encode()
+    return (links + '<script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>').encode()
 
 
 def web_config(data):

@@ -2,6 +2,10 @@
 
 Neueste zuerst.
 
+## 29.11.2026 – Butchies Media Center 3.18.0: Dashboard-Seitenleiste repariert, Links bei den IDs
+- **Fehler behoben:** Wer per Klick aus der normalen Oberfläche ins Dashboard ging, hatte dort noch Abyss aktiv – die Seitenleiste wurde zum schwebenden Fenster und schloss sich nach der Auswahl nicht. Grund: die Jellyfin-Oberfläche wechselt Seiten per `history.pushState`, das wurde nicht bemerkt. `bmc-themes.js` fängt das jetzt ab (plus Prüfung alle 0,5 s). Getestet: Dashboard per Klick → Standard-Aussehen, schmale Ansicht → Seitenleiste schließt nach der Auswahl, zurück → Abyss wieder an.
+- **Neu:** Unter den ID-Feldern (TheMovieDb, IMDb, TheTVDB) in „Identifizieren“ und „Metadaten bearbeiten“ steht ein Link (`bmcweb/bmc-links.js`): leeres Feld → Suche nach dem Namen auf der jeweiligen Seite, ausgefülltes Feld → direkt zur Seite des Films/der Serie. Öffnet in neuem Tab.
+
 ## 29.11.2026 – Butchies Media Center 3.17.0: Abyss als wählbares Design
 - **Abyss ist jetzt ein Design in der Jellyfin-Auswahl** (Einstellungen → Anzeige → Design), neben Dark, Light, Apple TV, Blue Radiance, Purple Haze und WMC. Jeder Benutzer wählt selbst; Standard für neue Benutzer/Geräte ist Abyss.
 - Technik: `bmcweb/bmc-themes.js` (eigener Code) erkennt die Auswahl, stellt bei Abyss das nötige Grunddesign „Dark“ ein und schaltet die Abyss-Dateien bzw. das Spotlight ein oder aus; `config.json` der Oberfläche bekommt den Eintrag „Abyss“ (Design-Liste `EXTRA_THEMES` in `jf_api.py`, weitere Designs lassen sich dort ergänzen). Abyss-Dateien selbst unverändert.

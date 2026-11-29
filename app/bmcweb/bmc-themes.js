@@ -48,5 +48,13 @@
   if (cur && EXTRA[cur]) { html.setAttribute('data-theme', cur); }
   addEventListener('hashchange', apply);
   addEventListener('popstate', apply);
+  // Die Jellyfin-Oberfläche wechselt Seiten (z. B. ins Dashboard) per history.pushState – das löst kein
+  // Ereignis aus. Deshalb auch pushState/replaceState abfangen, plus Sicherheitsprüfung jede Sekunde.
+  ['pushState', 'replaceState'].forEach(function (k) {
+    var f = history[k];
+    history[k] = function () { var r = f.apply(this, arguments); setTimeout(apply, 0); return r; };
+  });
+  var last = location.href;
+  setInterval(function () { if (location.href !== last) { last = location.href; apply(); } }, 500);
   apply();
 })();
