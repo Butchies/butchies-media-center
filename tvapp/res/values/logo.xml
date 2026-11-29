@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Butchies Media Center: Logo-Farben (Ocean) statt Jellyfin-Lila/Blau -->
+<resources>
+    <color name="logo_gradient_start">#22D3EE</color>
+    <color name="logo_gradient_stop">#38BDF8</color>
+    <color name="logo_background">#000000</color>
+    <color name="logo_text">#FFFFFF</color>
+</resources>

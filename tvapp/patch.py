@@ -32,10 +32,24 @@ sub('app/src/main/res/values/strings.xml', 'tools:ignore="UnusedResources">Jelly
     'tools:ignore="UnusedResources">Butchies Media Center</string>')
 
 res = SRC / 'app/src/main/res'
-for f in ('mipmap-anydpi-v26/app_icon.xml', 'drawable/app_logo.xml', 'drawable/ic_jellyfin.xml'):
+for f in ('mipmap-anydpi-v26/app_icon.xml', 'drawable/app_logo.xml', 'drawable-v24/app_logo.xml', 'drawable/ic_jellyfin.xml'):
     (res / f).unlink()
 for f in [x for x in (TV / 'res').rglob('*') if x.is_file()]:
     dst = res / f.relative_to(TV / 'res')
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(f, dst)
 print('Butchies-Anpassungen angewendet.')
+
+# sichtbare Begrüßung/Suche mit Butchies-Namen (Deutsch + Englisch); technische Hinweise bleiben original
+for path, pairs in (('app/src/main/res/values-de/strings.xml',
+                     [('Willkommen bei Jellyfin!', 'Willkommen im Butchies Media Center!'),
+                      ('>Jellyfin durchsuchen<', '>Butchies Media Center durchsuchen<')]),
+                    ('app/src/main/res/values/strings.xml',
+                     [('Welcome to Jellyfin!', 'Welcome to Butchies Media Center!'),
+                      ('>Search Jellyfin<', '>Search Butchies Media Center<')])):
+    p = SRC / path
+    s = p.read_text(encoding='utf-8')
+    for a, b in pairs:
+        s = s.replace(a, b)
+    p.write_text(s, encoding='utf-8')
+print('Texte angepasst.')
