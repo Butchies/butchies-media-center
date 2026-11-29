@@ -9,16 +9,18 @@ T=${TMPDIR:-/tmp}/wdpksrc
 C=$(mktemp); printf 'openssl_conf=i\n[i]\nproviders=p\n[p]\ndefault=d\nlegacy=l\n[d]\nactivate=1\n[l]\nactivate=1\n' > "$C"; export OPENSSL_CONF="$C"
 APPDIR=$(cd "${1:-$HERE/app}" && pwd)
 W=$(mktemp -d); cp -rL "$APPDIR" "$W/butchiesmediacenter"; rm -f "$W/butchiesmediacenter/apkg.sign"; find "$W" -name __pycache__ -prune -exec rm -rf {} +
-# Jellyfin-Weboberfläche (GPL, unverändert) für das Python-Media-Center: aus dem neuesten Release von
-# github.com/Butchies/jellyfin (enthält jellyfin-web), ohne .map-Dateien. Nicht im Git, nur im Paket.
+# Jellyfin-Weboberfläche (GPL, unverändert) für das Python-Media-Center: Version aus webui/VERSION,
+# gebaut vom Workflow „Jellyfin-Weboberfläche bauen“ (Release webui-<Version>), ohne .map-Dateien.
+# Nicht im Git, nur im Paket.
 if [ -f "$APPDIR/jf_api.py" ] && [ ! -f "$W/butchiesmediacenter/jfweb/index.html" ]; then
-  WEB=${JFWEB_DIR:-${TMPDIR:-/tmp}/jfweb-cache/jellyfin/jellyfin-web}
+  WV=$(tr -d ' \n' < "$HERE/webui/VERSION")
+  WEB=${JFWEB_DIR:-${TMPDIR:-/tmp}/jfweb-cache/$WV}
   if [ ! -f "$WEB/index.html" ]; then
-    mkdir -p "${TMPDIR:-/tmp}/jfweb-cache" && cd "${TMPDIR:-/tmp}/jfweb-cache"
-    URL=$(curl -fsSL https://api.github.com/repos/Butchies/jellyfin/releases/latest | grep -o '"browser_download_url": *"[^"]*armhf\.tar\.xz"' | head -n1 | sed 's/.*"\(https[^"]*\)"/\1/')
-    curl -fsSL -o jf.tar.xz "$URL" && tar -xJf jf.tar.xz jellyfin/jellyfin-web && rm -f jf.tar.xz
-    cd - >/dev/null
+    mkdir -p "$WEB"
+    curl -fsSL -o "$WEB.tar.xz" "https://github.com/Butchies/butchies-media-center/releases/download/webui-$WV/jellyfin-web-$WV.tar.xz"
+    tar -xJf "$WEB.tar.xz" -C "$WEB" && rm -f "$WEB.tar.xz"
   fi
+  test -f "$WEB/index.html"
   mkdir -p "$W/butchiesmediacenter/jfweb"
   (cd "$WEB" && tar -cf - --exclude='*.map' .) | (cd "$W/butchiesmediacenter/jfweb" && tar -xf -)
 fi

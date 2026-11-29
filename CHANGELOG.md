@@ -2,6 +2,13 @@
 
 Neueste zuerst.
 
+## 29.11.2026 – Butchies Media Center 3.15.0: Jellyfin-12-Oberfläche
+- Die Weboberfläche ist jetzt die originale **Jellyfin 12.4** (vorher 10.11.11), unverändert (GPL). Damit gibt es die neue **„Modern“-Oberfläche** von Jellyfin 12; die alte Ansicht lässt sich unter Einstellungen → Anzeige → Anzeigemodus „Desktop (Legacy)“ weiter wählen.
+- Abyss-Theme bleibt eingebaut und gestaltet beide Ansichten.
+- Die Oberfläche wird vom neuen Workflow „Jellyfin-Weboberfläche bauen“ aus dem offiziellen Quellcode gebaut (Version steht in `webui/VERSION`), `build.sh` holt sie von dort.
+- Getestet in der Testumgebung (PC und Handy 360 px, Deutsch): Anmelden, Startseite, Bibliothek, Film-Seite, Suche, Einstellungen, Wiedergabe bis zum Ende mit Fortschrittsmeldung – keine Fehler vom Server.
+- Weiterhin wie in 3.1.0: keine Film-Daten aus dem Internet (Hintergrundbilder, Logos, Beschreibungen), keine Live-Verbindung (WebSocket), keine Verwaltung im Jellyfin-Dashboard.
+
 ## 29.11.2026 – Butchies Media Center 3.14.0: Abyss-Theme
 - Das Theme **Abyss** (github.com/AumGupta/abyss-jellyfin, MIT-Lizenz, unverändert übernommen, Ordner `app/abyss/`) ist fest eingebaut: neues Aussehen der Jellyfin-Oberfläche plus „Spotlight“-Laufband auf der Startseite.
 - Die Symbole (Material Icons Round) liegen jetzt auf dem NAS statt aus dem Internet geladen zu werden. Die Schrift „Google Sans“ kommt weiterhin von Google Fonts (ohne Internet: Ersatzschrift).
