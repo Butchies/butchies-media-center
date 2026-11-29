@@ -2,6 +2,13 @@
 
 Neueste zuerst.
 
+## 29.11.2026 – Butchies Media Center 3.20.0: Butchies-Logo, Start-Animation, Bilder neben den Filmen, Metadaten-Übersicht
+- **Butchies-Logo statt Jellyfin-Logo:** drei Leuchtringe mit Play-Knopf und Klangwellen (Ocean-Blau) in Kopfzeile, Dashboard, Anmeldeseite (großes Logo über dem Anmeldefeld), Browser-Tab (favicon), Handy-Startbildschirm (touchicon/manifest), Seitentitel „Butchies Media Center“. Dateien in `bmcweb/brand/`, Ersatz der Jellyfin-Bilder in `serve_web` (`brand_file`, `brand_index`, `brand_manifest`), `bmc-brand.css/.js`. Schrift Quicksand (OFL) liegt bei.
+- **Start-Animation** (`bmc-splash.css/.js`) im Stil der anderen Butchies-Apps: schwarzer Hintergrund, drehende, pulsierende Ringe, „Willkommen im Butchies Media Center“; Ton selbst erzeugt (Web Audio): zweimal Herzschlag, Anschwellen, Kino-Schlag mit Lichtwellen. Nach dem Anmelden mit Ton, sonst einmal pro Sitzung ohne Ton (Browser erlauben Ton erst nach einem Klick). Ein/aus: Dashboard → Plugins → „Start-Animation“ (Standard an).
+- **Bilder neben den Filmen speichern** (wie Emby, Dashboard → Plugins → TMDb-Metadaten, Standard aus): Poster, Hintergrund und Logo als „<Film>-poster.jpg“, „-fanart.jpg“, „-logo.png“ (Serien: „poster.jpg“ usw. im Serienordner). Nur neue Dateien, nie überschreiben (`open(..., 'xb')`), nichts, wenn schon ein eigenes Bild da ist (`save_beside` in `jf_meta.py`).
+- **Metadaten-Übersicht** auf der TMDb-Seite: Erkannt / Nicht gefunden / Fehler / Noch nicht geprüft / Nur eigene Daten, Liste der nicht gefundenen Titel mit „Öffnen“ (→ Identifizieren), Anzahl gespeicherter Bilder (`overview()`).
+- Getestet (PC + Handy, TMDb-Attrappe): Logo überall, Anmeldeseite, Start-Animation nach Anmelden mit Ton (AudioContext läuft), beim Neuladen nicht erneut, Schalter aus/an; Bilder neben den Filmen (vorhandene eigene Poster/Hintergründe blieben unberührt, nur fehlendes Logo ergänzt), Übersicht mit nicht gefundenem Film und „Öffnen“.
+
 ## 29.11.2026 – Butchies Media Center 3.19.0: Abyss-Voreinstellungen
 - **Startseite** wie von Abyss empfohlen: Weiterschauen, Als Nächstes, Meine Medien, Zuletzt hinzugefügt (Rest „Keine“). Gilt für alle, die die Startseite noch nicht selbst eingestellt haben; eigene Auswahl unter Einstellungen → Startseite bleibt erhalten (`HOME_SECTIONS` in `jf_api.py`).
 - **Hintergründe** (Einstellungen → Anzeige) sind voreingestellt an (`bmcweb/bmc-defaults.js`, wird im Browser gespeichert; nur gesetzt, wenn dort noch nichts eingestellt ist – wer sie ausschaltet, behält „aus“).

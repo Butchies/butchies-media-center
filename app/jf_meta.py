@@ -20,7 +20,7 @@ from pathlib import Path
 S = None
 A = None  # jf_api
 _wake = threading.Event()
-_state = {'running': False, 'done': 0, 'total': 0, 'last_error': '', 'last_run': 0}
+_state = {'running': False, 'done': 0, 'total': 0, 'last_error': '', 'last_run': 0, 'saved': 0}
 TMDB_API = os.environ.get('BMC_TMDB_API', 'https://api.themoviedb.org/3')   # Umgebungsvariablen nur für Tests
 TMDB_IMG = os.environ.get('BMC_TMDB_IMG', 'https://image.tmdb.org/t/p/')
 IMG_EXT = ('.jpg', '.jpeg', '.png', '.webp')
@@ -54,7 +54,8 @@ def status():
 def settings():
     cfg = A.jf_settings().get('tmdb') or {}
     return {'ApiKey': cfg.get('ApiKey', ''), 'Language': cfg.get('Language') or 'de-DE',
-            'Enabled': bool(cfg.get('Enabled', True)), 'Country': cfg.get('Country') or 'DE'}
+            'Enabled': bool(cfg.get('Enabled', True)), 'Country': cfg.get('Country') or 'DE',
+            'SaveLocal': bool(cfg.get('SaveLocal', False))}
 
 
 def tmdb_on():
@@ -688,7 +689,91 @@ def _run_once():
         changed += 1
         if changed % 20 == 0:
             A.invalidate()
+    if settings()['SaveLocal']:
+        for kind, key, o in work:
+            if kind in ('movie', 'series') and meta.get(key):
+                try:
+                    _state['saved'] += save_beside(kind, o, meta[key])
+                except OSError as e:
+                    _state['last_error'] = 'Bilder speichern: %s' % e
     return changed
+
+
+# ------------------------------------------------------------ Bilder neben den Filmen ablegen (wie Emby)
+def _has_any(paths):
+    return any(x.is_file() for x in paths)
+
+
+def _copy_new(src, target):
+    """Kopiert ein heruntergeladenes Bild als neue Datei in den Medienordner – überschreibt nie etwas."""
+    if not src or not Path(src).is_file():
+        return 0
+    target = Path(target)
+    root = S.MEDIA.resolve()
+    if root not in target.parent.resolve().parents and target.parent.resolve() != root:
+        return 0
+    if target.exists():
+        return 0
+    try:
+        with open(str(target), 'xb') as f:   # 'x' = nur anlegen, nie überschreiben
+            f.write(Path(src).read_bytes())
+    except FileExistsError:
+        return 0
+    return 1
+
+
+def save_beside(kind, o, data):
+    """Legt Poster, Hintergrund und Logo neben dem Film ab (Film: „<Name>-poster.jpg“, „-fanart.jpg“, „-logo.png“;
+    Serie: „poster.jpg“, „fanart.jpg“, „logo.png“ im Serienordner) – nur wenn dort noch kein eigenes Bild liegt."""
+    n = 0
+    online = data.get('_online') or {}
+    if kind == 'movie':
+        src = Path(o['path']); d = src.parent; st = src.stem
+        single = _single_video(d)
+        own_poster = [d / (st + e) for e in IMG_EXT] + _img_names(d, [st + '-poster', st + '-thumb', st + '-cover'])
+        if single:
+            own_poster += _img_names(d, ['poster', 'folder', 'cover'])
+        own_fan = _img_names(d, [st + '-fanart', st + '-backdrop', st + '.fanart']) + (_img_names(d, ['fanart', 'backdrop', 'background']) if single else [])
+        own_logo = _img_names(d, [st + '-logo', st + '-clearlogo']) + (_img_names(d, ['logo', 'clearlogo']) if single else [])
+        for key, own, name in (('poster', own_poster, st + '-poster'), ('backdrop', own_fan, st + '-fanart'), ('logo', own_logo, st + '-logo')):
+            f = online.get(key)
+            if f and not _has_any(own):
+                n += _copy_new(f, d / (name + Path(f).suffix.lower()))
+    elif kind == 'series' and o.get('_folder'):
+        d = Path(o['_folder'])
+        for key, names, name in (('poster', ['poster', 'folder', 'cover'], 'poster'), ('backdrop', ['fanart', 'backdrop', 'background'], 'fanart'),
+                                 ('logo', ['logo', 'clearlogo'], 'logo')):
+            f = online.get(key)
+            if f and not _has_any(_img_names(d, names)):
+                n += _copy_new(f, d / (name + Path(f).suffix.lower()))
+    return n
+
+
+def overview():
+    """Übersicht für die Einstellungsseite: wie viele Filme/Serien erkannt sind und welche nicht."""
+    cat = A.catalog()
+    with S.sqlite_session(S.DATA / 'library.sqlite') as c:
+        rows = {k: st for k, st in c.execute('SELECT key,tmdb_status FROM jf_meta')}
+    counts = {'ok': 0, 'none': 0, 'error': 0, 'off': 0, 'new': 0}
+    missing, errors = [], []
+    for o in cat['items'].values():
+        t = o.get('type')
+        if t not in ('Movie', 'Series'):
+            continue
+        key = o['mid'] if t == 'Movie' else o['jid']
+        st = rows.get(key)
+        st = 'new' if st is None else (st if st in counts else 'off')
+        counts[st] += 1
+        if st in ('none', 'error'):
+            path = o.get('path') or ''
+            try:
+                path = str(Path(path).relative_to(S.MEDIA)) if path else ''
+            except ValueError:
+                pass
+            (missing if st == 'none' else errors).append({'Id': o['jid'], 'Name': o.get('name') or '', 'Type': t,
+                                                          'Year': o.get('year'), 'Path': path})
+    missing.sort(key=lambda x: x['Name'].lower()); errors.sort(key=lambda x: x['Name'].lower())
+    return {'Counts': counts, 'Missing': missing[:300], 'Errors': errors[:100], 'Saved': _state.get('saved', 0)}
 
 
 def _season_poster(season_jid, path):

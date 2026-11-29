@@ -1,0 +1,7 @@
+/* Butchies Media Center: eigenes Logo statt Jellyfin-Logo (Kopfzeile, Anmeldeseite, Ladebild). Eigener Code. */
+.pageTitleWithDefaultLogo, .layout-tv .pageTitleWithDefaultLogo { background-image: url(brand/banner-light.png) !important; background-size: contain !important; background-repeat: no-repeat !important; }
+html[data-theme="light"] .pageTitleWithDefaultLogo, html[data-theme="appletv"] .pageTitleWithDefaultLogo { background-image: url(brand/banner-dark.png) !important; }
+.splashLogo { background-image: url(brand/banner-light.png) !important; background-size: contain !important; background-repeat: no-repeat !important; }
+/* Anmeldeseite: großes Logo über dem Anmeldefeld */
+#loginPage .manualLoginForm::before, #loginPage .visualLoginForm::before { content: ''; display: block; height: 120px; margin: 0 auto 1.2em; background: url(brand/banner-light.png) center / contain no-repeat; }
+html[data-theme="light"] #loginPage .manualLoginForm::before, html[data-theme="light"] #loginPage .visualLoginForm::before { background-image: url(brand/banner-dark.png); }

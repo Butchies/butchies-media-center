@@ -1,0 +1,44 @@
+@font-face{font-family:BmcQuicksand;src:url(brand/quicksand.woff2) format('woff2');font-weight:300 700;font-display:swap}
+.bmc-splash{--a:#38bdf8;--b:#22d3ee;--glow:rgba(56,189,248,.55);--muted:#9cb9c9;position:fixed;inset:0;z-index:100000;display:grid;place-items:center;text-align:center;padding:24px;overflow:hidden;background:#000;color:#eaf7ff;font-family:BmcQuicksand,Quicksand,system-ui,sans-serif;cursor:pointer;transition:opacity .9s ease,visibility .9s,transform .9s ease}
+.bmc-splash.leave{opacity:0;visibility:hidden;transform:scale(1.06)}
+.bmc-splash .sp-orbs{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.bmc-splash .sp-orbs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.22;animation:bmcorb 14s ease-in-out infinite alternate}
+.bmc-splash .sp-orbs i:nth-child(1){width:40vmax;height:40vmax;left:-14vmax;top:-12vmax;background:var(--a)}
+.bmc-splash .sp-orbs i:nth-child(2){width:34vmax;height:34vmax;right:-12vmax;bottom:-14vmax;background:var(--b);animation-delay:-5s}
+@keyframes bmcorb{to{transform:translate3d(5vmax,3vmax,0) scale(1.12)}}
+.bmc-splash .sp-center{position:relative}
+.bmc-splash .sp-logo{position:relative;width:150px;height:150px;margin:0 auto 26px;display:grid;place-items:center;animation:bmcpop .8s cubic-bezier(.2,.9,.3,1.3) both}
+.bmc-splash .sp-ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;background:linear-gradient(#000,#000) padding-box,conic-gradient(from 0deg,var(--a),var(--b),transparent 70%,var(--a)) border-box;animation:bmcspin 6s linear infinite}
+.bmc-splash .sp-ring.r1{animation:bmcspin 6s linear infinite,bmcglow 2.6s ease-in-out infinite}
+.bmc-splash .sp-ring.r2{inset:16px;animation-duration:9s;animation-direction:reverse;opacity:.85}
+.bmc-splash .sp-ring.r3{inset:32px;animation-duration:4s;opacity:.65}
+@keyframes bmcspin{to{transform:rotate(360deg)}}
+@keyframes bmcglow{0%,100%{box-shadow:0 0 28px rgba(56,189,248,.35),0 0 0 rgba(34,211,238,0)}50%{box-shadow:0 0 60px rgba(56,189,248,.65),0 0 110px rgba(34,211,238,.25)}}
+.bmc-splash .sp-mix{position:relative;display:flex;align-items:center;gap:10px;animation:bmcpulse 2.6s ease-in-out infinite}
+@keyframes bmcpulse{0%,100%{filter:drop-shadow(0 0 6px rgba(56,189,248,.45))}50%{filter:drop-shadow(0 0 16px rgba(56,189,248,.9))}}
+.bmc-splash .sp-play{width:34px;height:40px;background:linear-gradient(160deg,var(--b),var(--a));clip-path:polygon(0 0,100% 50%,0 100%)}
+.bmc-splash .sp-eq{display:flex;gap:5px;align-items:center;height:34px}
+.bmc-splash .sp-eq i{width:5px;border-radius:5px;background:linear-gradient(var(--b),var(--a));animation:bmceq 1s ease-in-out infinite}
+.bmc-splash .sp-eq i:nth-child(1){animation-delay:-.2s}.bmc-splash .sp-eq i:nth-child(2){animation-delay:-.5s}.bmc-splash .sp-eq i:nth-child(3){animation-delay:-.1s}
+@keyframes bmceq{0%,100%{height:8px}50%{height:34px}}
+.bmc-splash .sp-kicker{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);animation:bmcrise .9s .2s both}
+.bmc-splash .sp-title{margin:0;font:700 clamp(38px,7.5vw,84px)/1.05 BmcQuicksand,Quicksand,system-ui,sans-serif;color:#fff;animation:bmcrise 1s .35s both}
+.bmc-splash .sp-title b{font-weight:700;background:linear-gradient(100deg,#fff 0%,var(--b) 40%,var(--a) 80%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bmcshine 3s ease-in-out infinite;text-shadow:none;filter:drop-shadow(0 0 18px rgba(56,189,248,.35))}
+@keyframes bmcshine{50%{background-position:100% 0}}
+.bmc-splash .sp-tag{margin:14px 0 0;font-size:18px;color:var(--muted);animation:bmcrise 1s .5s both}
+.bmc-splash .sp-skip{margin:34px 0 0;font-size:12px;color:var(--muted);opacity:.7;animation:bmcrise 1s 1.2s both}
+@keyframes bmcrise{from{opacity:0;transform:translateY(18px)}}
+@keyframes bmcpop{from{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.bmc-splash *{animation:none!important}}
+.bmc-splash .sp-logo.beat{animation:bmcbeat .42s cubic-bezier(.2,.9,.3,1) both}
+@keyframes bmcbeat{0%{transform:scale(1)}25%{transform:scale(1.14)}100%{transform:scale(1)}}
+.bmc-splash .sp-logo.beat .sp-ring.r1{box-shadow:0 0 80px rgba(56,189,248,.95),0 0 160px rgba(34,211,238,.45)!important}
+.bmc-splash .sp-logo.hit{animation:bmchit .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes bmchit{0%{transform:scale(1)}18%{transform:scale(1.28)}100%{transform:scale(1)}}
+.bmc-splash .sp-wave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--b);box-shadow:0 0 30px var(--glow),inset 0 0 30px var(--glow);opacity:0;pointer-events:none}
+.bmc-splash .sp-wave.bmc-go{animation:bmcwave 1.1s ease-out both}
+@keyframes bmcwave{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(6)}}
+.bmc-splash .sp-flash{position:absolute;left:0;top:0;width:100%;height:100%;background:radial-gradient(40% 40% at 50% 40%,rgba(56,189,248,.35),transparent 70%);opacity:0;pointer-events:none}
+.bmc-splash .sp-flash.bmc-go{animation:bmcflash .9s ease-out both}
+@keyframes bmcflash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.bmc-splash.lit .sp-title b{filter:drop-shadow(0 0 26px rgba(56,189,248,.8))}
+.bmc-splash .sp-title b{transition:filter .6s ease}

@@ -1120,8 +1120,53 @@ DEFAULT_THEME = 'abyss'
 def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
+    splash = 'true' if jf_settings().get('splash_on', True) else 'false'
     return (links + '<script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>'
-                    '<script defer src="bmc/bmc-defaults.js"></script>').encode()
+                    '<script defer src="bmc/bmc-defaults.js"></script>'
+                    '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css">'
+                    '<script>window.BMC_SPLASH={on:%s}</script>'
+                    '<script defer src="bmc/bmc-brand.js"></script><script defer src="bmc/bmc-splash.js"></script>' % splash).encode()
+
+
+# Butchies-Logo statt Jellyfin-Logo: diese Bilder der Jellyfin-Oberfläche werden durch eigene ersetzt
+BRAND_FILES = [(re.compile(r'(?:.*/)?icon-transparent\.[0-9a-f]+\.png'), 'icon.png'),
+               (re.compile(r'(?:.*/)?banner-light\.[0-9a-f]+\.png'), 'banner-light.png'),
+               (re.compile(r'(?:.*/)?banner-dark\.[0-9a-f]+\.png'), 'banner-dark.png'),
+               (re.compile(r'(?:.*/)?favicon(?:\.[0-9a-f]+)?\.ico'), 'favicon.ico'),
+               (re.compile(r'(?:.*/)?touchicon(\d*)(?:\.[0-9a-f]+)?\.png'), 'touchicon'),
+               (re.compile(r'(?:.*/)?(?:32px|40px|notificationicon)\.[0-9a-f]+\.png'), 'tile192.png')]
+
+
+def brand_file(rel):
+    for rx, name in BRAND_FILES:
+        m = rx.fullmatch(rel)
+        if m:
+            if name == 'touchicon':
+                size = m.group(1) or '180'
+                name = 'touchicon%s.png' % (size if size in ('72', '114', '144', '180', '192', '512') else '180')
+            f = S.ROOT / 'bmcweb' / 'brand' / name
+            return f if f.is_file() else None
+    return None
+
+
+def brand_index(data):
+    data = re.sub(rb'<title>[^<]*</title>', b'<title>Butchies Media Center</title>', data, count=1)
+    data = data.replace(b'name="application-name" content="Jellyfin"', b'name="application-name" content="Butchies Media Center"')
+    data = re.sub(rb'(name="msapplication-TileImage" content=")[^"]+', rb'\1bmc/brand/touchicon144.png', data)
+    data = re.sub(rb'(<link[^>]+rel="shortcut icon"[^>]+href=")[^"]+', rb'\1bmc/brand/favicon.ico', data)
+    data = re.sub(rb'(<link[^>]+rel="apple-touch-icon"[^>]+href=")[^"]+', rb'\1bmc/brand/touchicon180.png', data)
+    return data
+
+
+def brand_manifest(data):
+    try:
+        m = json.loads(data.decode('utf-8'))
+    except ValueError:
+        return data
+    m.update(name='Butchies Media Center', short_name='Butchies', description='Filme. Serien. Musik. – dein Kino zu Hause.',
+             theme_color='#000000', background_color='#000000')
+    m['icons'] = [{'sizes': '%dx%d' % (n, n), 'src': 'bmc/brand/touchicon%d.png' % n, 'type': 'image/png'} for n in (72, 114, 144, 192, 512)]
+    return json.dumps(m, ensure_ascii=False, indent=2).encode('utf-8')
 
 
 def web_config(data):
@@ -1157,6 +1202,12 @@ def serve_web(h, rel):
         # Abyss-Theme (MIT, unverändert): abyss/… und ui/… (Spotlight) aus dem Ordner abyss/
         root = (S.ROOT / 'abyss').resolve()
         rel = rel[len('abyss/'):] if rel.startswith('abyss/') else rel
+    if not own and root == (S.ROOT / 'jfweb').resolve():
+        bf = brand_file(rel)
+        if bf:
+            data = bf.read_bytes()
+            mime = 'image/x-icon' if bf.suffix == '.ico' else 'image/png'
+            return h.send(200, data, mime, {'Cache-Control': 'no-cache', 'ETag': '"b%x-%x"' % (int(bf.stat().st_mtime), len(data))})
     m = re.fullmatch(r'themes/([a-z0-9]+)/theme\.css', rel)
     if m and m.group(1) in EXTRA_THEMES and root == (S.ROOT / 'jfweb').resolve():
         rel = 'themes/%s/theme.css' % EXTRA_THEMES[m.group(1)][1]  # Grunddesign (z. B. Dark) als Basis
@@ -1180,7 +1231,9 @@ def serve_web(h, rel):
     data = f.read_bytes()
     if root == (S.ROOT / 'jfweb').resolve() and (S.ROOT / 'abyss' / 'abyss.css').is_file():
         if rel == 'index.html':
-            data = data.replace(b'</head>', theme_head() + b'</head>', 1)
+            data = brand_index(data.replace(b'</head>', theme_head() + b'</head>', 1))
+        elif rel == 'manifest.json':
+            data = brand_manifest(data)
         elif rel == 'config.json':
             data = web_config(data)
     etag = '"%x-%x"' % (int(f.stat().st_mtime), len(data))
@@ -1246,11 +1299,26 @@ def plugins_list():
                             'themoviedb.org. Braucht einen eigenen kostenlosen API-Schlüssel (Einstellungen). '
                             'Eigene .nfo-Dateien und Bilder neben den Filmen haben immer Vorrang.',
              'Id': TMDB_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
-             'Status': 'Active' if jf_meta.tmdb_on() else 'Disabled'}]
+             'Status': 'Active' if jf_meta.tmdb_on() else 'Disabled'},
+            {'Name': 'Start-Animation', 'Version': '1.0.0', 'ConfigurationFileName': None,
+             'Description': 'Begrüßung „Willkommen im Butchies Media Center“ mit drehenden Ringen, Herzschlag und Kino-Schlag '
+                            '(mit Ton nach dem Anmelden). Ein/aus über „Einstellungen“.',
+             'Id': SPLASH_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
+             'Status': 'Active' if jf_settings().get('splash_on', True) else 'Disabled'}]
+
+
+SPLASH_PLUGIN_ID = 'd4e5f6a7b8c94d1e8f2a3b4c5d6e7f80'
+SWITCH_DEFAULTS = {'splash_on': True}
 
 
 def switch_pages():
-    return {}
+    return {
+        SPLASH_PLUGIN_ID: ('Start-Animation', 'splash_on', 'Butchies-Start-Animation',
+                           'Zeigt beim Öffnen und nach dem Anmelden die Begrüßung „Willkommen im Butchies Media Center“ '
+                           '(drehende Ringe, Herzschlag und Kino-Schlag). Mit Ton nur direkt nach dem Anmelden – vorher lässt '
+                           'der Browser keinen Ton zu. Ein Klick überspringt die Animation.',
+                           'Start-Animation mit Ton zeigen', 'Gilt ab dem nächsten Öffnen der Seite.'),
+    }
 
 
 def plugin_route(h, method, p):
@@ -1266,7 +1334,7 @@ def plugin_route(h, method, p):
                     key = cfg['ApiKey']  # unverändert (nur die Maske kam zurück)
                 if key and not re.fullmatch(r'[A-Za-z0-9._-]{16,400}', key):
                     return J(h, {'error': 'Schlüssel sieht nicht richtig aus.'}, 400)
-                cfg.update(ApiKey=key, Enabled=bool(d.get('Enabled', True)),
+                cfg.update(ApiKey=key, Enabled=bool(d.get('Enabled', True)), SaveLocal=bool(d.get('SaveLocal', cfg.get('SaveLocal', False))),
                            Language=str(d.get('Language') or 'de-DE')[:8], Country=str(d.get('Country') or 'DE')[:2].upper())
                 save_setting('tmdb', cfg)
                 jf_meta._ctx = None
@@ -1276,6 +1344,10 @@ def plugin_route(h, method, p):
             cfg['ApiKey'] = ('•' * 8 + cfg['ApiKey'][-4:]) if cfg['ApiKey'] else ''
             cfg['HasKey'] = bool(jf_meta.settings()['ApiKey'])
             cfg['Status'] = jf_meta.status()
+            try:
+                cfg['Overview'] = jf_meta.overview()
+            except Exception as e:
+                cfg['Overview'] = {'error': str(e)[:120]}
             return J(h, cfg)
         if act in ('enable', 'disable') and method == 'POST':
             cfg = jf_meta.settings(); cfg['Enabled'] = act == 'enable'; save_setting('tmdb', cfg); jf_meta.wake()
@@ -1295,7 +1367,7 @@ def plugin_route(h, method, p):
         if act == 'configuration':
             if method == 'POST':
                 save_setting(key, bool(body_json(h).get('Enabled'))); return none(h)
-            return J(h, {'Enabled': bool(jf_settings().get(key, False))})
+            return J(h, {'Enabled': bool(jf_settings().get(key, SWITCH_DEFAULTS.get(key, False)))})
         return h.send(404, b'', 'text/plain', {})
     if not m or norm_id(m.group(1)) != PLAYER_PLUGIN_ID:
         return None

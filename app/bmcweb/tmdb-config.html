@@ -6,7 +6,8 @@
           <h2 class="sectionTitle">TMDb-Metadaten</h2>
           <p>Lädt Filmplakate, Hintergrundbilder, Logos, Beschreibungen, Genres, Altersfreigaben und Schauspieler von
              <b>themoviedb.org</b>. Eigene <code>.nfo</code>-Dateien und Bilder neben den Filmen haben immer Vorrang.
-             Deine Dateien werden nicht verändert – alles Heruntergeladene liegt im Datenordner des Media Centers.</p>
+             Deine Dateien werden nicht verändert – alles Heruntergeladene liegt im Datenordner des Media Centers
+             (außer du schaltest unten „Bilder neben den Filmen speichern“ ein).</p>
           <p>So bekommst du einen kostenlosen Schlüssel: auf themoviedb.org ein Konto anlegen → Einstellungen → API →
              „API-Schlüssel“ (oder „API-Lesezugriffstoken“) kopieren und hier einfügen.</p>
         </div>
@@ -24,7 +25,15 @@
         <div class="checkboxContainer">
           <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbOn" /><span>Daten aus dem Internet laden</span></label>
         </div>
-        <div class="verticalSection" id="bmcTmdbStatus" style="opacity:.8"></div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbSave" /><span>Bilder neben den Filmen speichern (wie bei Emby)</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Legt Poster, Hintergrund und Logo als neue Dateien direkt neben den Film,
+            z. B. „Ostwind (2019)-poster.jpg“, „Ostwind (2019)-fanart.jpg“, „Ostwind (2019)-logo.png“ (bei Serien „poster.jpg“ usw. im Serienordner).
+            Vorhandene Dateien werden <b>nie</b> überschrieben oder gelöscht – liegt schon ein eigenes Bild da, bleibt es.
+            Vorteil: Die Bilder sind beim nächsten Einlesen sofort da, auch ohne Internet.</div>
+        </div>
+        <div class="verticalSection" id="bmcTmdbStatus" style="opacity:.85"></div>
+        <div class="verticalSection" id="bmcTmdbOverview"></div>
         <button is="emby-button" type="submit" class="raised button-submit block"><span>Speichern</span></button>
         <button is="emby-button" type="button" id="bmcTmdbAgain" class="raised block"><span>Alle Filme und Serien neu abgleichen</span></button>
       </form>
@@ -41,6 +50,8 @@
         $('#bmcTmdbKey').value = c.ApiKey || '';
         $('#bmcTmdbLang').value = c.Language || 'de-DE';
         $('#bmcTmdbOn').checked = c.Enabled !== false;
+        $('#bmcTmdbSave').checked = !!c.SaveLocal;
+        showOverview(c.Overview || {}, c.HasKey, c.Enabled !== false);
         var st = c.Status || {}, t = '';
         if (st.running) t = 'Läuft gerade: ' + st.done + ' von ' + st.total + ' geprüft.';
         else if (st.last_run) t = 'Zuletzt geprüft: ' + new Date(st.last_run * 1000).toLocaleString();
@@ -48,11 +59,30 @@
         $('#bmcTmdbStatus').innerHTML = t;
       });
     }
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+    function showOverview(o, hasKey, on) {
+      var c = o.Counts || {}, h = '<h3 class="sectionTitle" style="margin-top:1.2em">Übersicht Filme und Serien</h3>';
+      if (!hasKey || !on) h += '<p>Ohne Schlüssel bzw. ausgeschaltet werden nur eigene Dateien (NFO, Bilder neben den Filmen) benutzt.</p>';
+      h += '<div style="display:flex;flex-wrap:wrap;gap:.6em;margin:.6em 0">' +
+        [['ok', 'Erkannt', '#2fd38f'], ['none', 'Nicht gefunden', '#ffb454'], ['error', 'Fehler', '#ff6b7a'], ['new', 'Noch nicht geprüft', '#8ab4ff'], ['off', 'Nur eigene Daten', '#aaa']]
+          .map(function (x) { return '<div style="padding:.5em .9em;border-radius:10px;background:rgba(255,255,255,.06);border-left:4px solid ' + x[2] + '"><b style="font-size:1.3em">' + (c[x[0]] || 0) + '</b><br><span style="opacity:.8">' + x[1] + '</span></div>'; }).join('') + '</div>';
+      if (o.Saved) h += '<p>Neben den Filmen gespeicherte Bilder (seit dem Start): <b>' + o.Saved + '</b></p>';
+      function list(arr, title, hint) {
+        if (!arr || !arr.length) return '';
+        return '<h3 style="margin:1em 0 .3em">' + title + ' (' + arr.length + ')</h3><p class="fieldDescription">' + hint + '</p>' +
+          arr.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:1em;align-items:center;padding:.45em 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
+            '<div><b>' + esc(x.Name) + (x.Year ? ' (' + x.Year + ')' : '') + '</b><div style="opacity:.6;font-size:.85em;word-break:break-all">' + esc(x.Path) + '</div></div>' +
+            '<a is="emby-linkbutton" class="raised emby-button" style="white-space:nowrap" href="#/details?id=' + esc(x.Id) + '">Öffnen</a></div>'; }).join('');
+      }
+      h += list(o.Missing, 'Nicht gefunden', 'Für diese Titel hat TMDb nichts gefunden. Öffnen → ⋮ → „Identifizieren“ → richtigen Namen oder die TMDb-Nummer eingeben.');
+      h += list(o.Errors, 'Fehler beim Abruf', 'Meist Internet- oder Schlüsselproblem – wird automatisch später nochmal versucht.');
+      $('#bmcTmdbOverview').innerHTML = h;
+    }
     page.addEventListener('pageshow', load);
     $('#bmcTmdbForm').addEventListener('submit', function (e) {
       e.preventDefault();
       ApiClient.updatePluginConfiguration(ID, { ApiKey: $('#bmcTmdbKey').value.trim(), Language: $('#bmcTmdbLang').value,
-        Enabled: $('#bmcTmdbOn').checked, Country: $('#bmcTmdbLang').value.slice(3) })
+        Enabled: $('#bmcTmdbOn').checked, Country: $('#bmcTmdbLang').value.slice(3), SaveLocal: $('#bmcTmdbSave').checked })
         .then(function () { msg('Gespeichert. Die Daten werden jetzt im Hintergrund geladen – das kann je nach Menge eine Weile dauern.'); load(); },
               function () { msg('Speichern fehlgeschlagen – bitte den Schlüssel prüfen.'); });
       return false;
