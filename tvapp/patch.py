@@ -34,7 +34,7 @@ sub('app/src/main/res/values/strings.xml', 'tools:ignore="UnusedResources">Jelly
 res = SRC / 'app/src/main/res'
 for f in ('mipmap-anydpi-v26/app_icon.xml', 'drawable/app_logo.xml', 'drawable/ic_jellyfin.xml'):
     (res / f).unlink()
-for f in (TV / 'res').rglob('*.png'):
+for f in [x for x in (TV / 'res').rglob('*') if x.is_file()]:
     dst = res / f.relative_to(TV / 'res')
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(f, dst)

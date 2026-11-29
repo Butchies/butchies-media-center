@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Butchies Media Center: TV-Banner (gleiches Bild wie das App-Banner im Fire-TV-Menü) -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@mipmap/app_banner" android:gravity="fill" />
