@@ -2,6 +2,13 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.25.0: Wählbarer Zusatz-Player (nur Direkt-Stream)
+- **Neu:** Einstellungen → Wiedergabe → **„Alternativer Player (dieses Gerät)“**: Eingebauter Web-Player (Standard) · Playlist-Datei (.m3u) für VLC/PotPlayer/mpv/Kodi am PC · Android: VLC · Android: MX Player · iPhone/iPad: VLC · nur Direkt-Link kopieren. Die Wahl gilt je Gerät (Browser-Speicher).
+- Ist ein anderer Player gewählt, erscheint auf der Filmseite neben „Abspielen“ der Knopf **„Mit … öffnen“**. Er übergibt die **Original-Datei unverändert** (`/Videos/<id>/stream?static=true`, mit allen Ton- und Untertitelspuren) – das NAS rechnet nichts um. Bei Versionen (doppelte Filme) wird die gewählte Version übergeben; „Weiterschauen“-Position geht bei der .m3u mit (VLC).
+- Damit laufen auch x265/DTS/AC3, die Firefox nicht kann, sobald VLC & Co. installiert sind. Eigener Code: `bmcweb/bmc-extplayer.js`.
+- Getestet im echten jellyfin-web: Auswahl erscheint und bleibt gespeichert, Knopf erscheint nur bei gewähltem Zusatz-Player, .m3u wird geladen und der darin stehende Link liefert die Datei (HTTP 206, `video/mp4`). Nicht getestet (kein Gerät hier): die Handy-Übergaben an VLC/MX Player.
+- Hinweis: Der Link in der .m3u enthält deine Anmeldung (api_key) – die Datei nicht weitergeben.
+
 ## 30.11.2026 – Butchies Media Center 3.24.0: Doppelte Filme zusammenfassen (Versionen)
 - **Neu:** Liegt derselbe Film mehrmals vor (gleiche TMDb-Nummer, sonst gleicher Titel + Jahr), erscheint er in Listen, Suche, Zählern, „Ähnliches“ nur **einmal**. Auf der Filmseite gibt es oben die **Version-Auswahl** (z. B. „1080p · H.264 · 2,9 GB · Dateiname“); gespielt wird die gewählte Datei (Film und Untertitel). Haupteintrag = höchste Auflösung/größte Datei. „Weiterschauen“ zeigt den Haupteintrag, auch wenn die zweite Datei geschaut wurde.
 - **Schalter** „Doppelte Filme zusammenfassen“ (Dashboard → Plugins → Doppelte-Filme, Standard **an**); wirkt sofort. Die Dateien selbst werden nie verändert oder gelöscht.
