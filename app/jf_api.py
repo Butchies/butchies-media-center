@@ -1375,6 +1375,8 @@ def plugin_route(h, method, p):
                 key = str(d.get('ApiKey') or '').strip()
                 if key.startswith('•'):
                     key = cfg['ApiKey']  # unverändert (nur die Maske kam zurück)
+                elif key and len(key) < 16 and cfg['ApiKey'].endswith(key):
+                    key = cfg['ApiKey']  # nur ein Rest der Maske (z. B. die letzten 4 Zeichen) kam zurück: unverändert lassen
                 if key and not re.fullmatch(r'[A-Za-z0-9._-]{16,400}', key):
                     return J(h, {'error': 'Schlüssel sieht nicht richtig aus.'}, 400)
                 cfg.update(ApiKey=key, Enabled=bool(d.get('Enabled', True)), SaveLocal=bool(d.get('SaveLocal', cfg.get('SaveLocal', False))),

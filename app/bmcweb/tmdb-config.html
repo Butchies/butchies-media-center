@@ -84,7 +84,7 @@
       ApiClient.updatePluginConfiguration(ID, { ApiKey: $('#bmcTmdbKey').value.trim(), Language: $('#bmcTmdbLang').value,
         Enabled: $('#bmcTmdbOn').checked, Country: $('#bmcTmdbLang').value.slice(3), SaveLocal: $('#bmcTmdbSave').checked })
         .then(function () { msg('Gespeichert. Die Daten werden jetzt im Hintergrund geladen – das kann je nach Menge eine Weile dauern.'); load(); },
-              function () { msg('Speichern fehlgeschlagen – bitte den Schlüssel prüfen.'); });
+              function () { msg('Speichern fehlgeschlagen – der Schlüssel ist unvollständig oder falsch (mindestens 16 Zeichen). Seite neu laden: dann steht der gespeicherte Schlüssel wieder als Punkte im Feld und bleibt unverändert. Oder den ganzen Schlüssel von themoviedb.org neu einfügen.'); });
       return false;
     });
     $('#bmcTmdbAgain').addEventListener('click', function () {

@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.22.2: TMDb-Seite speichert wieder
+- **Fehler behoben („Speichern fehlgeschlagen – bitte den Schlüssel prüfen“):** Die Seite zeigt den gespeicherten Schlüssel nur als Punkte plus die letzten 4 Zeichen. Blieb im Feld nur dieser Rest (z. B. „cc2e“) stehen, lehnte der Server ihn als zu kurzen Schlüssel ab – und man kam nicht mehr an die Schalter (z. B. „Bilder neben den Filmen speichern“). Jetzt gilt ein solcher Rest als „Schlüssel unverändert“ (`plugin_route` in `jf_api.py`); ein falscher Rest wird weiter abgelehnt.
+- Die Fehlermeldung sagt jetzt, was zu tun ist (Seite neu laden oder den ganzen Schlüssel neu einfügen).
+- Getestet (lokaler Server): echter Schlüssel, Maske, nur „cc2e“ (speichert, Schlüssel bleibt), falscher Rest „abcd“ (abgelehnt), neuer Schlüssel.
+
 ## 30.11.2026 – Butchies Media Center 3.22.1: Oberfläche lädt nicht mehr ewig
 - **Fehler behoben (Seiten laden extrem langsam, Rückmeldung nach 3.22.0):** Der Katalog (alle Filme/Serien für die Oberfläche) lief nur 20 Sekunden im Zwischenspeicher, und wenn er abgelaufen war, baute **jede** gleichzeitige Anfrage ihn selbst neu. Eine Seite der Oberfläche schickt viele Anfragen auf einmal – auf dem NAS arbeiteten dann viele Aufbauten gleichzeitig und bremsten sich gegenseitig aus (`catalog()` in `jf_api.py`).
 - Jetzt baut **nur eine** Anfrage den Katalog, die anderen warten kurz und nehmen das Ergebnis. Der Katalog wird nur noch bei echten Änderungen neu gebaut (Scan findet Neues, Metadaten, Bearbeiten, Probe, Cover/NFO geändert) und sonst höchstens alle 5 Minuten (`BMC_CATALOG_TTL`, Standard 300 s). Eine Änderung mitten im Aufbau wird nicht mehr als „aktuell“ festgehalten.
