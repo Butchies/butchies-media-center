@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.2: Bau-Skript repariert
+- 3.26.1 hatte im Bau-Skript versehentlich den FFmpeg-Teil überschrieben. Jetzt nur noch der Decoder-Kern wird über die feste Adresse geladen; der Rest wie vorher. Inhalt sonst wie 3.26.0.
+
 ## 30.11.2026 – Butchies Media Center 3.26.1: Bau-Skript holt den Decoder-Kern über feste Adresse (kein 403 mehr)
 - Inhalt wie 3.26.0 (Butchies-Player wählbar); nur `build.sh` geändert.
 
