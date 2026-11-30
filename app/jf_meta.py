@@ -1000,6 +1000,9 @@ def apply(items):
             tg = _tag(poster)
             if tg:
                 o['cover'], o['cover_tag'] = poster, tg
+        elif t == 'Episode' and not own and o.get('cover'):
+            # kein Folgenbild vorhanden: das Serien-Plakat aus dem Ordner ist kein Bild dieser Folge (würde ins Querformat gequetscht)
+            o['cover'], o['cover_tag'] = None, None
         if m.get('backdrop'):
             tg = _tag(m['backdrop'])
             if tg:

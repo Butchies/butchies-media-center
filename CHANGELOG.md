@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.10: Serienfolgen zeigen nie mehr das Plakat
+- Folgen ohne eigenes Bild (z. B. „Als Nächstes“, „Mehr von Staffel 1“) bekommen jetzt das Hintergrundbild der Serie (Querformat). Das hochformatige Serien-Plakat wird nicht mehr zurechtgeschnitten angezeigt. Folgenbilder von TMDb bzw. eigene Folgenbilder haben weiterhin Vorrang.
+
 ## 30.11.2026 – Butchies Media Center 3.26.9: Startseite sicher unverändert
 - Alle Kopfzeilen-Änderungen (drei Symbole, ausgeblendete Leisten) gelten jetzt nur, solange die Filmseite wirklich sichtbar ist (`#itemDetailPage`), nicht mehr allein nach der Adresse. Startseite, Listen und Suche behalten die Original-Kopfzeile.
 

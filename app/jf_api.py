@@ -386,6 +386,8 @@ def _build_catalog():
                 o['date'] = max(o['date'], base['date'])
                 if not o['cover'] and base['cover']:
                     o['cover'], o['cover_tag'] = base['cover'], base['cover_tag']
+            if base['cover'] and not Path(base['cover']).stem.lower().startswith(Path(path).stem.lower()):
+                base['cover'], base['cover_tag'] = None, None  # Plakat aus dem Serienordner ist kein Bild dieser Folge
         else:
             base.update(type='Movie' if (lib_by_id.get(lid, {}).get('category') in ('movies', 'mixed')) else 'Video')
         items[jid] = base
@@ -567,6 +569,18 @@ def show_path(p):
         return Path(p).name
 
 
+def series_wide(ser):
+    """Querformat-Bild einer Serie für Folgen ohne eigenes Bild: nur das Hintergrundbild (nie das hochformatige Plakat)."""
+    if not ser:
+        return None, None
+    bd = ser.get('backdrops')
+    if bd:
+        return bd[0][0], bd[0][1]
+    if ser.get('backdrop') and ser.get('backdrop_tag') and not ser.get('no_backdrop'):
+        return ser['backdrop'], ser['backdrop_tag']
+    return None, None
+
+
 def dto(cat, o, state, sid, full=False):
     t = o['type']
     d = {'Name': o['name'], 'ServerId': sid, 'Id': o['jid'], 'Type': t, 'IsFolder': bool(o.get('folder')),
@@ -648,6 +662,11 @@ def dto(cat, o, state, sid, full=False):
             d['IndexNumber'] = o['episode']
         if ser.get('cover_tag'):
             d['SeriesPrimaryImageTag'] = ser['cover_tag']
+        if not o.get('cover_tag'):  # kein eigenes Folgenbild: Hintergrundbild der Serie (Querformat) statt gequetschtem Poster
+            _w, wtag = series_wide(ser)
+            if wtag:
+                d['ImageTags']['Primary'] = wtag; d['PrimaryImageAspectRatio'] = 16 / 9
+                d.pop('SeriesPrimaryImageTag', None)
         if ser.get('backdrop_tag') or ser.get('cover_tag'):
             d['ParentBackdropItemId'] = o['series_id']; d['ParentBackdropImageTags'] = [ser.get('backdrop_tag') or ser['cover_tag']]
         if ser.get('logo_tag'):
@@ -2267,6 +2286,8 @@ def image(h, cat, o, rest):
         src = ex[0] if ex else None
     else:
         src = (o or {}).get('cover')
+        if not src and o and o.get('type') == 'Episode':
+            src = series_wide(cat['items'].get(o.get('series_id'), {}))[0]
     if not o or not src:
         return h.send(404, b'', 'text/plain', {})
     cover = Path(src)
