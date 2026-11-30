@@ -2,6 +2,10 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.23.8: Logo im Player robuster
+- Das Logo statt der Titel-Schrift im Player gibt bei einem einmaligen Fehler nicht mehr dauerhaft auf (bis zu 5 Versuche im Abstand von 4 s) und erkennt den Film zusätzlich **über den Titel**, falls die Film-Adresse im Player nicht lesbar ist (`bmcweb/bmc-logo-title.js`). Auch `Items/<id>`-Adressen werden erkannt.
+- Getestet mit **echter Wiedergabe** (Mini-Film mit Logo-Datei, Chrome, jellyfin-web 12.4): Logo erscheint oben im Player – sowohl über die Film-Adresse als auch über den Titel-Weg. Warum es auf dem NAS-Browser des Nutzers nicht erschien, ließ sich nicht nachstellen.
+
 ## 30.11.2026 – Butchies Media Center 3.23.7: Links in „Über“ weiß
 - Die Links (IMDb, TheMovieDb) im Abschnitt „Über“ sind jetzt **weiß** (unterstrichen) statt blau/violett (`bmcweb/bmc-fileinfo.js`).
 

@@ -8,12 +8,32 @@
     '.bmcOsdLogo{display:block;max-height:2.6em;max-width:min(60vw,20em);object-fit:contain;object-position:left center}';
   document.head.appendChild(css);
 
-  var last = '', busy = false, urls = {};
+  var last = '', busy = false, urls = {}, tries = {}, nextTry = {};
+
+  var byTitle = {};   // Titel -> Film-ID (Zweitweg, falls die Adresse des Films im Player nicht lesbar ist)
 
   function playingId() {
-    var v = document.querySelector('video');
-    var m = v && /\/Videos\/([0-9a-f]{32})\//i.exec(v.currentSrc || v.src || '');
-    return m ? m[1].toLowerCase() : '';
+    var vs = document.querySelectorAll('video, audio');
+    for (var i = 0; i < vs.length; i++) {
+      var src = vs[i].currentSrc || vs[i].src || '';
+      var m = /\/(?:Videos|Items)\/([0-9a-f]{32})(?:\/|\?|$)/i.exec(src) || /[?&](?:ItemId|id)=([0-9a-f]{32})/i.exec(src);
+      if (m) return m[1].toLowerCase();
+    }
+    var t = document.querySelector('.skinHeader .pageTitle');
+    var txt = t ? (t.getAttribute('data-bmc-title') || t.textContent || '').trim() : '';
+    return txt && byTitle[txt] ? byTitle[txt] : '';
+  }
+
+  function lookupByTitle(txt) {
+    if (!window.ApiClient || !txt || txt in byTitle) return;
+    byTitle[txt] = '';
+    var api = window.ApiClient, name = txt.replace(/\s*\(\d{4}\)\s*$/, '');
+    api.getItems(api.getCurrentUserId(), { SearchTerm: name, IncludeItemTypes: 'Movie,Episode,Video', Recursive: true, Limit: 20 }).then(function (r) {
+      var hit = (r.Items || []).filter(function (it) {
+        return it.Name === txt || (it.ProductionYear && it.Name + ' (' + it.ProductionYear + ')' === txt) || it.Name === name;
+      })[0];
+      if (hit) byTitle[txt] = String(hit.Id).toLowerCase();
+    }, function () { delete byTitle[txt]; });
   }
 
   function reset(t) {
@@ -44,10 +64,10 @@
       else if (it.ParentLogoItemId && it.ParentLogoImageTag) { lid = it.ParentLogoItemId; tag = it.ParentLogoImageTag; }
       else if (it.SeriesId) { return api.getItem(api.getCurrentUserId(), it.SeriesId).then(function (s) {
         if (s.ImageTags && s.ImageTags.Logo) { lid = s.Id; tag = s.ImageTags.Logo; } return [lid, tag]; }); }
-      return [lid, tag];
+      return [lid, tag, true];
     }).then(function (r) {
       busy = false;
-      if (!r[0]) return;
+      if (!r[0]) { if (r[2] !== false) urls[id] = ''; return; }
       urls[id] = api.getImageUrl(r[0], { type: 'Logo', tag: r[1], maxHeight: 160 });
       show(id);
     }, function () { busy = false; });
@@ -61,10 +81,12 @@
       last = ''; return;
     }
     var id = playingId();
-    if (!id) return;
+    if (!id) { lookupByTitle((t.textContent || '').trim()); return; }
     if (id !== last) { last = id; reset(t); }
     if (urls[id]) { if (!t.querySelector('.bmcOsdLogo')) { t.classList.remove('bmcHasLogo'); show(id); } return; }
-    if (!(id in urls)) { urls[id] = ''; apply(t, id); }
+    if (!(id in urls) && (tries[id] || 0) < 5 && Date.now() >= (nextTry[id] || 0)) {
+      tries[id] = (tries[id] || 0) + 1; nextTry[id] = Date.now() + 4000; apply(t, id);
+    }
   }
 
   setInterval(check, 800);
