@@ -2,6 +2,13 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.0: Butchies-Player (im Browser entschlüsselt) wählbar
+- **Neu:** Einstellungen → Wiedergabe → „Alternativer Player“ → **„Butchies-Player – entschlüsselt im Browser (x265/HEVC, DTS, AC3, TrueHD)“**. Dann übernimmt der Butchies-Player das Abspielen auf der Filmseite (Knopf „Abspielen/Fortsetzen“ und „Mit Butchies-Player öffnen“). Auf „Standard“ stellen = wieder der Original-Web-Player. Gilt je Gerät.
+- Das ist der alte Butchies-Player (bis 3.12, `bmcweb/player/`) mit dem FFmpeg-WebAssembly-Kern (Release `webplayer-core-20261118-2040` aus Butchies/jellyfin; wird beim Bau der .bin automatisch geladen, `build.sh`). Das NAS schickt nur die Originaldatei (Direkt-Stream, `static=true`), **nichts wird umgewandelt**; Bild und Ton werden auf dem PC/Handy entschlüsselt.
+- Getestet im echten Chrome mit eigener Testdatei (MKV, x265 **10 Bit**, AC3): läuft bis zum letzten Bild, Seite ist „cross-origin isolated“ (Mehrkern-Kern aktiv).
+- Grenzen: 4K-x265 und sehr hohe Bitraten können auf schwachen PCs/Handys ruckeln (Software-Entschlüsselung). Laufzeit-Test mit echten Filmen und Ton auf deinem Gerät steht noch aus.
+- Zusätzlich (3.25.x): Playlist-Datei (.m3u) für VLC & Co., Android-/iPhone-Übergabe, Direkt-Link kopieren.
+
 ## 30.11.2026 – Butchies Media Center 3.25.1: „Abspielen“ übergibt an den gewählten Zusatz-Player
 - Ist unter Einstellungen → Wiedergabe → „Alternativer Player“ etwas anderes als „Standard“ gewählt, übernimmt der normale **Abspielen/Fortsetzen**-Knopf der Filmseite die Wiedergabe über den Zusatz-Player (Direkt-Stream, nichts wird umgewandelt). Auf „Standard“ stellen = wieder Original-Web-Player.
 - Getestet: Abspielen löst die .m3u aus und startet keinen Browser-Player; bei „Standard“ startet der Browser-Player wie vorher. Gilt für die Filmseite (nicht für die Mini-Play-Knöpfe auf den Bildern in Listen).

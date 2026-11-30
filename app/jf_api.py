@@ -1342,6 +1342,10 @@ def serve_web(h, rel):
     if h.headers.get('If-None-Match') == etag:
         h.send_response(304); h.send_header('ETag', etag); h.end_headers(); return
     hdr = {'Cache-Control': cache, 'ETag': etag, 'X-Frame-Options': 'SAMEORIGIN'}
+    if own and rel.startswith('player/'):
+        # Butchies-Player: „cross-origin isolated“, damit der Decoder mehrere Prozessorkerne nutzen darf
+        hdr.update({'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp',
+                    'Cross-Origin-Resource-Policy': 'same-origin'})
     return h.send(200, data, mime, hdr)
 
 
