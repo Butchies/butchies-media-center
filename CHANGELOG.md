@@ -2,6 +2,10 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.33.0: Start-Animation auch beim Aktualisieren
+- Wer angemeldet ist und die Seite **öffnet oder aktualisiert (F5)**, sieht sofort die komplette Start-Animation (Logo, „Willkommen im“, Titel, Zeile) – vorher kam sie nur einmal pro Sitzung und die Startseite blitzte kurz davor auf. Ton nur, wenn der Browser ihn erlaubt (nach einem Klick auf der Seite).
+- Ungültige/abgelaufene Anmeldung: nach der Animation erscheint die Anmeldeseite. Nicht angemeldet: keine Start-Animation, nur die Anmeldeseite. Dashboard-Seiten ohne Animation wie bisher; abschaltbar im Plugin „Start-Animation“.
+
 ## 30.11.2026 – Butchies Media Center 3.32.0: Fließender Übergang Anmeldung → Start-Animation
 - Nach dem Anmelden gleitet das Logo samt Schriftzug **ohne Unterbrechung** an genau die Stelle der Start-Animation, das Anmeldefenster blendet dabei nach links aus. Dann kommen „Willkommen im“ und „Filme. Serien. Musik. …“ einfach dazu; der Ton startet mit der Start-Animation.
 - Technik: `BmcSplash.prepare()` (Start-Animation vorbereiten und übernehmen), Verschieben/Skalieren per Transform in `bmc-login.js`, `bmc-adopt`-Regeln in `bmc-splash.css`. Ist die Start-Animation ausgeschaltet, blendet die Anmeldeseite einfach aus.

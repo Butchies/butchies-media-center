@@ -99,18 +99,20 @@
   function markShown() { try { sessionStorage.setItem('bmc-splash', '1'); } catch (e) {} }
   function userId() { try { return window.ApiClient && window.ApiClient.getCurrentUserId && window.ApiClient.getCurrentUserId(); } catch (e) { return null; } }
   function gesture() { return !!(navigator.userActivation && navigator.userActivation.hasBeenActive); }
+  function hasToken() {
+    try { var c = JSON.parse(localStorage.getItem('jellyfin_credentials')); return !!(c && c.Servers && c.Servers[0] && c.Servers[0].AccessToken); } catch (e) { return false; }
+  }
   function auto() {
     if (!CFG.on) return;
-    setTimeout(function () {                     // kurz warten, bis die Jellyfin-Oberfläche den Benutzer kennt
-      var dash = /^#\/(dashboard|configurationpage)/i.test(location.hash || '');
-      var had = !!userId();
-      if (had && !dash && !shownThisSession()) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
-      setInterval(function () {                  // Wechsel „nicht angemeldet“ → „angemeldet“ = gerade angemeldet (mit Ton)
-        var now = !!userId();
-        if (now && !had && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
-        had = now;
-      }, 400);
-    }, 1200);
+    var dash = /^#\/(dashboard|configurationpage)/i.test(location.hash || '');
+    var had = !!userId() || hasToken();
+    // Seite wurde (neu) geöffnet oder aktualisiert und man ist angemeldet: Start-Animation sofort zeigen (kein Aufblitzen der Startseite)
+    if (had && !dash && !/^#\/login/i.test(location.hash || '') && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
+    setInterval(function () {                    // Wechsel „nicht angemeldet“ → „angemeldet“ = gerade angemeldet (mit Ton)
+      var now = !!userId();
+      if (now && !had && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
+      had = now || (had && hasToken());
+    }, 400);
   }
 
   // prepare: Element anlegen, aber noch nicht starten (für den fließenden Übergang von der Anmeldeseite)
