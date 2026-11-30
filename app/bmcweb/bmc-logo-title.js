@@ -6,11 +6,14 @@
     '.pageTitle.bmcHasLogo{font-size:0!important;line-height:0!important;min-height:0}' +
     '.pageTitle.bmcHasLogo>*:not(.bmcOsdLogo){display:none!important}' +
     '.bmcTitleHidden{display:none!important}' +
+    // Beim Filmstart erst Bild, dann Titel: Schrift bleibt unsichtbar, bis klar ist, ob es ein Logo gibt
+    'body:not(.bmcTitleReady) .videoOsd-appBar p.MuiTypography-root{visibility:hidden}' +
+    '.videoOsd-appBar .bmcOsdLogo+p{display:none!important}' +
     '.videoOsd-appBar .bmcOsdLogo{max-height:3.2em;max-width:min(50vw,22em);margin-left:.4em}' +
     '.bmcOsdLogo{display:block;max-height:2.6em;max-width:min(60vw,20em);object-fit:contain;object-position:left center}';
   document.head.appendChild(css);
 
-  var last = '', busy = false, urls = {}, tries = {}, nextTry = {};
+  var last = '', enterAt = 0, busy = false, urls = {}, tries = {}, nextTry = {};
 
   var byTitle = {};   // Titel -> Film-ID (Zweitweg, falls die Adresse des Films im Player nicht lesbar ist)
 
@@ -62,8 +65,18 @@
       if (isMui(t)) { t.parentNode.insertBefore(img, t); t.classList.add('bmcTitleHidden'); }
       else { t.appendChild(img); t.classList.add('bmcHasLogo'); }
     };
+    img.onerror = function () { urls[id] = ''; ready(t, true); };
     img.src = urls[id];
   }
+
+  function ready(t, on) { document.body.classList.toggle('bmcTitleReady', !!on); }  // am body: React überschreibt Klassen am Titel-Element
+  function inPlayer() { return (location.hash || '').indexOf('#/video') === 0; }
+  function sync() {
+    var on = inPlayer();
+    if (on && !document.body.classList.contains('bmcInPlayer')) { enterAt = Date.now(); document.body.classList.remove('bmcTitleReady'); }
+    document.body.classList.toggle('bmcInPlayer', on);
+  }
+  window.addEventListener('hashchange', sync);
 
   function apply(t, id) {
     if (!window.ApiClient || busy) return;
@@ -89,16 +102,20 @@
     if (!t) { last = ''; return; }
     if ((location.hash || '').indexOf('#/video') !== 0) {  // nicht im Player: normale Schrift
       if (t.classList.contains('bmcHasLogo') || t.classList.contains('bmcTitleHidden')) reset(t);
+      document.body.classList.remove('bmcTitleReady'); enterAt = 0;
       last = ''; return;
     }
     var id = playingId();
+    if (!enterAt) enterAt = Date.now();
+    if (Date.now() - enterAt > 6000) ready(t, true);   // spätestens nach 6 s die Schrift zeigen
     if (!id) { lookupByTitle((t.textContent || '').trim()); return; }
     if (id !== last) { last = id; reset(t); }
+    if (urls[id] === '' || (tries[id] >= 5 && !urls[id]) || logoOf(t)) ready(t, true);
     if (urls[id]) { if (!logoOf(t)) { t.classList.remove('bmcHasLogo'); t.classList.remove('bmcTitleHidden'); show(id); } return; }
     if (!(id in urls) && (tries[id] || 0) < 5 && Date.now() >= (nextTry[id] || 0)) {
       tries[id] = (tries[id] || 0) + 1; nextTry[id] = Date.now() + 4000; apply(t, id);
     }
   }
 
-  setInterval(check, 800);
+  sync(); setInterval(function () { sync(); check(); }, 250);
 })();

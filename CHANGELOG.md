@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.4: Zurück-Pfeil, Profil nur auf der Startseite, kein Schrift-Aufblitzen im Player
+- **Neu:** Auf allen Unterseiten (Filmseite, Listen, Suche …) steht oben links ein **Zurück-Pfeil** (wie bei Emby). Das Profil-Symbol ist dort ausgeblendet und nur noch auf der **Startseite** sichtbar (`bmcweb/bmc-backarrow.js`). Einstellungen/Abmelden also über die Startseite.
+- **Player:** Beim Filmstart wird die Titel-Schrift nicht mehr kurz vor dem Logo gezeigt. Erst Bild; gibt es ein Logo, erscheint nur das Logo, sonst nach etwa einer Sekunde die Schrift (spätestens nach 6 s). Die Verstecken-Regel hängt jetzt am `<body>` statt am Titel-Element, weil Jellyfin dessen Klassen immer wieder überschreibt.
+- Getestet im echten jellyfin-web mit echter Wiedergabe (Film mit Logo: nie Schrift; Film ohne Logo: Schrift nach ~1 s) und Zurück-Pfeil (Klick geht zurück, Profil auf Unterseiten weg).
+
 ## 30.11.2026 – Butchies Media Center 3.26.3: Film-Logo wirklich oben im Player (statt Titel-Schrift)
 - **Fehler gefunden:** Jellyfin 12.4 zeigt den Titel im Player in einer neuen React-Kopfzeile (`.videoOsd-appBar`, ein `<p>`); mein Skript hat bisher das alte, unsichtbare `.pageTitle` geändert – im Code sah es richtig aus, auf dem Bildschirm nicht. Jetzt wird der sichtbare Titel ausgeblendet und das Logo (aus TMDb oder der eigenen `…-logo.png`) davor eingesetzt (`bmcweb/bmc-logo-title.js`).
 - Getestet im echten jellyfin-web 12.4 mit echter Wiedergabe und sichtbarem Test-Logo: Logo steht oben neben dem Zurück-Pfeil, Titel-Schrift ist weg. Ohne Logo bleibt die Schrift.
