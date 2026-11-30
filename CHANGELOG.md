@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.23.9: Mehr Startseiten-Bereiche wie bei Emby
+- Neu in **Einstellungen → Startseite** (Auswahllisten der Startseitenbereiche 1–10): **Kürzlich veröffentlichte Filme**, **Kürzlich veröffentlichte Episoden** (nach Erscheinungsjahr), **Kollektionen**, **Wiedergabelisten**, **Läuft gerade** (was gerade abgespielt wird). Sie erscheinen auf der Startseite an der gewählten Stelle; **leere Bereiche bleiben unsichtbar**. Neue Datei `bmcweb/bmc-homesections.js` (nutzt die vorhandene Speicherung der Startseiten-Auswahl, kein Server-Umbau).
+- **Noch nicht** dabei (aus Emby): „eine Sammlung“, „eine Wiedergabeliste“, „dynamische Medien“ (brauchen eine zusätzliche Auswahl), „Neueste Medien“ entspricht dem vorhandenen „Kürzlich hinzugefügte Medien“.
+- Getestet im echten jellyfin-web: Optionen erscheinen, Auswahl wird gespeichert und beim erneuten Öffnen angezeigt, „Kürzlich veröffentlichte Filme“ erscheint mit 7 Testfilmen auf der Startseite. Kollektionen/Wiedergabelisten/Episoden/„Läuft gerade“ nur mit leeren Testdaten geprüft (bleiben dann unsichtbar).
+
 ## 30.11.2026 – Butchies Media Center 3.23.8: Logo im Player robuster
 - Das Logo statt der Titel-Schrift im Player gibt bei einem einmaligen Fehler nicht mehr dauerhaft auf (bis zu 5 Versuche im Abstand von 4 s) und erkennt den Film zusätzlich **über den Titel**, falls die Film-Adresse im Player nicht lesbar ist (`bmcweb/bmc-logo-title.js`). Auch `Items/<id>`-Adressen werden erkannt.
 - Getestet mit **echter Wiedergabe** (Mini-Film mit Logo-Datei, Chrome, jellyfin-web 12.4): Logo erscheint oben im Player – sowohl über die Film-Adresse als auch über den Titel-Weg. Warum es auf dem NAS-Browser des Nutzers nicht erschien, ließ sich nicht nachstellen.
