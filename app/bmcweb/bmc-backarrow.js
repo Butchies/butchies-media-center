@@ -1,6 +1,6 @@
-/* Butchies Media Center: drei schlichte Symbole oben links auf den Unterseiten (wie bei Emby):
+/* Butchies Media Center: drei schlichte Symbole oben links auf der Filmseite (wie bei Emby):
    ‹ Zurück · ⌂ Startseite · ☰ Menü (öffnet das Profil-Menü: Profil, Einstellungen, Abmelden …).
-   Auf der Startseite bleibt das normale Profil-Symbol. Eigener Code. */
+   Auf der Startseite und den Listen bleibt die normale Kopfzeile. Eigener Code. */
 (function () {
   var css = document.createElement('style');
   css.textContent =
@@ -10,8 +10,8 @@
     'cursor:pointer;color:#fff;background:none;opacity:.9;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))}' +
     '.bmcNav button:hover,.bmcNav button:focus-visible{opacity:1;transform:scale(1.12);outline:none}' +
     '.bmcNav svg{width:28px;height:28px;fill:currentColor}' +
-    // Profil-Symbol unsichtbar, aber vorhanden (das Menü hängt daran)
-    'body.bmcSub header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){opacity:0!important;pointer-events:none!important}' +
+    // Filmseite: sonst keine Leisten oben – Kopfzeile unsichtbar, aber vorhanden (das Menü hängt am Profil-Symbol darin)
+    'body.bmcSub header.MuiAppBar-root{opacity:0!important;pointer-events:none!important}' +
     '@media (max-width:700px){.bmcNav{left:4px}}';
   document.head.appendChild(css);
 
@@ -36,11 +36,8 @@
     if (a) a.click();
   });
 
-  // Unterseite = alles außer Startseite, Anmeldung und Player
-  function sub() {
-    var h = (location.hash || '').replace(/[?].*$/, '');
-    return !(h === '' || h === '#' || h === '#/' || /^#\/(home|login|selectserver|startup|video)/i.test(h));
-  }
+  // nur die Filmseite (Film, Serie, Folge …): dort nur diese drei Symbole, sonst keine Leisten
+  function sub() { return /^#\/details/i.test(location.hash || ''); }
   function sync() {
     if (!document.body) return;
     if (!nav.isConnected) document.body.appendChild(nav);

@@ -2,6 +2,10 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.7: Filmseite nur mit den drei Symbolen oben links
+- Auf der **Filmseite** (Film, Serie, Folge) gibt es oben nur noch **‹ Zurück · ⌂ Startseite · ☰ Menü** – keine weiteren Leisten (Navigation, Suche, Cast, Profil). Startseite, Listen und Suche behalten die normale Kopfzeile. Das ☰ öffnet das Profil-Menü (Profil, Einstellungen, Dashboard, Abmelden).
+- Getestet im echten jellyfin-web: Filmseite zeigt nur die Symbole, Menü/Startseite/Zurück funktionieren, Startseite unverändert.
+
 ## 30.11.2026 – Butchies Media Center 3.26.6: Drei schlichte Symbole oben links wie bei Emby (Zurück, Startseite, Menü)
 - Auf allen Unterseiten oben links: **‹ Zurück**, **⌂ Startseite**, **☰ Menü** (öffnet das Profil-Menü: Profil, Einstellungen, Dashboard, Abmelden …). Schlichte weiße Symbole ohne Hintergrund. Auf der Startseite bleibt das normale Profil-Symbol (`bmcweb/bmc-backarrow.js`).
 - Getestet im echten jellyfin-web: Zurück, Startseite und Menü funktionieren, Menü zeigt Einstellungen/Abmelden.
