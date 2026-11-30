@@ -12,7 +12,10 @@
     '.bmcNav svg{width:28px;height:28px;fill:currentColor}' +
     // Filmseite: sonst keine Leisten oben – Kopfzeile unsichtbar, aber vorhanden (das Menü hängt am Profil-Symbol darin)
     'body.bmcSub header.MuiAppBar-root{opacity:0!important;pointer-events:none!important}' +
-    '@media (max-width:700px){.bmcNav{left:4px}}';
+    // das unsichtbare Profil-Symbol sitzt genau unter ☰, damit das Menü dort aufgeht
+    'body.bmcSub header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){position:fixed!important;top:12px!important;left:136px!important;' +
+    'width:38px!important;height:38px!important;margin:0!important;transform:none!important}' +
+    '@media (max-width:700px){.bmcNav{left:4px}body.bmcSub header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){left:84px!important}}';
   document.head.appendChild(css);
 
   var P = {

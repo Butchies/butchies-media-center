@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.8: Profil-Menü geht direkt unter dem ☰ auf
+- Das Profil-Menü (Profil, Einstellungen, Dashboard, Abmelden) öffnet sich jetzt direkt unter dem ☰ oben links statt irgendwo anders auf der Seite (das unsichtbare Profil-Symbol sitzt dafür genau unter dem ☰).
+
 ## 30.11.2026 – Butchies Media Center 3.26.7: Filmseite nur mit den drei Symbolen oben links
 - Auf der **Filmseite** (Film, Serie, Folge) gibt es oben nur noch **‹ Zurück · ⌂ Startseite · ☰ Menü** – keine weiteren Leisten (Navigation, Suche, Cast, Profil). Startseite, Listen und Suche behalten die normale Kopfzeile. Das ☰ öffnet das Profil-Menü (Profil, Einstellungen, Dashboard, Abmelden).
 - Getestet im echten jellyfin-web: Filmseite zeigt nur die Symbole, Menü/Startseite/Zurück funktionieren, Startseite unverändert.
