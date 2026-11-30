@@ -5,12 +5,22 @@
   css.textContent =
     '.pageTitle.bmcHasLogo{font-size:0!important;line-height:0!important;min-height:0}' +
     '.pageTitle.bmcHasLogo>*:not(.bmcOsdLogo){display:none!important}' +
+    '.bmcTitleHidden{display:none!important}' +
+    '.videoOsd-appBar .bmcOsdLogo{max-height:3.2em;max-width:min(50vw,22em);margin-left:.4em}' +
     '.bmcOsdLogo{display:block;max-height:2.6em;max-width:min(60vw,20em);object-fit:contain;object-position:left center}';
   document.head.appendChild(css);
 
   var last = '', busy = false, urls = {}, tries = {}, nextTry = {};
 
   var byTitle = {};   // Titel -> Film-ID (Zweitweg, falls die Adresse des Films im Player nicht lesbar ist)
+
+  // Jellyfin 12.4: sichtbarer Titel im Player = <p> in der React-Kopfzeile (.videoOsd-appBar); das alte .pageTitle ist unsichtbar
+  function titleEl() {
+    var p = document.querySelector('.videoOsd-appBar p.MuiTypography-root, .osdHeader .videoOsd-appBar p');
+    return p || document.querySelector('.skinHeader .pageTitle');
+  }
+  function isMui(t) { return !!(t && t.classList.contains('MuiTypography-root')); }
+  function logoOf(t) { return isMui(t) ? t.parentNode.querySelector('.bmcOsdLogo') : t.querySelector('.bmcOsdLogo'); }
 
   function playingId() {
     var vs = document.querySelectorAll('video, audio');
@@ -19,7 +29,7 @@
       var m = /\/(?:Videos|Items)\/([0-9a-f]{32})(?:\/|\?|$)/i.exec(src) || /[?&](?:ItemId|id)=([0-9a-f]{32})/i.exec(src);
       if (m) return m[1].toLowerCase();
     }
-    var t = document.querySelector('.skinHeader .pageTitle');
+    var t = titleEl();
     var txt = t ? (t.getAttribute('data-bmc-title') || t.textContent || '').trim() : '';
     return txt && byTitle[txt] ? byTitle[txt] : '';
   }
@@ -37,19 +47,20 @@
   }
 
   function reset(t) {
-    t.classList.remove('bmcHasLogo');
-    var o = t.querySelector('.bmcOsdLogo'); if (o) o.remove();
+    t.classList.remove('bmcHasLogo'); t.classList.remove('bmcTitleHidden');
+    var o = logoOf(t); if (o) o.remove();
   }
 
   function show(id) {
-    var t = document.querySelector('.skinHeader .pageTitle');
-    if (!t || !urls[id] || t.querySelector('.bmcOsdLogo')) return;
+    var t = titleEl();
+    if (!t || !urls[id] || logoOf(t)) return;
     var alt = t.textContent || '';
     var img = new Image();
     img.className = 'bmcOsdLogo'; img.alt = alt;
     img.onload = function () {
-      if (t.querySelector('.bmcOsdLogo') || playingId() !== id) return;
-      t.appendChild(img); t.classList.add('bmcHasLogo');
+      if (logoOf(t) || playingId() !== id) return;
+      if (isMui(t)) { t.parentNode.insertBefore(img, t); t.classList.add('bmcTitleHidden'); }
+      else { t.appendChild(img); t.classList.add('bmcHasLogo'); }
     };
     img.src = urls[id];
   }
@@ -74,16 +85,16 @@
   }
 
   function check() {
-    var t = document.querySelector('.skinHeader .pageTitle');
+    var t = titleEl();
     if (!t) { last = ''; return; }
     if ((location.hash || '').indexOf('#/video') !== 0) {  // nicht im Player: normale Schrift
-      if (t.classList.contains('bmcHasLogo')) reset(t);
+      if (t.classList.contains('bmcHasLogo') || t.classList.contains('bmcTitleHidden')) reset(t);
       last = ''; return;
     }
     var id = playingId();
     if (!id) { lookupByTitle((t.textContent || '').trim()); return; }
     if (id !== last) { last = id; reset(t); }
-    if (urls[id]) { if (!t.querySelector('.bmcOsdLogo')) { t.classList.remove('bmcHasLogo'); show(id); } return; }
+    if (urls[id]) { if (!logoOf(t)) { t.classList.remove('bmcHasLogo'); t.classList.remove('bmcTitleHidden'); show(id); } return; }
     if (!(id in urls) && (tries[id] || 0) < 5 && Date.now() >= (nextTry[id] || 0)) {
       tries[id] = (tries[id] || 0) + 1; nextTry[id] = Date.now() + 4000; apply(t, id);
     }

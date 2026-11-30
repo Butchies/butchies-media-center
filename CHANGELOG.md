@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.3: Film-Logo wirklich oben im Player (statt Titel-Schrift)
+- **Fehler gefunden:** Jellyfin 12.4 zeigt den Titel im Player in einer neuen React-Kopfzeile (`.videoOsd-appBar`, ein `<p>`); mein Skript hat bisher das alte, unsichtbare `.pageTitle` geändert – im Code sah es richtig aus, auf dem Bildschirm nicht. Jetzt wird der sichtbare Titel ausgeblendet und das Logo (aus TMDb oder der eigenen `…-logo.png`) davor eingesetzt (`bmcweb/bmc-logo-title.js`).
+- Getestet im echten jellyfin-web 12.4 mit echter Wiedergabe und sichtbarem Test-Logo: Logo steht oben neben dem Zurück-Pfeil, Titel-Schrift ist weg. Ohne Logo bleibt die Schrift.
+- Logos holt die App automatisch von TMDb (Sprache der Einstellung). Fehlt eins, kannst du es auf der Filmseite über „Bilder bearbeiten“ → Logo → Suche → Herunterladen holen.
+
 ## 30.11.2026 – Butchies Media Center 3.26.2: Bau-Skript repariert
 - 3.26.1 hatte im Bau-Skript versehentlich den FFmpeg-Teil überschrieben. Jetzt nur noch der Decoder-Kern wird über die feste Adresse geladen; der Rest wie vorher. Inhalt sonst wie 3.26.0.
 
