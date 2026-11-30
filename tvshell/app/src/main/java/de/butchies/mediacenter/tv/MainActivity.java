@@ -69,9 +69,9 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         // als Fernseher melden, damit die Oberfläche die TV-Ansicht (Fernbedienung) nimmt
         Matcher m = Pattern.compile("Chrome/([0-9.]+)").matcher(s.getUserAgentString());
-        String chrome = m.find() ? m.group(1) : "110.0.0.0";
+        String chromeVer = m.find() ? m.group(1) : "110.0.0.0";
         s.setUserAgentString("Mozilla/5.0 (Linux; Android 9; AFTMM Build/PS7233) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/"
-                + chrome + " Safari/537.36 Android TV BMC-TV/4.0");
+                + chromeVer + " Safari/537.36 Android TV BMC-TV/4.0");
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public void retry() { runOnUiThread(MainActivity.this::connect); }
