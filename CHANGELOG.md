@@ -2,6 +2,10 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.23.10: Neue Startseiten-Bereiche mit Pfeilen statt Rollbalken
+- Die neuen Bereiche (Kürzlich veröffentlichte Filme/Episoden, Kollektionen, Wiedergabelisten, Läuft gerade) nutzen jetzt **denselben Aufbau wie „Weiterschauen“**: Pfeile zum Weiterblättern oben rechts, **kein Rollbalken** mehr unten (`bmcweb/bmc-homesections.js`).
+- Getestet im echten jellyfin-web: der Bereich bekommt die Jellyfin-Pfeil-Schaltflächen (`emby-scrollbuttons`), Karten wie bei den anderen Reihen. Die Pfeile erscheinen nur, wenn mehr Filme da sind als auf den Bildschirm passen.
+
 ## 30.11.2026 – Butchies Media Center 3.23.9: Mehr Startseiten-Bereiche wie bei Emby
 - Neu in **Einstellungen → Startseite** (Auswahllisten der Startseitenbereiche 1–10): **Kürzlich veröffentlichte Filme**, **Kürzlich veröffentlichte Episoden** (nach Erscheinungsjahr), **Kollektionen**, **Wiedergabelisten**, **Läuft gerade** (was gerade abgespielt wird). Sie erscheinen auf der Startseite an der gewählten Stelle; **leere Bereiche bleiben unsichtbar**. Neue Datei `bmcweb/bmc-homesections.js` (nutzt die vorhandene Speicherung der Startseiten-Auswahl, kein Server-Umbau).
 - **Noch nicht** dabei (aus Emby): „eine Sammlung“, „eine Wiedergabeliste“, „dynamische Medien“ (brauchen eine zusätzliche Auswahl), „Neueste Medien“ entspricht dem vorhandenen „Kürzlich hinzugefügte Medien“.

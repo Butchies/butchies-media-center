@@ -11,16 +11,6 @@
     bmcNowPlaying:     { label: 'Läuft gerade',                      sessions: true }
   };
 
-  var css = document.createElement('style');
-  css.textContent =
-    '.bmcSec h2{margin:1.2em 0 .6em}' +
-    '.bmcSec .bmcScroll{display:flex;gap:.8em;overflow-x:auto;padding:.2em 3.3% 1em;scrollbar-width:thin}' +
-    '.bmcSec .bmcCard{flex:0 0 11.5em;width:11.5em;color:inherit;text-decoration:none}' +
-    '.bmcSec .bmcPoster{aspect-ratio:2/3;border-radius:.5em;background:rgba(255,255,255,.08) center/cover no-repeat}' +
-    '.bmcSec .bmcT{margin-top:.4em;font-size:.95em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '.bmcSec .bmcS{font-size:.8em;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
-  document.head.appendChild(css);
-
   var prefs = null, prefsAt = 0;
   function getPrefs() {
     var api = window.ApiClient;
@@ -53,23 +43,23 @@
   }
   function invalidate() { prefs = null; }
 
-  // ---------- Startseite: Bereiche zeichnen
+  // ---------- Startseite: Bereiche zeichnen (gleicher Aufbau wie „Weiterschauen“ → Pfeile statt Rollbalken)
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
   function card(it) {
-    var api = window.ApiClient, a = document.createElement('a');
-    a.className = 'bmcCard'; a.href = '#/details?id=' + it.Id;
-    var p = document.createElement('div'); p.className = 'bmcPoster';
-    var tag = it.ImageTags && it.ImageTags.Primary;
-    if (tag) p.style.backgroundImage = 'url("' + api.getImageUrl(it.Id, { type: 'Primary', tag: tag, maxHeight: 420 }) + '")';
-    var t = document.createElement('div'); t.className = 'bmcT';
-    var s = document.createElement('div'); s.className = 'bmcS';
+    var api = window.ApiClient, href = '#/details?id=' + encodeURIComponent(it.Id);
+    var tag = it.ImageTags && it.ImageTags.Primary, img = '';
+    if (tag) img = ' style="background-image:url(&quot;' + esc(api.getImageUrl(it.Id, { type: 'Primary', tag: tag, maxHeight: 420 })) + '&quot;)"';
+    var title, sub;
     if (it.Type === 'Episode') {
-      t.textContent = it.SeriesName || it.Name;
-      s.textContent = (it.ParentIndexNumber != null ? 'S' + it.ParentIndexNumber : '') + (it.IndexNumber != null ? 'E' + it.IndexNumber : '') + (it.Name ? ' ' + it.Name : '');
-    } else {
-      t.textContent = it.Name; s.textContent = it.ProductionYear || '';
-    }
-    a.title = t.textContent; a.appendChild(p); a.appendChild(t); a.appendChild(s);
-    return a;
+      title = it.SeriesName || it.Name;
+      sub = (it.ParentIndexNumber != null ? 'S' + it.ParentIndexNumber : '') + (it.IndexNumber != null ? 'E' + it.IndexNumber : '') + (it.Name ? ' ' + it.Name : '');
+    } else { title = it.Name; sub = it.ProductionYear || ''; }
+    return '<div class="card overflowPortraitCard card-hoverable"><div class="cardBox cardBox-bottompadded"><div class="cardScalable">' +
+      '<div class="cardPadder cardPadder-overflowPortrait"></div>' +
+      '<a class="cardImageContainer coveredImage cardContent" href="' + href + '"' + img + ' aria-label="' + esc(title) + '"></a></div>' +
+      '<div class="cardText cardText-first"><bdi><a class="textActionButton" href="' + href + '">' + esc(title) + '</a></bdi></div>' +
+      '<div class="cardText cardText-secondary"><bdi>' + esc(sub) + '</bdi></div></div></div>';
   }
 
   function fill(host, key) {
@@ -89,12 +79,10 @@
     }
     req.then(function (items) {
       if (!items.length) { host.innerHTML = ''; return; }   // leer: nichts anzeigen
-      var box = document.createElement('div'); box.className = 'bmcSec';
-      var h = document.createElement('h2'); h.className = 'sectionTitle sectionTitle-cards padded-left'; h.textContent = def.label;
-      var sc = document.createElement('div'); sc.className = 'bmcScroll';
-      items.forEach(function (it) { sc.appendChild(card(it)); });
-      box.appendChild(h); box.appendChild(sc);
-      host.innerHTML = ''; host.appendChild(box);
+      host.innerHTML =
+        '<div class="sectionTitleContainer sectionTitleContainer-cards"><h2 class="sectionTitle sectionTitle-cards padded-left">' + esc(def.label) + '</h2></div>' +
+        '<div is="emby-scroller" class="padded-top-focusscale padded-bottom-focusscale" data-centerfocus="true">' +
+        '<div is="emby-itemscontainer" class="itemsContainer scrollSlider focuscontainer-x">' + items.map(card).join('') + '</div></div>';
     }, function () { host.innerHTML = ''; });
   }
 
