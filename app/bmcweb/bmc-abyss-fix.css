@@ -18,9 +18,15 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="th
 html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="dashboardTheme"]) .MuiInputLabel-root,
 html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="dashboardTheme"]) .MuiInputBase-root { opacity: 1 !important; pointer-events: auto !important; }
 
-/* Cover der Film-Seite scrollt wie bei Emby mit dem Text weg (Abyss hält es sonst mit position: fixed an einer Stelle). */
+/* Film-Seite wie bei Emby (Desktop/TV): Cover oben links neben Logo und Infos, scrollt mit dem Text weg,
+   weniger leere Fläche über dem Titel. (Abyss hält das Cover sonst mit position: fixed und lässt oben 20vh frei.) */
+.layout-tv #itemDetailPage, .layout-desktop #itemDetailPage { position: relative; }
+.layout-tv #itemDetailPage .detailPageWrapperContainer, .layout-desktop #itemDetailPage .detailPageWrapperContainer,
+.layout-tv #itemDetailPage .detailPagePrimaryContainer, .layout-desktop #itemDetailPage .detailPagePrimaryContainer { position: static; }
+.layout-tv #itemDetailPage .itemBackdrop, .layout-desktop #itemDetailPage .itemBackdrop { height: 9vh !important; }
+.layout-tv #itemDetailPage .detailLogo, .layout-desktop #itemDetailPage .detailLogo { margin-bottom: 1vh; }
 .layout-tv .detailImageContainer .card,
 .layout-desktop .detailImageContainer .card {
   position: absolute !important;
-  top: 15% !important;
+  top: calc(9vh + .5em) !important;
 }
