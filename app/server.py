@@ -17,7 +17,7 @@ TLS_KEY=os.environ.get('BMC_TLS_KEY','')
 SETUP_CODE_FILE=Path(os.environ.get('BMC_SETUP_CODE_FILE',str(MEDIA/'Butchies_Media_Center_Einrichtungscode.txt')))
 setup_code_hash=None
 setup_lock=threading.Lock()
-VERSION='3.21.0'
+VERSION='3.22.0'
 # Explicit host allowlist for a future trusted TLS reverse proxy.
 # Empty by default: no LAN hostname is trusted implicitly.
 EXTRA_HOSTS=frozenset(x.strip().lower() for x in os.environ.get('BMC_ALLOWED_HOSTS','').split(',') if x.strip())
@@ -33,6 +33,13 @@ pending_media_signatures={}
 # (ctime, which copy tools cannot backdate) or once it is unchanged across two scans.
 STABLE_SECONDS=max(0,int(os.environ.get('BMC_STABLE_SECONDS','60')))
 AUTO_SCAN_SECONDS=max(60,int(os.environ.get('BMC_AUTO_SCAN_SECONDS','300')))
+# Quick scans (automatic, every AUTO_SCAN_SECONDS) only look into folders whose change time moved;
+# a complete scan of every file runs at start, on request and after FULL_SCAN_SECONDS (picks up NFO edits in place).
+FULL_SCAN_SECONDS=max(600,int(os.environ.get('BMC_FULL_SCAN_SECONDS','21600')))
+dir_cache={}
+last_full_scan=[0.0]
+# Called after a scan that found changes (or was started by hand): the metadata worker wakes up and the catalog is rebuilt.
+SCAN_CHANGED_HOOKS=[]
 # Never remove this many index entries at once without an explicit admin confirmation.
 MASS_REMOVAL_MIN=20
 scan_status_lock=threading.Lock()
@@ -367,7 +374,7 @@ def _index_file(c,path,library_id,media_root,seen,next_signatures,stats,note,lis
  except (OSError,ValueError) as exc:
   seen.add(ident)
   note('Datei nicht lesbar: '+str(path.relative_to(MEDIA))+' ('+type(exc).__name__+')')
-def scan(trigger='manual',allow_mass_removal=False):
+def scan(trigger='manual',allow_mass_removal=False,quick=False):
  """Index media below MEDIA. Media files are only read, never changed.
 
  Index entries are only removed when the walk was complete and plausible: not after read
@@ -388,6 +395,8 @@ def scan(trigger='manual',allow_mass_removal=False):
  media_root=MEDIA.resolve()
  seen=set()
  next_signatures={}
+ quick=bool(quick and dir_cache)  # the first scan after a start is always complete
+ new_dirs={}
  walk_errors=[]
  now=time.time()
  directory_names={}
@@ -417,10 +426,20 @@ def scan(trigger='manual',allow_mass_removal=False):
    inner={str(MEDIA/f) for f,i in all_folders if i!=library['id'] and f!=folder and (folder=='' or f.startswith(folder+'/'))}
    for base,dirs,files in os.walk(str(top),onerror=walk_errors.append):
     dirs[:]=[d for d in dirs if not d.startswith('.') and not (Path(base)/d).is_symlink() and str(Path(base)/d) not in inner]
+    try:dir_mtime=os.stat(base).st_mtime_ns
+    except OSError:dir_mtime=None
+    dir_key=(library['id'],base)
+    cached=dir_cache.get(dir_key)
+    if quick and cached is not None and dir_mtime is not None and cached[0]==dir_mtime:
+     # Nothing was added, removed or renamed here since the last complete look: keep the entries as they are.
+     seen.update(cached[1]);new_dirs[dir_key]=cached
+     stats['checked']+=len(cached[1]);stats['indexed']+=len(cached[1])
+     continue
+    dir_seen=set();deferred_before=stats['deferred'];errors_before=len(errors)
     for name in files:
      path=Path(base)/name
      if path.suffix.lower() not in extensions or path.is_symlink():continue
-     _index_file(c,path,library['id'],media_root,seen,next_signatures,stats,note,listing,now)
+     _index_file(c,path,library['id'],media_root,dir_seen,next_signatures,stats,note,listing,now)
      # Commit at least every second: a scan must not hold the database write lock for its
      # whole duration (playback progress, metadata and library edits would time out).
      if c.in_transaction and time.monotonic()-last_commit>=1.0:
@@ -429,6 +448,9 @@ def scan(trigger='manual',allow_mass_removal=False):
       # pause the scan would re-take the lock before a waiting writer gets a chance.
       time.sleep(0.1)
       last_commit=time.monotonic()
+    seen.update(dir_seen)
+    # A folder with a file still being copied (or unreadable) is looked at again next time.
+    if dir_mtime is not None and stats['deferred']==deferred_before and len(errors)==errors_before:new_dirs[dir_key]=(dir_mtime,frozenset(dir_seen))
   for exc in walk_errors[:5]:note('Ordner nicht lesbar: '+str(getattr(exc,'filename','') or exc))
   # Rows of index entries without an existing library (e.g. left over) are not visible; drop them.
   c.execute('DELETE FROM media WHERE library_id IS NULL OR library_id NOT IN (SELECT id FROM libraries)')
@@ -455,13 +477,19 @@ def scan(trigger='manual',allow_mass_removal=False):
     stats['removed']=len(missing)
  pending_media_signatures.clear()
  pending_media_signatures.update(next_signatures)
+ dir_cache.clear();dir_cache.update(new_dirs)
+ if not quick:last_full_scan[0]=time.time()
  finish('warning' if warning or errors else 'ok')
+ if trigger!='auto' or stats['new'] or stats['updated'] or stats['removed']:
+  for hook in list(SCAN_CHANGED_HOOKS):
+   try:hook()
+   except Exception as exc:print('Scan hook failed:',type(exc).__name__,str(exc)[:120],flush=True)
  return stats['indexed']
 scan_pending=threading.Event()
-def run_scan(trigger,allow_mass_removal=False,lock_held=False):
+def run_scan(trigger,allow_mass_removal=False,lock_held=False,quick=False):
  """Run one scan under scan_lock and record failures in the scan status."""
  if not lock_held and not scan_lock.acquire(blocking=False):return None
- try:return scan(trigger,allow_mass_removal)
+ try:return scan(trigger,allow_mass_removal,quick)
  except Exception as exc:
   _scan_update(state='idle',finished=int(time.time()),result='error',warning='Scan fehlgeschlagen: '+type(exc).__name__+' '+str(exc)[:160])
   print('Library scan failed:',type(exc).__name__,str(exc)[:160],flush=True)
@@ -1117,10 +1145,10 @@ if __name__=='__main__':
   # Low-resource polling works on ARMv7 NAS without watchdog/inotify packages.
   trigger='startup'
   while True:
-   count=run_scan(trigger)
+   count=run_scan(trigger,quick=trigger=='auto' and time.time()-last_full_scan[0]<FULL_SCAN_SECONDS)
    if count is not None:
     status=scan_status_snapshot()
-    print('BMC library scan (%s): %d indexed, %d new, %d updated, %d deferred, %d removed%s'%(trigger,count,status['new'],status['updated'],status['deferred'],status['removed'],' - '+status['warning'] if status['warning'] else ''),flush=True)
+    if trigger!='auto' or status['new'] or status['updated'] or status['removed'] or status['warning']:print('BMC library scan (%s): %d indexed, %d new, %d updated, %d deferred, %d removed%s'%(trigger,count,status['new'],status['updated'],status['deferred'],status['removed'],' - '+status['warning'] if status['warning'] else ''),flush=True)
    trigger='auto'
    time.sleep(AUTO_SCAN_SECONDS)
  threading.Thread(target=automatic_scan_loop,daemon=True).start()

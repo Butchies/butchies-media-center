@@ -27,6 +27,7 @@ IMG_EXT = ('.jpg', '.jpeg', '.png', '.webp')
 MAX_IMG = 15 * 1024 * 1024
 RETRY_NONE = 7 * 86400     # nichts gefunden -> nach 7 Tagen erneut versuchen
 RETRY_ERR = 6 * 3600       # Netzfehler -> nach 6 Stunden
+RECHECK = 6 * 3600         # Sicherheitsnetz für den Hintergrundlauf
 
 
 def setup(server_module, api_module):
@@ -37,6 +38,11 @@ def setup(server_module, api_module):
                   'tmdb_status TEXT, tmdb_at REAL)')
         # eigene Änderungen (Metadaten bearbeiten / Identifizieren) – haben Vorrang vor allem anderen
         c.execute('CREATE TABLE IF NOT EXISTS jf_edits (key TEXT PRIMARY KEY, data TEXT NOT NULL, updated REAL)')
+        # Merker „Bilder neben dem Film schon geprüft/abgelegt“ – damit das nicht bei jedem Lauf wiederholt wird
+        c.execute('CREATE TABLE IF NOT EXISTS jf_saved (key TEXT PRIMARY KEY, mark TEXT NOT NULL)')
+    # Neue/entfernte Dateien oder Scan von Hand: Katalog neu aufbauen und Metadaten-Lauf starten
+    if hasattr(S, 'SCAN_CHANGED_HOOKS'):
+        S.SCAN_CHANGED_HOOKS.append(lambda: (A.invalidate(), wake()))
     (S.DATA / 'meta' / 'img').mkdir(parents=True, exist_ok=True)
     (S.DATA / 'meta' / 'people').mkdir(parents=True, exist_ok=True)
     threading.Thread(target=_loop, name='jf-meta', daemon=True).start()
@@ -600,6 +606,7 @@ def _work_list():
 def _loop():
     time.sleep(int(os.environ.get('BMC_META_DELAY', '30')))
     while True:
+        _wake.clear()
         try:
             changed = _run_once()
             if changed:
@@ -608,8 +615,9 @@ def _loop():
             _state['last_error'] = '%s: %s' % (type(e).__name__, str(e)[:160])
             print('JF Metadaten:', _state['last_error'], flush=True)
         _state['running'] = False
-        _wake.wait(600)
-        _wake.clear()
+        # Kein Dauer-Takt mehr: der nächste Lauf startet, wenn der Scan Neues findet oder jemand Einstellungen ändert
+        # (Sicherheitsnetz: spätestens nach 6 Stunden, z. B. für Wiederholungen nach Netzfehlern).
+        _wake.wait(RECHECK)
 
 
 def _run_once():
@@ -690,13 +698,56 @@ def _run_once():
         if changed % 20 == 0:
             A.invalidate()
     if settings()['SaveLocal']:
-        for kind, key, o in work:
-            if kind in ('movie', 'series') and meta.get(key):
-                try:
-                    _state['saved'] += save_beside(kind, o, meta[key])
-                except OSError as e:
-                    _state['last_error'] = 'Bilder speichern: %s' % e
+        _save_all_beside(work, meta)
     return changed
+
+
+def _save_mark(data):
+    """Kennzeichen der Online-Bilder eines Eintrags (leer = nichts zum Ablegen da)."""
+    online = (data or {}).get('_online') or {}
+    parts = [str(online.get(k) or '') for k in ('poster', 'backdrop', 'logo')]
+    return hashlib.md5('|'.join(parts).encode()).hexdigest()[:16] if any(parts) else ''
+
+
+def _item_folder(kind, o):
+    return Path(o['_folder']) if kind == 'series' else Path(o['path']).parent
+
+
+def _save_all_beside(work, meta):
+    """Legt die Bilder pro Film/Serie nur ein einziges Mal ab (Merker in jf_saved) und zieht danach den
+    Fingerabdruck der betroffenen Ordner nach – sonst würde der nächste Lauf alles noch einmal einlesen,
+    weil sich der Ordner durch die neuen Bilder geändert hat."""
+    with S.sqlite_session(S.DATA / 'library.sqlite') as c:
+        done = dict(c.execute('SELECT key,mark FROM jf_saved').fetchall())
+    marks, dirs = {}, set()
+    for kind, key, o in work:
+        if kind not in ('movie', 'series') or not meta.get(key):
+            continue
+        mark = _save_mark(meta[key])
+        if not mark or done.get(key) == mark:
+            continue
+        try:
+            n = save_beside(kind, o, meta[key])
+        except OSError as e:
+            _state['last_error'] = 'Bilder speichern: %s' % e
+            continue
+        marks[key] = mark
+        if n:
+            _state['saved'] += n
+            dirs.add(_item_folder(kind, o))
+    if not marks:
+        return
+    with S.sqlite_session(S.DATA / 'library.sqlite') as c:
+        c.executemany('INSERT OR REPLACE INTO jf_saved(key,mark) VALUES(?,?)', list(marks.items()))
+        if dirs:
+            for kind, key, o in work:
+                if _item_folder(kind, o) not in dirs:
+                    continue
+                sig = local_sig(o, kind)
+                if kind == 'episode':
+                    tid = ((meta.get(o['series_id']) or {}).get('ids') or {}).get('tmdb')
+                    sig = sig + '|' + (tid or '')
+                c.execute('UPDATE jf_meta SET sig=? WHERE key=?', (sig, key))
 
 
 # ------------------------------------------------------------ Bilder neben den Filmen ablegen (wie Emby)
