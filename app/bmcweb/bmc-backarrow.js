@@ -3,11 +3,11 @@
 (function () {
   var css = document.createElement('style');
   css.textContent =
-    '.bmcBackBtn{position:fixed;top:12px;left:68px;z-index:1250;width:42px;height:42px;border-radius:50%;border:0;padding:0;' +
-    'display:none;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:rgba(0,0,0,.28);' +
-    '-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
-    '.bmcBackBtn:hover,.bmcBackBtn:focus-visible{background:rgba(255,255,255,.22);outline:none}' +
-    '.bmcBackBtn svg{width:26px;height:26px;fill:currentColor}' +
+    '.bmcBackBtn{position:fixed;top:14px;left:62px;z-index:1250;width:38px;height:38px;border:0;padding:0;margin:0;' +
+    'display:none;align-items:center;justify-content:center;cursor:pointer;color:#fff;background:none;opacity:.9;' +
+    'filter:drop-shadow(0 0 3px rgba(0,0,0,.7))}' +
+    '.bmcBackBtn:hover,.bmcBackBtn:focus-visible{opacity:1;transform:scale(1.12);outline:none}' +
+    '.bmcBackBtn svg{width:30px;height:30px;fill:currentColor}' +
     'body.bmcBack .bmcBackBtn{display:flex}' +
     'body.bmcSub header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){display:none!important}' +
     '@media (max-width:700px){.bmcBackBtn{left:10px}}';
@@ -15,7 +15,7 @@
 
   var btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'bmcBackBtn'; btn.title = 'Zurück'; btn.setAttribute('aria-label', 'Zurück');
-  btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>';
+  btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>';
   btn.addEventListener('click', function () {
     if (history.length > 1) history.back(); else location.hash = '#/home';
   });

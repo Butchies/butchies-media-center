@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.5: Zurück-Symbol schlicht wie bei Emby
+- Der Zurück-Pfeil oben links ist jetzt ein kleines, schlichtes „‹“ ohne runden Hintergrund (`bmcweb/bmc-backarrow.js`). Profil-Symbol bleibt auf der Startseite.
+
 ## 30.11.2026 – Butchies Media Center 3.26.4: Zurück-Pfeil, Profil nur auf der Startseite, kein Schrift-Aufblitzen im Player
 - **Neu:** Auf allen Unterseiten (Filmseite, Listen, Suche …) steht oben links ein **Zurück-Pfeil** (wie bei Emby). Das Profil-Symbol ist dort ausgeblendet und nur noch auf der **Startseite** sichtbar (`bmcweb/bmc-backarrow.js`). Einstellungen/Abmelden also über die Startseite.
 - **Player:** Beim Filmstart wird die Titel-Schrift nicht mehr kurz vor dem Logo gezeigt. Erst Bild; gibt es ein Logo, erscheint nur das Logo, sonst nach etwa einer Sekunde die Schrift (spätestens nach 6 s). Die Verstecken-Regel hängt jetzt am `<body>` statt am Titel-Element, weil Jellyfin dessen Klassen immer wieder überschreibt.
