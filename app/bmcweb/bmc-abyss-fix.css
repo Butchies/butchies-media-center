@@ -17,3 +17,10 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="th
 html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="theme"]) .MuiInputBase-root,
 html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="dashboardTheme"]) .MuiInputLabel-root,
 html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="dashboardTheme"]) .MuiInputBase-root { opacity: 1 !important; pointer-events: auto !important; }
+
+/* Cover der Film-Seite scrollt wie bei Emby mit dem Text weg (Abyss hält es sonst mit position: fixed an einer Stelle). */
+.layout-tv .detailImageContainer .card,
+.layout-desktop .detailImageContainer .card {
+  position: absolute !important;
+  top: 15% !important;
+}

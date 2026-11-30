@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.23.4: Cover scrollt mit
+- Auf der Film-/Serienseite (Desktop/TV) scrollt das Cover jetzt **wie bei Emby mit dem Text nach oben weg**, statt (Abyss-Voreinstellung `position: fixed`) an einer Stelle zu bleiben. Ergänzung in `bmcweb/bmc-abyss-fix.css`, Abyss selbst bleibt unverändert. Getestet im echten jellyfin-web: vorher `fixed` (blieb bei 135 px), jetzt `absolute` (scrollt mit).
+
 ## 30.11.2026 – Butchies Media Center 3.23.3: Abschnitt „Über“ mit Datei-Infos auf der Filmseite
 - **Neu wie bei Emby:** Unten auf der Film-/Folgenseite steht der Abschnitt **„Über“**: Datum der letzten Wiedergabe, Genres, Studios, Links (IMDb, TheMovieDb), Medieninformationen (Pfad, Format, Größe, Hinzugefügt) und je eine **Karte pro Video-, Ton- und Untertitelspur** (Codec, Profil, Level, Auflösung, Bildrate, Bitrate, Bittiefe, Kanäle, Abtastrate, Standard/Erzwungen …). Neue Datei `bmcweb/bmc-fileinfo.js` (liest die schon vorhandenen Daten des Servers, kein Server-Umbau).
 - Getestet im echten jellyfin-web (Chrome) mit Testfilm; die Karten zeigen nur, was ffprobe in der Datei gefunden hat (Testdateien ohne echten Inhalt haben wenig Angaben).
