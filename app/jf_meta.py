@@ -113,6 +113,9 @@ def parse_nfo(path):
         vals = [g.text.strip()[:60] for g in root.findall(tag) if g.text and g.text.strip()]
         if vals:
             d[k] = vals[:n]
+    v = _yt_id(_txt(root, 'trailer', 400))
+    if v:
+        d['trailer'] = v
     v = _txt(root, 'sorttitle', 200)
     if v:
         d['sort_name'] = v
@@ -352,6 +355,30 @@ def _people(credits):
     return [p for p in out if p['name']]
 
 
+def _yt_id(text):
+    """YouTube-Kennung aus Link oder Kodi-Adresse (plugin://…video_id=XYZ) holen."""
+    m = re.search(r'(?:v=|video_id=|youtu\.be/|/embed/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])', text or '')
+    return m.group(1) if m else ''
+
+
+def _pick_trailer(videos, lang):
+    """Besten YouTube-Trailer wählen: Trailer vor Teaser, eigene Sprache vor Englisch, offizielle zuerst."""
+    best, score = '', -1
+    for v in (videos or {}).get('results') or []:
+        if v.get('site') != 'YouTube' or not v.get('key') or v.get('type') not in ('Trailer', 'Teaser'):
+            continue
+        sc = (4 if v['type'] == 'Trailer' else 0) + (2 if v.get('iso_639_1') == lang[:2] else 1 if v.get('iso_639_1') == 'en' else 0) + (1 if v.get('official') else 0)
+        if sc > score:
+            best, score = v['key'], sc
+    return best
+
+
+def fetch_trailer(kind, tid):
+    lang = settings()['Language']
+    d = tmdb('/%s/%s/videos' % ('tv' if kind == 'series' else 'movie', tid), language=lang, include_video_language='%s,en' % lang[:2])
+    return _pick_trailer(d, lang) if d else ''
+
+
 def fetch_movie(key, name, year, ids, fallback=True):
     s = settings(); lang = s['Language']
     tid = (ids or {}).get('tmdb')
@@ -374,7 +401,7 @@ def fetch_movie(key, name, year, ids, fallback=True):
         if not res:
             return _fallback('movie', key, name, year) if fallback else None
         tid = res[0]['id']
-    d = tmdb('/movie/%s' % tid, language=lang, append_to_response='credits,images,release_dates,keywords',
+    d = tmdb('/movie/%s' % tid, language=lang, append_to_response='credits,images,release_dates,keywords,videos',
              include_image_language='%s,en,null' % lang[:2])
     if not d:
         return None
@@ -384,7 +411,8 @@ def fetch_movie(key, name, year, ids, fallback=True):
            'premiere': d.get('release_date') or '', 'rating': round(d['vote_average'], 1) if d.get('vote_average') else None,
            'people': _people(d.get('credits')), 'ids': {'tmdb': str(d['id'])},
            'tags': [k['name'] for k in ((d.get('keywords') or {}).get('keywords') or [])[:15] if k.get('name')],
-           'countries': [c['name'] for c in (d.get('production_countries') or [])[:4] if c.get('name')]}
+           'countries': [c['name'] for c in (d.get('production_countries') or [])[:4] if c.get('name')],
+           'trailer': _pick_trailer(d.get('videos'), lang)}
     if d.get('imdb_id'):
         out['ids']['imdb'] = d['imdb_id']
     if out['premiere'][:4].isdigit():
@@ -428,7 +456,7 @@ def fetch_series(key, name, year, ids, fallback=True):
         if not res:
             return _fallback('series', key, name, year) if fallback else None
         tid = res[0]['id']
-    d = tmdb('/tv/%s' % tid, language=lang, append_to_response='credits,images,content_ratings,external_ids,keywords',
+    d = tmdb('/tv/%s' % tid, language=lang, append_to_response='credits,images,content_ratings,external_ids,keywords,videos',
              include_image_language='%s,en,null' % lang[:2])
     if not d:
         return None
@@ -439,7 +467,8 @@ def fetch_series(key, name, year, ids, fallback=True):
            'people': _people(d.get('credits')), 'ids': {'tmdb': str(d['id'])},
            'status': 'Continuing' if d.get('in_production') else 'Ended',
            'tags': [k['name'] for k in ((d.get('keywords') or {}).get('results') or [])[:15] if k.get('name')],
-           'countries': [c['name'] for c in (d.get('production_countries') or [])[:4] if c.get('name')]}
+           'countries': [c['name'] for c in (d.get('production_countries') or [])[:4] if c.get('name')],
+           'trailer': _pick_trailer(d.get('videos'), lang)}
 
     ext = d.get('external_ids') or {}
     if ext.get('imdb_id'):
@@ -734,7 +763,10 @@ def _run_once():
             _save(key, ep_sig, merge(local, online_ep), 'local', now)
             changed += 1
             continue
-        if old and old[0] == sig and not need_online:
+        od0 = (meta.get(key) or {}).get('_online')
+        fill = bool(online and old and old[0] == sig and old[1] == 'ok' and isinstance(od0, dict) and 'trailer' not in od0
+                    and (od0.get('ids') or {}).get('tmdb') and not need_online)   # Trailer-Link für früher geladene Einträge nachholen
+        if old and old[0] == sig and not need_online and not fill:
             continue
         local = local_series(Path(o['_folder'])) if kind == 'series' else local_movie(o)
         forced = (edits.get(key) or {}).get('ids')
@@ -742,7 +774,13 @@ def _run_once():
             local['ids'] = dict(local.get('ids') or {}, **forced)
         prev = meta.get(key) or {}
         online_data, st, at = (prev.get('_online') if old and old[0] == sig else None), (old[1] if old else 'off'), (old[2] if old else 0)
-        if online and (need_online or not online_data):
+        if fill:
+            try:
+                online_data = dict(od0, trailer=fetch_trailer(kind, od0['ids']['tmdb']))
+            except TmdbError as e:
+                _state['last_error'] = str(e); continue
+            time.sleep(0.3)
+        elif online and (need_online or not online_data):
             name = local.get('title') or o['name']
             year = local.get('year') or o.get('year')
             try:
@@ -992,6 +1030,8 @@ def apply(items):
             o['rating'] = m['rating']
         if m.get('studios'):
             o['studios'] = m['studios']
+        if m.get('trailer'):
+            o['trailer'] = m['trailer']
         if m.get('ids'):
             o['ids'] = m['ids']
         poster = m.get('thumb') if t == 'Episode' else m.get('poster')

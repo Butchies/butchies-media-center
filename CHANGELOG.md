@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.37.0: Trailer-Knopf
+- **Neu: Trailer-Knopf** auf Film- und Serienseiten (neben „Play“). Der Trailer-Link kommt von **TMDb** (YouTube; bevorzugt deutscher, sonst englischer Trailer) oder aus einem `<trailer>`-Eintrag in der `.nfo`-Datei. Abgespielt wird im eingebauten YouTube-Player der Oberfläche.
+- Bereits geladene Filme/Serien bekommen den Trailer-Link **automatisch nachgeholt** (im Hintergrund, wenn TMDb eingeschaltet ist).
+- Einschränkung: Nur YouTube-Trailer; ohne TMDb-Zugang oder ohne `<trailer>` in der NFO bleibt der Knopf weg. Lokale Trailer-Dateien werden noch nicht erkannt.
+
 ## 30.11.2026 – Butchies Media Center 3.36.0: Serienseite wie bei Emby
 - **Serienseite (Desktop/TV)** neu angeordnet wie bei Emby: Cover groß oben links, rechts untereinander Titel, Infozeile (Jahr, FSK, Bewertung, **Sender, Anzahl Staffeln, Genres**), Knöpfe linksbündig, Slogan fett, Beschreibung – darunter Staffel-Auswahl und Folgen-Reihe. Die Tabelle „Studio/Genres“ entfällt bei Serien (steht jetzt in der Infozeile).
 - **Der durchsichtige Balken** hinter Titel und Knöpfen ist auf allen Detailseiten entfernt.

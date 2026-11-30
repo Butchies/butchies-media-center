@@ -746,7 +746,8 @@ def dto(cat, o, state, sid, full=False):
             for src, oo in zip(d['MediaSources'], [o] + o['alts']):
                 src['Name'] = version_label(oo)
         d['Path'] = show_path(o['path'])
-        d['RemoteTrailers'] = []; d['ExternalUrls'] = []
+        d['RemoteTrailers'] = [{'Url': 'https://www.youtube.com/watch?v=' + o['trailer'], 'Name': 'Trailer'}] if o.get('trailer') else []
+        d['ExternalUrls'] = []
         d['MediaStreams'] = d['MediaSources'][0]['MediaStreams']
         ch = chapters(o)
         if ch:
@@ -758,6 +759,8 @@ def dto(cat, o, state, sid, full=False):
         d['Studios'] = [{'Name': n, 'Id': _h('studio', n) + '00'} for n in o.get('studios') or []]
         d['Taglines'] = [o['tagline']] if o.get('tagline') else []
         d.setdefault('People', []); d.setdefault('Studios', []); d.setdefault('Tags', []); d.setdefault('GenreItems', [])
+        if o.get('trailer'):
+            d['RemoteTrailers'] = [{'Url': 'https://www.youtube.com/watch?v=' + o['trailer'], 'Name': 'Trailer'}]
         d.setdefault('RemoteTrailers', []); d.setdefault('ProviderIds', {}); d.setdefault('ExternalUrls', [])
         d['Tags'] = list(o.get('tags') or [])
         d['ProductionLocations'] = list(o.get('countries') or [])
