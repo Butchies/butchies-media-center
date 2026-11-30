@@ -87,7 +87,7 @@
     }
   }
 
-  var lastId = '', busy = false;
+  var cur = null, busy = false;  // cur = Film der geöffneten Seite (für die Übernahme des Abspielen-Knopfs)
   function currentSource(page, item) {
     var sel = page.querySelector('.selectSource, #selectSource');  // Versionsauswahl (doppelte Filme)
     var id = sel && sel.value, list = item.MediaSources || [];
@@ -107,7 +107,7 @@
     if (old && old.getAttribute('data-id') === id && old.getAttribute('data-mode') === mode) return;
     if (busy) return; busy = true;
     api().getItem(api().getCurrentUserId(), id).then(function (item) {
-      busy = false;
+      busy = false; cur = item && { id: id, item: item };
       if (location.hash.indexOf(id) < 0 || !item || !item.MediaSources || !item.MediaSources.length ||
           !/^(Movie|Episode|Video|MusicVideo)$/.test(item.Type || '')) { if (old) old.remove(); return; }
       var b = page.querySelector('.bmcExtBtn');
@@ -119,7 +119,7 @@
       b.innerHTML = '<div class="detailButton-content"><span class="material-icons detailButton-icon open_in_new" aria-hidden="true"></span>' +
         '<span class="detailButton-text"></span></div>';
       b.querySelector('.detailButton-text').textContent = 'Mit ' + (NAMES[mode] || 'Player') + ' öffnen';
-      b.title = 'Spielt die Original-Datei im gewählten Player (Einstellungen → Wiedergabe → Alternativer Player)';
+      b.title = 'Spielt die Original-Datei im gewählten Player (auch „Abspielen“ übergibt dann dorthin) (Einstellungen → Wiedergabe → Alternativer Player)';
       b.addEventListener('click', function (ev) {
         ev.preventDefault();
         launch(get(), item, currentSource(page, item));
@@ -128,6 +128,16 @@
       if (play && play.nextSibling) bar.insertBefore(b, play.nextSibling); else bar.appendChild(b);
     }, function () { busy = false; });
   }
+
+  // Übernahme: ist ein Zusatz-Player gewählt, übergibt „Abspielen/Fortsetzen“ auf der Filmseite den Film an ihn
+  // (bei „Standard“ bleibt alles wie im Original).
+  document.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest && ev.target.closest('#itemDetailPage:not(.hide) .btnPlay, #itemDetailPage:not(.hide) .btnResume');
+    var mode = get();
+    if (!t || mode === 'web' || !cur || location.hash.indexOf(cur.id) < 0 || !cur.item.MediaSources || !cur.item.MediaSources.length) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    launch(mode, cur.item, currentSource(document.querySelector('#itemDetailPage:not(.hide)'), cur.item));
+  }, true);
 
   setInterval(function () {
     var h = location.hash || '';

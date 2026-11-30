@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.25.1: „Abspielen“ übergibt an den gewählten Zusatz-Player
+- Ist unter Einstellungen → Wiedergabe → „Alternativer Player“ etwas anderes als „Standard“ gewählt, übernimmt der normale **Abspielen/Fortsetzen**-Knopf der Filmseite die Wiedergabe über den Zusatz-Player (Direkt-Stream, nichts wird umgewandelt). Auf „Standard“ stellen = wieder Original-Web-Player.
+- Getestet: Abspielen löst die .m3u aus und startet keinen Browser-Player; bei „Standard“ startet der Browser-Player wie vorher. Gilt für die Filmseite (nicht für die Mini-Play-Knöpfe auf den Bildern in Listen).
+- Ein im Browser selbst entschlüsselnder Player für x265/DTS/AC3 ist **nicht** enthalten (bräuchte eine Fremdbibliothek).
+
 ## 30.11.2026 – Butchies Media Center 3.25.0: Wählbarer Zusatz-Player (nur Direkt-Stream)
 - **Neu:** Einstellungen → Wiedergabe → **„Alternativer Player (dieses Gerät)“**: Eingebauter Web-Player (Standard) · Playlist-Datei (.m3u) für VLC/PotPlayer/mpv/Kodi am PC · Android: VLC · Android: MX Player · iPhone/iPad: VLC · nur Direkt-Link kopieren. Die Wahl gilt je Gerät (Browser-Speicher).
 - Ist ein anderer Player gewählt, erscheint auf der Filmseite neben „Abspielen“ der Knopf **„Mit … öffnen“**. Er übergibt die **Original-Datei unverändert** (`/Videos/<id>/stream?static=true`, mit allen Ton- und Untertitelspuren) – das NAS rechnet nichts um. Bei Versionen (doppelte Filme) wird die gewählte Version übergeben; „Weiterschauen“-Position geht bei der .m3u mit (VLC).
