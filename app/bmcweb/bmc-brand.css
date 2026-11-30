@@ -7,13 +7,13 @@ html[data-theme="light"] .pageTitleWithDefaultLogo, html[data-theme="appletv"] .
 html[data-theme="light"] #loginPage .manualLoginForm::before, html[data-theme="light"] #loginPage .visualLoginForm::before { background-image: url(brand/banner-dark.png); }
 
 /* ---- Lesbare Knöpfe (Kontrast mind. 7:1) ---- */
-.emby-button.raised, .emby-button.button-submit, button.raised {
+#userProfilePage .emby-button.raised, #userProfilePage .emby-button.button-submit, #userProfilePage button.raised {
   background: #0b3d5c !important; color: #fff !important; border: 1px solid #5cc8f5 !important;
   font-weight: 600; text-shadow: none !important; opacity: 1 !important; }
-.emby-button.raised:hover, .emby-button.raised:focus-visible { background: #0f5a87 !important; color: #fff !important; }
-.emby-button.raised span, .emby-button.button-submit span { color: #fff !important; }
-.emby-button.raised[disabled] { background: #2b3640 !important; color: #c7d0d8 !important; border-color: #56626d !important; }
-.emby-button.raised.hide { display: none !important; }
+#userProfilePage .emby-button.raised:hover, #userProfilePage .emby-button.raised:focus-visible { background: #0f5a87 !important; color: #fff !important; }
+#userProfilePage .emby-button.raised span, #userProfilePage .emby-button.button-submit span { color: #fff !important; }
+#userProfilePage .emby-button.raised[disabled] { background: #2b3640 !important; color: #c7d0d8 !important; border-color: #56626d !important; }
+#userProfilePage .emby-button.raised.hide { display: none !important; }
 .bmc-account { max-width: 640px; margin: 0 auto 2em; }
 .bmc-account .bmc-card { margin: 0 0 1.2em; padding: 1em 1.2em; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
 .bmc-account h3 { margin: 0 0 .6em; }
@@ -24,7 +24,7 @@ html[data-theme="light"] #loginPage .manualLoginForm::before, html[data-theme="l
 .bmc-account .bmc-pr{display:flex;align-items:center;gap:8px;margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.05)}
 .bmc-account .bmc-pr b{flex:1;word-break:break-all}
 .bmc-account .bmc-pr .emby-button{margin:0}
-.emby-button.raised.bmc-sec{background:#26323c!important;border-color:#6b8596!important}
+#userProfilePage .emby-button.raised.bmc-sec {background:#26323c!important;border-color:#6b8596!important}
 
 /* ---- Profilseite: aufgeräumter Kopf (kein Kasten, rundes Bild, Name + Knöpfe zentriert) ---- */
 #userProfilePage .readOnlyContent{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;
@@ -37,3 +37,22 @@ html[data-theme="light"] #loginPage .manualLoginForm::before, html[data-theme="l
 #userProfilePage .readOnlyContent br{display:none}
 #userProfilePage .readOnlyContent .emby-button{margin:0!important;box-shadow:none!important}
 @media (max-width:600px){#userProfilePage #image{width:120px!important;height:120px!important}#userProfilePage .readOnlyContent h2.username{font-size:24px!important}}
+
+/* ---- Kopfleiste: Benutzerknopf (und Cast/Suche davor) ganz nach rechts an den Rand ---- */
+header.MuiPaper-root .MuiToolbar-root{padding-right:8px!important}
+
+/* ---- Butchies-Einstellungen (Einstellungen → Startseite) ---- */
+.bmc-nohero .featurediframe{display:none!important}
+.bmc-opts{max-width:640px;margin:2em auto 3em;padding:0 8px}
+.bmc-opts h2{margin:0 0 .3em}
+.bmc-opts .bmc-card{margin:0 0 1.2em;padding:1em 1.2em;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+.bmc-opts h3{margin:0 0 .6em}
+.bmc-opts .bmc-opt{margin:.9em 0}
+.bmc-opts label{display:block;font-weight:600;margin-bottom:.35em}
+.bmc-opts select{width:100%;padding:.7em .8em;border-radius:8px;border:1px solid #4a6a80;background:#0a141c;color:#fff;font-size:1em}
+.bmc-opts .bmc-chk{display:flex;align-items:center;gap:.7em;cursor:pointer;margin:0}
+.bmc-opts .bmc-chk input{width:1.3em;height:1.3em;accent-color:#38bdf8}
+.bmc-opts .bmc-hint{opacity:.75;font-size:.9em;margin-top:.3em}
+.bmc-opts .bmc-msg:empty{display:none}
+.bmc-opts .bmc-msg{padding:.6em .9em;border-radius:8px;font-weight:600}
+.bmc-opts .bmc-msg.ok{background:#0d4a2a;color:#fff}

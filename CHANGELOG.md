@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.34.0: Butchies-Einstellungen, Knöpfe wieder original, Benutzerknopf rechts
+- **Neu: Einstellungen → Startseite → „Butchies“** (pro Gerät, wirkt nach Neuladen): Kopfbild an/aus, Anzahl (5/10/15/20), Inhalt (kürzlich veröffentlichte Filme oder zuletzt hinzugefügte Filme und Serien); Start-Animation an/aus, auch beim Öffnen/Aktualisieren, Ton an/aus. Gespeichert in `localStorage 'bmc-opts'` (`bmc-options.js`); das Kopfbild liest die Werte beim Laden (`patch_spotlight`).
+- **Knöpfe wieder wie im Original** (transparent, Abyss) – die lesbaren blauen Knöpfe gelten **nur noch auf der Profilseite**.
+- **Benutzerknopf** (Profilbild) oben sitzt ganz rechts am Rand (8 px), Desktop und Handy.
+
 ## 30.11.2026 – Butchies Media Center 3.33.0: Start-Animation auch beim Aktualisieren
 - Wer angemeldet ist und die Seite **öffnet oder aktualisiert (F5)**, sieht sofort die komplette Start-Animation (Logo, „Willkommen im“, Titel, Zeile) – vorher kam sie nur einmal pro Sitzung und die Startseite blitzte kurz davor auf. Ton nur, wenn der Browser ihn erlaubt (nach einem Klick auf der Seite).
 - Ungültige/abgelaufene Anmeldung: nach der Animation erscheint die Anmeldeseite. Nicht angemeldet: keine Start-Animation, nur die Anmeldeseite. Dashboard-Seiten ohne Animation wie bisher; abschaltbar im Plugin „Start-Animation“.

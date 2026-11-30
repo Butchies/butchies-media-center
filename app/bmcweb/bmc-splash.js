@@ -95,6 +95,8 @@
   // Wann zeigen? Einmal pro Sitzung beim Öffnen (ohne vorherigen Klick erlaubt der Browser keinen Ton)
   // und direkt nach dem Anmelden (dann mit Ton). Abschaltbar im Dashboard → Plugins → Start-Animation.
   var CFG = window.BMC_SPLASH || { on: true };
+  function uo() { try { return window.BmcOpts ? window.BmcOpts.load() : {}; } catch (e) { return {}; } }
+  function userOn() { return uo().splash !== false; }
   function shownThisSession() { try { return sessionStorage.getItem('bmc-splash') === '1'; } catch (e) { return false; } }
   function markShown() { try { sessionStorage.setItem('bmc-splash', '1'); } catch (e) {} }
   function userId() { try { return window.ApiClient && window.ApiClient.getCurrentUserId && window.ApiClient.getCurrentUserId(); } catch (e) { return null; } }
@@ -103,11 +105,11 @@
     try { var c = JSON.parse(localStorage.getItem('jellyfin_credentials')); return !!(c && c.Servers && c.Servers[0] && c.Servers[0].AccessToken); } catch (e) { return false; }
   }
   function auto() {
-    if (!CFG.on) return;
+    if (!CFG.on || !userOn()) return;
     var dash = /^#\/(dashboard|configurationpage)/i.test(location.hash || '');
     var had = !!userId() || hasToken();
     // Seite wurde (neu) geöffnet oder aktualisiert und man ist angemeldet: Start-Animation sofort zeigen (kein Aufblitzen der Startseite)
-    if (had && !dash && !/^#\/login/i.test(location.hash || '') && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
+    if (had && !dash && uo().splashReload !== false && !/^#\/login/i.test(location.hash || '') && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
     setInterval(function () {                    // Wechsel „nicht angemeldet“ → „angemeldet“ = gerade angemeldet (mit Ton)
       var now = !!userId();
       if (now && !had && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
@@ -130,7 +132,7 @@
       start: function () {
         if (started) return; started = true;
         el.classList.add('bmc-in');
-        if (opts.sound !== false) { try { sound(); } catch (e) {} }
+        if (opts.sound !== false && uo().splashSound !== false) { try { sound(); } catch (e) {} }
         pulses(el);
         setTimeout(leave, opts.duration || 4200);
       }
@@ -140,6 +142,7 @@
   window.BmcSplash = {
     show: function (opts) { var p = prepare(opts); p.start(); return p.el; },
     prepare: prepare,
+    enabled: function () { return !!CFG.on && userOn(); },
     sound: sound
   };
   if (document.body) auto(); else document.addEventListener('DOMContentLoaded', auto);

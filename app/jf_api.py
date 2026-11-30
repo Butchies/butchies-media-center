@@ -1298,7 +1298,7 @@ def theme_head():
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
     return (links + '<script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>'
-                    '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script>'
+                    '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script><script defer src="bmc/bmc-options.js"></script>'
                     '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
                     '<script defer src="bmc/bmc-brand.js"></script><script defer src="bmc/bmc-splash.js"></script>'
@@ -1372,10 +1372,14 @@ def web_config(data):
 #  – alle Texte deutsch; die Update-Meldung von Abyss (englisch, gilt für dessen Installer) entfällt
 # Jede Ersetzung greift nur, wenn die Stelle genau so vorkommt – bei einer anderen Abyss-Version bleibt es unverändert.
 SPOTLIGHT_NEW_FETCH = """async function fetchItems(signal) {
-				// Butchies: nur die 10 zuletzt veröffentlichten Filme mit Hintergrundbild
-				const MAX_ITEMS = 10;
+				// Butchies: Anzahl und Inhalt aus Einstellungen → Startseite → Butchies (Standard: 10 zuletzt veröffentlichte Filme)
+				let o = {}; try { o = JSON.parse(localStorage.getItem('bmc-opts') || '{}') || {}; } catch (e) {}
+				const MAX_ITEMS = Math.min(20, Math.max(3, +o.heroCount || 10));
 				const today = new Date().toISOString().slice(0, 10);
-				const result = await fetchJson(`${base}/Users/${userId}/Items?Limit=40&Recursive=true&SortBy=PremiereDate,ProductionYear,SortName&SortOrder=Descending&IncludeItemTypes=Movie&MaxPremiereDate=${today}&Fields=${FIELDS}`, signal);
+				const q = o.heroSource === 'added'
+					? 'SortBy=DateCreated,SortName&SortOrder=Descending&IncludeItemTypes=Movie,Series'
+					: `SortBy=PremiereDate,ProductionYear,SortName&SortOrder=Descending&IncludeItemTypes=Movie&MaxPremiereDate=${today}`;
+				const result = await fetchJson(`${base}/Users/${userId}/Items?Limit=80&Recursive=true&${q}&Fields=${FIELDS}`, signal);
 				if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 				const all = (result.Items || []).map(item => ({ ...item, _source: 'recent-movie' }));
 				const hasBackdrop = item => item.BackdropImageTags && item.BackdropImageTags.length;

@@ -54,7 +54,7 @@
   function onSuccess() {
     if (!root || root.classList.contains('lg-go')) return;
     window.__bmcLoginSplash = true;                       // normale Start-Animation-Auslösung pausieren
-    var r0 = root, on = !(window.BMC_SPLASH && window.BMC_SPLASH.on === false);
+    var r0 = root, on = !(window.BMC_SPLASH && window.BMC_SPLASH.on === false) && !(window.BmcSplash && window.BmcSplash.enabled && !window.BmcSplash.enabled());
     function finish() { if (root === r0) { r0.remove(); root = null; } window.__bmcLoginSplash = false; }
     r0.classList.add('lg-go');                            // Anmeldefenster blendet langsam nach links aus
     if (!on || !window.BmcSplash || !window.BmcSplash.prepare) { setTimeout(function () { r0.classList.add('out'); setTimeout(finish, 800); }, 1600); return; }
