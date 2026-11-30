@@ -59,3 +59,11 @@
   .bmc-splash .sp-tag{font-size:15px;padding:0 8px}
   .bmc-splash .sp-kicker{letter-spacing:.22em}
 }
+
+/* Fließender Übergang von der Anmeldeseite: Logo und Titel stehen schon da, nur „Willkommen im“ und die Zeile darunter kommen dazu */
+.bmc-splash.bmc-adopt .sp-logo:not(.beat):not(.hit){animation:none}
+.bmc-splash.bmc-adopt .sp-title{animation:none}
+.bmc-splash.bmc-adopt:not(.bmc-in) .sp-kicker,.bmc-splash.bmc-adopt:not(.bmc-in) .sp-tag,.bmc-splash.bmc-adopt:not(.bmc-in) .sp-skip{animation:none;opacity:0}
+.bmc-splash.bmc-adopt.bmc-in .sp-kicker{animation:bmcrise 1s .1s both}
+.bmc-splash.bmc-adopt.bmc-in .sp-tag{animation:bmcrise 1s .5s both}
+.bmc-splash.bmc-adopt.bmc-in .sp-skip{animation:bmcrise 1s 1.4s both}

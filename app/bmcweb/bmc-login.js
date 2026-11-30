@@ -44,16 +44,38 @@
   function hide(el) { if (el) el.style.display = 'none'; }
   function fail(msg) { busy = false; var b = $('lgGo'); if (b) b.disabled = false; show($('lgErr'), msg); }
 
+  function rect(el) { return el.getBoundingClientRect(); }
+  function flip(el, target, z) {   // Element so verschieben/skalieren, dass es genau auf dem Ziel liegt
+    var r = rect(el), dx = (target.left + target.width / 2 - (r.left + r.width / 2)) / z, dy = (target.top + target.height / 2 - (r.top + r.height / 2)) / z;
+    var sc = target.width / r.width;
+    el.style.transition = 'transform 1.7s cubic-bezier(.65,0,.35,1)'; el.style.transformOrigin = 'center center';
+    el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')';
+  }
   function onSuccess() {
     if (!root || root.classList.contains('lg-go')) return;
     window.__bmcLoginSplash = true;                       // normale Start-Animation-Auslösung pausieren
-    root.classList.add('lg-go');                          // Anmeldefenster blendet langsam nach links aus
-    setTimeout(function () {
-      var s = window.BmcSplash && window.BmcSplash.show({ sound: true });
-      if (s) { s.style.opacity = 0; s.style.transition = 'opacity .8s'; requestAnimationFrame(function () { s.style.opacity = 1; }); }
-      try { sessionStorage.setItem('bmc-splash', '1'); } catch (e) {}
-      setTimeout(function () { if (root) { root.remove(); root = null; } window.__bmcLoginSplash = false; }, 1000);
-    }, 2600);
+    var r0 = root, on = !(window.BMC_SPLASH && window.BMC_SPLASH.on === false);
+    function finish() { if (root === r0) { r0.remove(); root = null; } window.__bmcLoginSplash = false; }
+    r0.classList.add('lg-go');                            // Anmeldefenster blendet langsam nach links aus
+    if (!on || !window.BmcSplash || !window.BmcSplash.prepare) { setTimeout(function () { r0.classList.add('out'); setTimeout(finish, 800); }, 1600); return; }
+    try { sessionStorage.setItem('bmc-splash', '1'); } catch (e) {}
+    var pr = window.BmcSplash.prepare({ sound: true, adopt: true }), sp = pr.el;
+    sp.style.visibility = 'hidden';
+    requestAnimationFrame(function () {
+      var emb = r0.querySelector('.bmc-embed'), z = parseFloat(getComputedStyle(emb).zoom) || 1;
+      var logo = r0.querySelector('.sp-logo'), title = r0.querySelector('.lg-txt .sp-title');
+      var tl = sp.querySelector('.sp-logo'), tt = sp.querySelector('.sp-title');
+      logo.style.animation = 'none';
+      flip(logo, rect(tl), z);
+      var fs = parseFloat(getComputedStyle(tt).fontSize) / (parseFloat(getComputedStyle(title).fontSize) * z);
+      var tr = rect(tt), sr = rect(title), cx = tr.left + tr.width / 2, cy = tr.top + tr.height / 2;
+      title.style.transition = 'transform 1.7s cubic-bezier(.65,0,.35,1)'; title.style.transformOrigin = 'center center';
+      title.style.transform = 'translate(' + ((cx - (sr.left + sr.width / 2)) / z) + 'px,' + ((cy - (sr.top + sr.height / 2)) / z) + 'px) scale(' + fs + ')';
+      setTimeout(function () {                              // alles liegt genau übereinander: tauschen, dann Start-Animation starten
+        sp.style.visibility = 'visible'; r0.style.visibility = 'hidden'; pr.start();
+        setTimeout(finish, 150);
+      }, 1800);
+    });
   }
 
   function nativeLogin(u, p) {

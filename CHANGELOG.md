@@ -2,6 +2,10 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.32.0: Fließender Übergang Anmeldung → Start-Animation
+- Nach dem Anmelden gleitet das Logo samt Schriftzug **ohne Unterbrechung** an genau die Stelle der Start-Animation, das Anmeldefenster blendet dabei nach links aus. Dann kommen „Willkommen im“ und „Filme. Serien. Musik. …“ einfach dazu; der Ton startet mit der Start-Animation.
+- Technik: `BmcSplash.prepare()` (Start-Animation vorbereiten und übernehmen), Verschieben/Skalieren per Transform in `bmc-login.js`, `bmc-adopt`-Regeln in `bmc-splash.css`. Ist die Start-Animation ausgeschaltet, blendet die Anmeldeseite einfach aus.
+
 ## 30.11.2026 – Butchies Media Center 3.31.0: Profilbild speichern, Profilkopf aufgeräumt
 - **Profilbild:** „Bild hinzufügen“ speichert jetzt wirklich (PNG, JPG, GIF, WebP, höchstens 5 MB) und zeigt es auf der Profilseite und oben rechts. „Bild löschen“ geht auch. Gespeichert unter `<Daten>/avatars/`; eigenes Bild, Administrator auch fremde.
 - **Profilkopf:** kein Glas-Kasten mehr; rundes Bild mit blauem Ring, Name groß und mittig, Knöpfe darunter (Desktop und Handy).

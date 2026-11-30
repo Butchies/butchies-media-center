@@ -13,7 +13,7 @@
 .lg-card button:hover{background:#0f5a87}
 .bmc-embed{position:static!important;inset:auto!important;display:block!important;background:transparent!important;padding:0!important;overflow:visible!important;cursor:default!important;z-index:auto!important}
 .lg-right{position:relative;display:grid;place-items:center;text-align:center;transition:transform 1.6s cubic-bezier(.65,0,.35,1)}
-.bmc-lg.lg-go .lg-right{transform:translateX(calc(-230px))}
+
 .lg-right .sp-logo{animation:none;transition:transform 1.6s ease}
 .lg-right .sp-logo{animation:lgpulse 3s ease-in-out infinite}
 @keyframes lgpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
@@ -41,7 +41,7 @@
 .lg-mod button{flex:1;padding:14px;border-radius:10px;border:1px solid #5cc8f5;background:#0b3d5c;color:#fff;font:700 16px inherit;cursor:pointer}
 .lg-mod button.lg-sec{background:#1b2630;border-color:#56707f}
 .lg-mod .lg-ok{display:none;margin-top:14px;padding:10px 12px;border-radius:8px;background:#0d4a2a;color:#fff;font-weight:600;font-size:14px}
-@media (max-width:760px){.bmc-lg{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.lg-right{order:-1;padding-top:18px}.lg-right .bmc-embed{zoom:.55}.lg-left{padding:14px;min-width:0}.lg-card{padding:22px 20px}.bmc-lg.lg-go .lg-right{transform:translateY(18vh)}.bmc-lg.lg-go .lg-left{transform:translateX(-120%)}}
+@media (max-width:760px){.bmc-lg{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}.lg-right{order:-1;padding-top:18px}.lg-right .bmc-embed{zoom:.55}.lg-left{padding:14px;min-width:0}.lg-card{padding:22px 20px}.bmc-lg.lg-go .lg-left{transform:translateX(-120%)}}
 
 .bmc-lg .lg-card .lg-err{display:none;margin-top:14px;padding:10px 12px;border-radius:8px;background:#6b1420;color:#fff;font-weight:600;font-size:14px}
 .bmc-lg .lg-mod .lg-err{display:none;margin-top:14px;padding:10px 12px;border-radius:8px;background:#6b1420;color:#fff;font-weight:600;font-size:14px}
@@ -56,3 +56,5 @@
 .lg-txt{opacity:1!important;transform:none!important;min-height:0!important;transition:none!important}
 .lg-txt .sp-title{font-size:clamp(30px,4vw,54px)}
 @media (max-width:760px){.lg-txt .sp-title{font-size:34px}}
+
+.bmc-lg.lg-go .lg-right{transform:none!important}

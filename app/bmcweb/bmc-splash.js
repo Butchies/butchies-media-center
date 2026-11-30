@@ -113,20 +113,31 @@
     }, 1200);
   }
 
+  // prepare: Element anlegen, aber noch nicht starten (für den fließenden Übergang von der Anmeldeseite)
+  function prepare(opts) {
+    opts = opts || {};
+    var old = document.querySelector('.bmc-splash:not(.bmc-embed)'); if (old) old.remove();
+    var wrap = document.createElement('div'); wrap.innerHTML = HTML;
+    var el = wrap.firstChild; document.body.appendChild(el);
+    if (opts.adopt) el.classList.add('bmc-adopt');
+    var done = false, started = false;
+    function leave() { if (done) return; done = true; el.classList.add('leave'); setTimeout(function () { el.remove(); }, 1000); if (opts.onDone) opts.onDone(); }
+    el.addEventListener('click', leave);
+    return {
+      el: el,
+      start: function () {
+        if (started) return; started = true;
+        el.classList.add('bmc-in');
+        if (opts.sound !== false) { try { sound(); } catch (e) {} }
+        pulses(el);
+        setTimeout(leave, opts.duration || 4200);
+      }
+    };
+  }
+
   window.BmcSplash = {
-    show: function (opts) {
-      opts = opts || {};
-      var old = document.querySelector('.bmc-splash:not(.bmc-embed)'); if (old) old.remove();
-      var wrap = document.createElement('div'); wrap.innerHTML = HTML;
-      var el = wrap.firstChild; document.body.appendChild(el);
-      var done = false;
-      function leave() { if (done) return; done = true; el.classList.add('leave'); setTimeout(function () { el.remove(); }, 1000); if (opts.onDone) opts.onDone(); }
-      el.addEventListener('click', leave);
-      if (opts.sound !== false) { try { sound(); } catch (e) {} }
-      pulses(el);
-      setTimeout(leave, opts.duration || 4200);
-      return el;
-    },
+    show: function (opts) { var p = prepare(opts); p.start(); return p.el; },
+    prepare: prepare,
     sound: sound
   };
   if (document.body) auto(); else document.addEventListener('DOMContentLoaded', auto);
