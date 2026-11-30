@@ -2,6 +2,10 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.23.6: Besetzung/Ähnliches linksbündig
+- Auf der Film-Seite (Desktop/TV) laufen **Besetzung & Mitwirkende, Ähnliches usw. unter dem Cover jetzt ganz nach links** (wie bei Emby) statt eingerückt zu bleiben, obwohl das Cover schon weggescrollt ist. Der obere Teil ist mindestens so hoch wie das Cover (Berechnung aus der Cover-Breite, `--bmcW`), damit nichts das Cover überdeckt. `bmcweb/bmc-abyss-fix.css`; Handy unverändert.
+- Getestet im echten jellyfin-web mit Abyss (1920×1040, 1366×768): unterer Teil beginnt unterhalb des Covers, linker Abstand 3,3 %.
+
 ## 30.11.2026 – Butchies Media Center 3.23.5: Film-Seite wie bei Emby (Cover oben links)
 - Korrektur zu 3.23.4: Das Cover saß zu tief. Jetzt beginnt es **oben links auf Höhe des Logos**, Logo, Titel, Infos und Knöpfe stehen direkt rechts daneben, die leere Fläche über dem Titel ist kleiner (Backdrop 20vh → 9vh), und das Cover **scrollt mit dem Text weg**. Nur Desktop/TV (`bmcweb/bmc-abyss-fix.css`); Handy unverändert, Abyss selbst unverändert.
 - Getestet im echten jellyfin-web mit Abyss (Beispiel-Cover/-Logo, 1920×1040 und 1280×720): Cover-Oberkante auf Höhe der Logo-Oberkante, scrollt mit.

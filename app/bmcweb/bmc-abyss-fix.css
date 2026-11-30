@@ -30,3 +30,14 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="da
   position: absolute !important;
   top: calc(9vh + .5em) !important;
 }
+
+/* Besetzung, Ähnliches usw. unter dem Cover laufen über die volle Breite nach links (wie bei Emby), nicht mehr für das Cover eingerückt.
+   Damit sie das Cover nicht überdecken, ist der obere Teil mindestens so hoch wie das Cover. */
+.layout-tv #itemDetailPage, .layout-desktop #itemDetailPage { --bmcW: 25vw; --bmcLogo: 150px; }
+@media (min-aspect-ratio: 1.98/1) { .layout-tv #itemDetailPage, .layout-desktop #itemDetailPage { --bmcW: 21vw; } }
+@media (min-aspect-ratio: 2.7/1) { .layout-tv #itemDetailPage, .layout-desktop #itemDetailPage { --bmcW: 16vw; } }
+.layout-tv #itemDetailPage:has(.detailLogo.hide), .layout-desktop #itemDetailPage:has(.detailLogo.hide) { --bmcLogo: 0px; }
+.layout-tv #itemDetailPage .detailPageSecondaryContainer.padded-left,
+.layout-desktop #itemDetailPage .detailPageSecondaryContainer.padded-left { padding-left: 3.3% !important; }
+.layout-tv #itemDetailPage .detailPagePrimaryContainer,
+.layout-desktop #itemDetailPage .detailPagePrimaryContainer { min-height: calc(var(--bmcW) * 1.5 - var(--bmcLogo) - 1vh + 1.5em); }
