@@ -2,6 +2,14 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.28.0: Kopfbild = 10 neueste Filme, alles deutsch, Hover-Knöpfe, nie Cover als Hintergrund
+- **Kopfbild oben (Abyss-Spotlight):** zeigt nur noch die **10 zuletzt veröffentlichten Filme** (nach Erscheinungsdatum, nichts aus der Zukunft), statt Weiterschauen/Als Nächstes/Neu hinzugefügt. Die Abyss-Datei selbst bleibt unverändert; `jf_api.py` passt sie beim Ausliefern an (`patch_spotlight`) – bei einer anderen Abyss-Version greift nichts Falsches.
+- **Deutsch im Kopfbild:** „Abspielen“, „Fortsetzen“, „Details anzeigen“, Laufzeit „2 Std. 52 Min.“; die englische Abyss-Update-Meldung entfällt.
+- **Neue Liste „Kürzlich veröffentlichte Filme“ (und Episoden, Kollektionen …):** gleicher Aufbau wie die Originalreihen – beim Darüberfahren erscheinen Abspielen, Als gesehen markieren, Favorit und Mehr (⋮); dazu Pfeile rechts, Gesehen-Haken/Zähler, Fortschrittsbalken. Fehlerursache gefunden: Jellyfin aktiviert seine Knöpfe nur, wenn die erste Änderung im Block die Karten sind – jetzt zusätzlich ausdrücklich aktiviert.
+- **Erscheinungsdatum:** Sortierung nach „Erscheinungsdatum“ nutzt jetzt das volle Datum (nicht nur das Jahr); neuer Filter `MaxPremiereDate`.
+- **Hintergrundbilder überall nur echte:** Ohne eigenes Hintergrundbild wird nichts angezeigt – nicht mehr das Cover und bei Folgen nicht mehr das Cover der Serie als Ersatz (`BackdropImageTags`, `ParentBackdropImageTags`, Bildabruf `/Images/Backdrop`). Das Cover selbst bleibt unverändert. Im Kopfbild erscheinen nur Filme mit echtem Hintergrundbild.
+- Getestet im echten jellyfin-web 12.4 (Browser auf Deutsch): 10 Punkte im Kopfbild, deutsche Texte, Film ohne Hintergrund → kein Hintergrund-Eintrag/404, Cover weiter 200; Favorit, Gesehen und Abspielen in der neuen Liste lösen die richtigen Aufrufe aus.
+
 ## 30.11.2026 – Butchies Media Center 3.27.0: Anzeigegröße (Cover wachsen mit) und Handy hoch/quer automatisch
 - **Neu: Einstellungen → Anzeige → „Anzeigegröße“** mit Automatisch (Standard) / Klein / Normal / Groß / Sehr groß / Riesig. Schrift, Leisten und **Cover** ändern sich gemeinsam: In Rastern (Filme, Serien …) ändert sich die Zahl pro Zeile (z. B. 6 → 4 → 3, keine halben Karten), in den Regalreihen der Startseite die Kartenbreite. Gespeichert wird pro Gerät/Browser. Neues Skript `bmcweb/bmc-uisize.js`; es liest die Kartenbreiten aus den geladenen Jellyfin-Stylesheets, funktioniert also auch nach einem Update der Weboberfläche.
 - **Automatisch** erkennt das Gerät und dreht mit: Handy hochkant wie bisher (3 Cover pro Zeile), **Handy quer** kleinere Cover (6 pro Zeile) und etwas kleinere Schrift, sehr große Bildschirme (≥ 2500 px) etwas größer. Beim Drehen passt sich alles sofort an.

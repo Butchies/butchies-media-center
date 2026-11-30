@@ -46,25 +46,46 @@
   // ---------- Startseite: Bereiche zeichnen (gleicher Aufbau wie „Weiterschauen“ → Pfeile statt Rollbalken)
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  function card(it) {
-    var api = window.ApiClient, href = '#/details?id=' + encodeURIComponent(it.Id);
+  // Karte im selben Aufbau wie die Originalkarten der Jellyfin-Startseite („Zuletzt hinzugefügt“ usw.), damit beim
+  // Darüberfahren dieselben Knöpfe erscheinen (Abspielen, Als gesehen markieren, Favorit, Mehr) und alles funktioniert.
+  function card(it, idx) {
+    var api = window.ApiClient, sid = api.serverId ? api.serverId() : (it.ServerId || '');
+    var id = esc(it.Id), type = esc(it.Type), href = '#/details?id=' + encodeURIComponent(it.Id) + '&amp;serverId=' + esc(sid);
+    var ud = it.UserData || {};
     var tag = it.ImageTags && it.ImageTags.Primary, img = '';
-    if (tag) img = ' style="background-image:url(&quot;' + esc(api.getImageUrl(it.Id, { type: 'Primary', tag: tag, maxHeight: 420 })) + '&quot;)"';
+    if (tag) img = ' style="background-image:url(&quot;' + esc(api.getImageUrl(it.Id, { type: 'Primary', tag: tag, maxHeight: 420, quality: 96 })) + '&quot;)"';
     var title, sub;
     if (it.Type === 'Episode') {
       title = it.SeriesName || it.Name;
       sub = (it.ParentIndexNumber != null ? 'S' + it.ParentIndexNumber : '') + (it.IndexNumber != null ? 'E' + it.IndexNumber : '') + (it.Name ? ' ' + it.Name : '');
     } else { title = it.Name; sub = it.ProductionYear || ''; }
-    return '<div class="card overflowPortraitCard card-hoverable"><div class="cardBox cardBox-bottompadded"><div class="cardScalable">' +
-      '<div class="cardPadder cardPadder-overflowPortrait"></div>' +
-      '<a class="cardImageContainer coveredImage cardContent" href="' + href + '"' + img + ' aria-label="' + esc(title) + '"></a></div>' +
-      '<div class="cardText cardText-first"><bdi><a class="textActionButton" href="' + href + '">' + esc(title) + '</a></bdi></div>' +
-      '<div class="cardText cardText-secondary"><bdi>' + esc(sub) + '</bdi></div></div></div>';
+    var ind = '';   // Gesehen-Haken bzw. Zähler ungesehener Folgen oben rechts
+    if (ud.Played) ind = '<div class="cardIndicators"><div class="playedIndicator indicator"><span class="material-icons indicatorIcon check" aria-hidden="true"></span></div></div>';
+    else if (ud.UnplayedItemCount > 0) ind = '<div class="cardIndicators"><div class="countIndicator indicator">' + esc(ud.UnplayedItemCount) + '</div></div>';
+    var prog = '';  // Fortschrittsbalken bei angefangenen Filmen
+    if (ud.PlaybackPositionTicks > 0 && it.RunTimeTicks > 0)
+      prog = '<div class="innerCardFooter fullInnerCardFooter innerCardFooterClear"><div class="itemProgressBar"><div class="itemProgressBarForeground" style="width:' +
+        Math.min(100, Math.round(ud.PlaybackPositionTicks / it.RunTimeTicks * 100)) + '%"></div></div></div>';
+    var common = ' data-id="' + id + '" data-serverid="' + esc(sid) + '" data-itemtype="' + type + '"';
+    return '<div data-index="' + idx + '" data-isfolder="false" data-serverid="' + esc(sid) + '" data-id="' + id + '" data-type="' + type + '"' +
+      ' data-mediatype="' + esc(it.MediaType || 'Video') + '" data-context="home" class="card overflowPortraitCard card-hoverable card-withuserdata">' +
+      '<div class="cardBox cardBox-bottompadded"><div class="cardScalable"><div class="cardPadder cardPadder-overflowPortrait"></div>' +
+      '<a href="' + href + '" data-action="link" class="cardImageContainer coveredImage cardContent itemAction" aria-label="' + esc(title) + '" role="img"' + img + '>' + ind + '</a>' +
+      '<div class="cardOverlayContainer itemAction" data-action="link">' +
+      '<button is="paper-icon-button-light" class="cardOverlayButton cardOverlayButton-hover itemAction paper-icon-button-light cardOverlayFab-primary" data-action="resume" title="Abspielen"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover play_arrow" aria-hidden="true"></span></button>' +
+      '<div class="cardOverlayButton-br flex">' +
+      '<button is="emby-playstatebutton" type="button" data-action="none" class="cardOverlayButton cardOverlayButton-hover itemAction paper-icon-button-light emby-button"' + common + ' data-played="' + (ud.Played ? 'true' : 'false') + '" title="Als gesehen markieren"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover check playstatebutton-icon-' + (ud.Played ? 'played' : 'unplayed') + '" aria-hidden="true"></span></button>' +
+      '<button is="emby-ratingbutton" type="button" data-action="none" class="cardOverlayButton cardOverlayButton-hover itemAction paper-icon-button-light emby-button"' + common + ' data-likes="" data-isfavorite="' + (ud.IsFavorite ? 'true' : 'false') + '" title="Zu Favoriten hinzufügen"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover favorite" aria-hidden="true"></span></button>' +
+      '<button is="paper-icon-button-light" class="cardOverlayButton cardOverlayButton-hover itemAction paper-icon-button-light" data-action="menu" title="Mehr"><span class="material-icons cardOverlayButtonIcon cardOverlayButtonIcon-hover more_vert" aria-hidden="true"></span></button>' +
+      '</div></div>' + prog + '</div>' +
+      '<div class="cardText cardTextCentered cardText-first"><bdi><a href="' + href + '" data-id="' + id + '" data-serverid="' + esc(sid) + '" data-type="' + type + '" data-isfolder="false" class="itemAction textActionButton" title="' + esc(title) + '" data-action="link">' + esc(title) + '</a></bdi></div>' +
+      '<div class="cardText cardTextCentered cardText-secondary"><bdi>' + esc(sub) + '</bdi></div></div></div>';
   }
 
   function fill(host, key) {
     var api = window.ApiClient, def = TYPES[key];
     host.setAttribute('data-bmc', key);
+    host.classList.add('emby-scroller-container');   // vor dem Einsetzen der Karten (sonst überspringt Jellyfins Element-Aktivierung die Änderung)
     var req;
     if (def.sessions) {
       req = api.getJSON(api.getUrl('Sessions')).then(function (list) {
@@ -73,16 +94,20 @@
           if (!i || seen[i.Id]) return false; seen[i.Id] = 1; return true; });
       });
     } else {
-      var q = { Recursive: true, Limit: 24, Fields: 'ProductionYear,PremiereDate', ImageTypeLimit: 1, EnableImageTypes: 'Primary' };
+      var q = { Recursive: true, Limit: 24, Fields: 'ProductionYear,PremiereDate', ImageTypeLimit: 1, EnableImageTypes: 'Primary', EnableUserData: true };
       Object.keys(def.q).forEach(function (k) { q[k] = def.q[k]; });
+      if (/PremiereDate/.test(def.q.SortBy || '')) q.MaxPremiereDate = new Date().toISOString().slice(0, 10);   // „kürzlich veröffentlicht“: nichts aus der Zukunft
       req = api.getItems(api.getCurrentUserId(), q).then(function (r) { return r.Items || []; });
     }
     req.then(function (items) {
       if (!items.length) { host.innerHTML = ''; return; }   // leer: nichts anzeigen
       host.innerHTML =
-        '<div class="sectionTitleContainer sectionTitleContainer-cards"><h2 class="sectionTitle sectionTitle-cards padded-left">' + esc(def.label) + '</h2></div>' +
+        '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left"><h2 class="sectionTitle sectionTitle-cards">' + esc(def.label) + '</h2></div>' +
+        '<div is="emby-scrollbuttons" class="emby-scrollbuttons padded-right"><button type="button" is="paper-icon-button-light" data-ripple="false" data-direction="left" title="Zurück" class="emby-scrollbuttons-button paper-icon-button-light"><span class="material-icons chevron_left" aria-hidden="true"></span></button><button type="button" is="paper-icon-button-light" data-ripple="false" data-direction="right" title="Weiter" class="emby-scrollbuttons-button paper-icon-button-light"><span class="material-icons chevron_right" aria-hidden="true"></span></button></div>' +
         '<div is="emby-scroller" class="padded-top-focusscale padded-bottom-focusscale" data-centerfocus="true">' +
         '<div is="emby-itemscontainer" class="itemsContainer scrollSlider focuscontainer-x">' + items.map(card).join('') + '</div></div>';
+      // Jellyfins eigene Elemente (Knöpfe, Pfeile, Reihe) aktivieren – sonst reagieren Favorit/Gesehen/Abspielen nicht
+      try { if (window.CustomElements && window.CustomElements.upgradeSubtree) window.CustomElements.upgradeSubtree(host); } catch (e) { /* ältere Oberfläche */ }
     }, function () { host.innerHTML = ''; });
   }
 

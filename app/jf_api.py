@@ -600,8 +600,8 @@ def dto(cat, o, state, sid, full=False):
             d['PrimaryImageAspectRatio'] = 1.0
     if o.get('backdrops'):
         d['BackdropImageTags'] = [tg for _, tg in o['backdrops']]
-    elif t in ('Movie', 'Series', 'Video') and not o.get('no_backdrop') and (o.get('backdrop_tag') or o.get('cover_tag')):
-        d['BackdropImageTags'] = [o.get('backdrop_tag') or o['cover_tag']]
+    elif t in ('Movie', 'Series', 'Video') and not o.get('no_backdrop') and o.get('backdrop') and o.get('backdrop_tag'):
+        d['BackdropImageTags'] = [o['backdrop_tag']]   # nur echtes Hintergrundbild – nie das Cover als Ersatz
     for k, (_, tg) in (o.get('extra_images') or {}).items():
         d['ImageTags'][k] = tg
     if t == 'MusicArtist':
@@ -667,8 +667,8 @@ def dto(cat, o, state, sid, full=False):
             if wtag:
                 d['ImageTags']['Primary'] = wtag; d['PrimaryImageAspectRatio'] = 16 / 9
                 d.pop('SeriesPrimaryImageTag', None)
-        if ser.get('backdrop_tag') or ser.get('cover_tag'):
-            d['ParentBackdropItemId'] = o['series_id']; d['ParentBackdropImageTags'] = [ser.get('backdrop_tag') or ser['cover_tag']]
+        if series_wide(ser)[1]:   # nur echtes Hintergrundbild der Serie – nie deren Cover
+            d['ParentBackdropItemId'] = o['series_id']; d['ParentBackdropImageTags'] = [series_wide(ser)[1]]
         if ser.get('logo_tag'):
             d['ParentLogoItemId'] = o['series_id']; d['ParentLogoImageTag'] = ser['logo_tag']
     if t == 'Season':
@@ -974,9 +974,17 @@ def truthy(v):
 
 
 # ---------------------------------------------------------------- Abfragen
+def premiere_key(o):
+    """Erscheinungsdatum als 'JJJJ-MM-TT' (ohne Datum: 1. Januar des Produktionsjahres, sonst leer)."""
+    d = str(o.get('premiere') or '')[:10]
+    if d:
+        return d
+    return '%04d-01-01' % o['year'] if o.get('year') else ''
+
+
 SORTS = {
     'sortname': lambda o: (o.get('name') or '').lower(), 'name': lambda o: (o.get('name') or '').lower(),
-    'datecreated': lambda o: o.get('date') or 0, 'premieredate': lambda o: o.get('year') or 0,
+    'datecreated': lambda o: o.get('date') or 0, 'premieredate': premiere_key,
     'productionyear': lambda o: o.get('year') or 0, 'communityrating': lambda o: o.get('rating') or 0,
     'indexnumber': lambda o: o.get('episode') or o.get('index') or 0,
     'parentindexnumber': lambda o: o.get('season') or 0, 'runtime': lambda o: o.get('bytes') or 0,
@@ -1086,6 +1094,9 @@ def query_items(cat, q, user, state, forced_parent=None):
         pool = [o for o in pool if studios & {n.lower() for n in o.get('studios') or []}]
     if q.get('genreids') and not genres:
         pool = []
+    if q.get('maxpremieredate'):   # „kürzlich veröffentlicht“: Filme mit Erscheinungsdatum in der Zukunft weglassen
+        mx = str(q['maxpremieredate'])[:10]
+        pool = [o for o in pool if not premiere_key(o) or premiere_key(o) <= mx]
     if genres:
         pool = [o for o in pool if genres & {g.lower() for g in o.get('genres', [])}]
     sort = [s.lower() for s in csv(q.get('sortby'))] or (['indexnumber'] if parent and items.get(parent, {}).get('type') in ('Season', 'Series', 'MusicAlbum') else ['sortname'])
@@ -1311,6 +1322,48 @@ def web_config(data):
     return json.dumps(cfg, ensure_ascii=False, indent=2).encode('utf-8')
 
 
+# Abyss-Kopfbild (ui/spotlight.html, MIT, die Datei selbst bleibt unverändert): beim Ausliefern anpassen.
+#  – zeigt nur noch die 10 zuletzt veröffentlichten Filme (wie die Startseiten-Liste „Kürzlich veröffentlichte Filme“)
+#  – alle Texte deutsch; die Update-Meldung von Abyss (englisch, gilt für dessen Installer) entfällt
+# Jede Ersetzung greift nur, wenn die Stelle genau so vorkommt – bei einer anderen Abyss-Version bleibt es unverändert.
+SPOTLIGHT_NEW_FETCH = """async function fetchItems(signal) {
+				// Butchies: nur die 10 zuletzt veröffentlichten Filme mit Hintergrundbild
+				const MAX_ITEMS = 10;
+				const today = new Date().toISOString().slice(0, 10);
+				const result = await fetchJson(`${base}/Users/${userId}/Items?Limit=40&Recursive=true&SortBy=PremiereDate,ProductionYear,SortName&SortOrder=Descending&IncludeItemTypes=Movie&MaxPremiereDate=${today}&Fields=${FIELDS}`, signal);
+				if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+				const all = (result.Items || []).map(item => ({ ...item, _source: 'recent-movie' }));
+				const hasBackdrop = item => item.BackdropImageTags && item.BackdropImageTags.length;
+				return all.filter(hasBackdrop).slice(0, MAX_ITEMS);   // ohne Hintergrundbild kein Eintrag – nie Cover oder anderes als Ersatz
+			}
+"""
+SPOTLIGHT_TEXTS = [
+    ('<html lang="en">', '<html lang="de">'),
+    ('Nothing to show', 'Nichts anzuzeigen'),
+    ('aria-label="View item details"', 'aria-label="Details anzeigen"'),
+    ('aria-label="Dismiss notification"', 'aria-label="Meldung schließen"'),
+    ("`Continue ${episodePrefix}` : 'Resume'", "`Fortsetzen ${episodePrefix}` : 'Fortsetzen'"),
+    ("`Play ${episodePrefix}`.trim() : 'Play'", "`Abspielen ${episodePrefix}`.trim() : 'Abspielen'"),
+    ('`View details for ${title}`', '`Details anzeigen: ${title}`'),
+    ('`Show item ${index + 1}`', '`Eintrag ${index + 1} anzeigen`'),
+    ("if (mins < 60) return `${mins}m`;", "if (mins < 60) return `${mins} Min.`;"),
+    ("return remainder > 0 ? `${hours}h ${remainder}m` : `${hours}h`;", "return remainder > 0 ? `${hours} Std. ${remainder} Min.` : `${hours} Std.`;"),
+    ("await fetch('https://api.github.com/repos/AumGupta/abyss-jellyfin/releases/latest')", "await Promise.reject(new Error('Update-Prüfung aus'))"),
+]
+
+
+def patch_spotlight(data):
+    t = data.decode('utf-8')
+    a = t.find('async function fetchItems(signal) {')
+    b = t.find('return [...picked.values()].slice(0, MAX_ITEMS);', a)
+    if a >= 0 and b > a:
+        end = t.find('}', b) + 1          # schließende Klammer von fetchItems
+        t = t[:a] + SPOTLIGHT_NEW_FETCH.rstrip('\n') + t[end:]
+    for old, new in SPOTLIGHT_TEXTS:
+        t = t.replace(old, new)
+    return t.encode('utf-8')
+
+
 def serve_web(h, rel):
     rel = urllib.parse.unquote(rel or 'index.html')
     if rel in ('', '/'):
@@ -1350,6 +1403,8 @@ def serve_web(h, rel):
     hashed = bool(re.search(r'\.[0-9a-f]{16,}\.', f.name))
     cache = 'public, max-age=31536000, immutable' if hashed else 'no-cache'
     data = f.read_bytes()
+    if root == (S.ROOT / 'abyss').resolve() and rel == 'ui/spotlight.html':
+        data = patch_spotlight(data)
     if root == (S.ROOT / 'jfweb').resolve() and (S.ROOT / 'abyss' / 'abyss.css').is_file():
         if rel == 'index.html':
             data = brand_index(data.replace(b'</head>', theme_head() + b'</head>', 1))
@@ -2280,7 +2335,7 @@ def image(h, cat, o, rest):
         if bd:
             src = bd[idx][0] if idx < len(bd) else None
         else:
-            src = None if (o or {}).get('no_backdrop') else ((o or {}).get('backdrop') or (o or {}).get('cover'))
+            src = None if (o or {}).get('no_backdrop') else (o or {}).get('backdrop')   # nie das Cover als Ersatz
     elif kind in ('thumb', 'banner', 'art', 'disc'):
         ex = ((o or {}).get('extra_images') or {}).get(kind.capitalize())
         src = ex[0] if ex else None
