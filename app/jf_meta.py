@@ -15,6 +15,8 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+
+import jf_sources
 from pathlib import Path
 
 S = None
@@ -28,6 +30,7 @@ MAX_IMG = 15 * 1024 * 1024
 RETRY_NONE = 7 * 86400     # nichts gefunden -> nach 7 Tagen erneut versuchen
 RETRY_ERR = 6 * 3600       # Netzfehler -> nach 6 Stunden
 RECHECK = 6 * 3600         # Sicherheitsnetz für den Hintergrundlauf
+RETRY_REV = 'v3.23'        # erhöhen = alle „Nicht gefunden“ einmal erneut versuchen
 
 
 def setup(server_module, api_module):
@@ -61,7 +64,7 @@ def settings():
     cfg = A.jf_settings().get('tmdb') or {}
     return {'ApiKey': cfg.get('ApiKey', ''), 'Language': cfg.get('Language') or 'de-DE',
             'Enabled': bool(cfg.get('Enabled', True)), 'Country': cfg.get('Country') or 'DE',
-            'SaveLocal': bool(cfg.get('SaveLocal', False))}
+            'SaveLocal': bool(cfg.get('SaveLocal', False)), 'Fallback': bool(cfg.get('Fallback', True))}
 
 
 def tmdb_on():
@@ -299,12 +302,15 @@ def tmdb(path, **params):
 def download(tmdb_path, size, target):
     if not tmdb_path:
         return None
+    return download_url(TMDB_IMG + size + tmdb_path, target)
+
+
+def download_url(url, target):
     target = Path(target)
     if target.is_file() and target.stat().st_size > 0:
         return str(target)
-    url = TMDB_IMG + size + tmdb_path
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'ButchiesMediaCenter/3'}),
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': jf_sources.UA}),
                                     timeout=30, context=_ssl()) as r:
             data = r.read(MAX_IMG + 1)
         if len(data) > MAX_IMG or len(data) < 100:
@@ -342,7 +348,7 @@ def _people(credits):
     return [p for p in out if p['name']]
 
 
-def fetch_movie(key, name, year, ids):
+def fetch_movie(key, name, year, ids, fallback=True):
     s = settings(); lang = s['Language']
     tid = (ids or {}).get('tmdb')
     if not tid and (ids or {}).get('imdb'):
@@ -353,8 +359,16 @@ def fetch_movie(key, name, year, ids):
         res = (tmdb('/search/movie', query=name, year=year or '', language=lang, include_adult='false') or {}).get('results') or []
         if not res and year:
             res = (tmdb('/search/movie', query=name, language=lang, include_adult='false') or {}).get('results') or []
+        if not res:  # andere Schreibweisen probieren (ue -> ü, ohne „Extended/Theatrical“ …), nur mit passendem Jahr
+            for v in jf_sources.variants(name)[1:]:
+                r = (tmdb('/search/movie', query=v, year=year or '', language=lang, include_adult='false') or {}).get('results') or []
+                if not r and year:
+                    r = (tmdb('/search/movie', query=v, language=lang, include_adult='false') or {}).get('results') or []
+                res = jf_sources.year_ok(r, year, 'release_date')
+                if res:
+                    break
         if not res:
-            return None
+            return _fallback('movie', key, name, year) if fallback else None
         tid = res[0]['id']
     d = tmdb('/movie/%s' % tid, language=lang, append_to_response='credits,images,release_dates,keywords',
              include_image_language='%s,en,null' % lang[:2])
@@ -386,11 +400,15 @@ def fetch_movie(key, name, year, ids):
     return out
 
 
-def fetch_series(key, name, year, ids):
+def fetch_series(key, name, year, ids, fallback=True):
     s = settings(); lang = s['Language']
     tid = (ids or {}).get('tmdb')
     if not tid and (ids or {}).get('tvdb'):
         r = tmdb('/find/' + ids['tvdb'], external_source='tvdb_id') or {}
+        hit = (r.get('tv_results') or [None])[0]
+        tid = hit and hit.get('id')
+    if not tid and (ids or {}).get('imdb'):
+        r = tmdb('/find/' + ids['imdb'], external_source='imdb_id') or {}
         hit = (r.get('tv_results') or [None])[0]
         tid = hit and hit.get('id')
     if not tid:
@@ -398,7 +416,13 @@ def fetch_series(key, name, year, ids):
         if not res and year:
             res = (tmdb('/search/tv', query=name, language=lang) or {}).get('results') or []
         if not res:
-            return None
+            for v in jf_sources.variants(name)[1:]:
+                r = (tmdb('/search/tv', query=v, language=lang) or {}).get('results') or []
+                res = jf_sources.year_ok(r, year, 'first_air_date')
+                if res:
+                    break
+        if not res:
+            return _fallback('series', key, name, year) if fallback else None
         tid = res[0]['id']
     d = tmdb('/tv/%s' % tid, language=lang, append_to_response='credits,images,content_ratings,external_ids,keywords',
              include_image_language='%s,en,null' % lang[:2])
@@ -459,6 +483,40 @@ def person_image(tmdb_id, profile):
 
 
 # ------------------------------------------------------------ Speicher
+def _fallback(kind, key, name, year):
+    """Wenn TMDb nichts findet: Deutsche Wikipedia/Wikidata fragen (kein Schlüssel nötig).
+    Hat Wikidata eine TMDb-/IMDb-Nummer, holt TMDb damit die vollständigen Daten; sonst nehmen wir Titel,
+    Beschreibung und Bild aus der Wikipedia."""
+    if not settings()['Fallback']:
+        return None
+    try:
+        hit = jf_sources.find(kind, name, year, _ssl())
+    except Exception as e:  # nie abstürzen
+        _state['last_error'] = 'Wikipedia: %s' % str(e)[:120]
+        return None
+    if not hit:
+        return None
+    fetch = fetch_series if kind == 'series' else fetch_movie
+    for k in ('tmdb', 'imdb'):
+        if (hit.get('ids') or {}).get(k):
+            try:
+                full = fetch(key, name, year, {k: hit['ids'][k]}, fallback=False)
+            except TmdbError:
+                full = None
+            if full:
+                full['source'] = 'TMDb über Wikidata'
+                return full
+    out = {'title': hit['title'], 'overview': hit['overview'], 'ids': {k: v for k, v in (hit.get('ids') or {}).items() if k == 'imdb'},
+           'source': 'Wikipedia'}
+    if year:
+        out['year'] = int(year)
+    if hit.get('thumb'):
+        ext = Path(urllib.parse.urlparse(hit['thumb']).path).suffix.lower()
+        ext = ext if ext in IMG_EXT else '.jpg'
+        out['poster'] = download_url(hit['thumb'], S.DATA / 'meta' / 'img' / ('%s-poster-wiki%s' % (key, ext)))
+    return out
+
+
 def load_all():
     out = {}
     try:
@@ -631,6 +689,9 @@ def _run_once():
     changed = 0
     season_cache = {}
     now = time.time()
+    # Einmalig nach dem Update: „Nicht gefunden“ noch einmal versuchen (neue Suchwege + Wikipedia/Wikidata)
+    with S.sqlite_session(S.DATA / 'library.sqlite') as c:
+        retry_none = c.execute("SELECT 1 FROM jf_saved WHERE key='_retry_none' AND mark=?", (RETRY_REV,)).fetchone() is None
     for kind, key, o in work:
         _state['done'] += 1
         sig = local_sig(o, kind)
@@ -638,7 +699,7 @@ def _run_once():
         if old and (edits.get(key) or {}).get('lock_data'):
             continue  # „Daten sperren“: nichts mehr automatisch ändern
         need_online = online and kind != 'episode' and (
-            not old or old[1] in (None, 'off') or (old[1] == 'none' and now - (old[2] or 0) > RETRY_NONE) or
+            not old or old[1] in (None, 'off') or (old[1] == 'none' and (retry_none or now - (old[2] or 0) > RETRY_NONE)) or
             (old[1] == 'error' and now - (old[2] or 0) > RETRY_ERR))
         if kind == 'episode':
             ser = meta.get(o['series_id']) or {}
@@ -697,6 +758,9 @@ def _run_once():
         changed += 1
         if changed % 20 == 0:
             A.invalidate()
+    if online and retry_none:
+        with S.sqlite_session(S.DATA / 'library.sqlite') as c:
+            c.execute("INSERT OR REPLACE INTO jf_saved(key,mark) VALUES('_retry_none',?)", (RETRY_REV,))
     if settings()['SaveLocal']:
         _save_all_beside(work, meta)
     return changed
@@ -778,6 +842,8 @@ def save_beside(kind, o, data):
     Serie: „poster.jpg“, „fanart.jpg“, „logo.png“ im Serienordner) – nur wenn dort noch kein eigenes Bild liegt."""
     n = 0
     online = data.get('_online') or {}
+    if online.get('source') == 'Wikipedia':
+        return 0  # Wikipedia-Bilder sind nicht immer ein Poster – nicht dauerhaft neben den Film legen
     if kind == 'movie':
         src = Path(o['path']); d = src.parent; st = src.stem
         single = _single_video(d)
@@ -800,13 +866,26 @@ def save_beside(kind, o, data):
     return n
 
 
+def _lacks(o):
+    """Was bei einem Film/einer Serie fehlt (für die Übersicht): Poster, Hintergrund, Beschreibung – Logo nur als Hinweis."""
+    out = []
+    if not o.get('cover'):
+        out.append('Poster')
+    if not o.get('backdrop'):
+        out.append('Hintergrund')
+    if not o.get('overview'):
+        out.append('Beschreibung')
+    return out
+
+
 def overview():
-    """Übersicht für die Einstellungsseite: wie viele Filme/Serien erkannt sind und welche nicht."""
+    """Übersicht für die Einstellungsseite: wie viele Filme/Serien erkannt sind, welche nicht und wo etwas fehlt."""
     cat = A.catalog()
     with S.sqlite_session(S.DATA / 'library.sqlite') as c:
         rows = {k: st for k, st in c.execute('SELECT key,tmdb_status FROM jf_meta')}
-    counts = {'ok': 0, 'none': 0, 'error': 0, 'off': 0, 'new': 0}
-    missing, errors = [], []
+        wiki = c.execute("SELECT COUNT(*) FROM jf_meta WHERE tmdb_status='ok' AND data LIKE '%\"source\": \"%'").fetchone()[0]
+    counts = {'ok': 0, 'none': 0, 'error': 0, 'off': 0, 'new': 0, 'gaps': 0}
+    missing, errors, gaps = [], [], []
     for o in cat['items'].values():
         t = o.get('type')
         if t not in ('Movie', 'Series'):
@@ -815,16 +894,24 @@ def overview():
         st = rows.get(key)
         st = 'new' if st is None else (st if st in counts else 'off')
         counts[st] += 1
-        if st in ('none', 'error'):
+        lacks = _lacks(o)
+        if st in ('none', 'error') or lacks:
             path = o.get('path') or ''
             try:
                 path = str(Path(path).relative_to(S.MEDIA)) if path else ''
             except ValueError:
                 pass
-            (missing if st == 'none' else errors).append({'Id': o['jid'], 'Name': o.get('name') or '', 'Type': t,
-                                                          'Year': o.get('year'), 'Path': path})
-    missing.sort(key=lambda x: x['Name'].lower()); errors.sort(key=lambda x: x['Name'].lower())
-    return {'Counts': counts, 'Missing': missing[:300], 'Errors': errors[:100], 'Saved': _state.get('saved', 0)}
+            row = {'Id': o['jid'], 'Name': o.get('name') or '', 'Type': t, 'Year': o.get('year'), 'Path': path,
+                   'Lacks': lacks + ([] if o.get('logo') else ['Logo'])}
+            if st in ('none', 'error'):
+                (missing if st == 'none' else errors).append(row)
+            if lacks:
+                counts['gaps'] += 1
+                gaps.append(row)
+    for lst in (missing, errors, gaps):
+        lst.sort(key=lambda x: x['Name'].lower())
+    return {'Counts': counts, 'Missing': missing[:400], 'Errors': errors[:100], 'Gaps': gaps[:400],
+            'Saved': _state.get('saved', 0), 'FromWiki': wiki}
 
 
 def _season_poster(season_jid, path):

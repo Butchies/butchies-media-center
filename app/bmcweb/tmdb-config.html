@@ -8,6 +8,8 @@
              <b>themoviedb.org</b>. Eigene <code>.nfo</code>-Dateien und Bilder neben den Filmen haben immer Vorrang.
              Deine Dateien werden nicht verändert – alles Heruntergeladene liegt im Datenordner des Media Centers
              (außer du schaltest unten „Bilder neben den Filmen speichern“ ein).</p>
+          <p>Reihenfolge: eigene Dateien → TMDb → wenn TMDb nichts findet: <b>Deutsche Wikipedia und Wikidata</b>
+             (ohne Schlüssel, siehe Schalter unten).</p>
           <p>So bekommst du einen kostenlosen Schlüssel: auf themoviedb.org ein Konto anlegen → Einstellungen → API →
              „API-Schlüssel“ (oder „API-Lesezugriffstoken“) kopieren und hier einfügen.</p>
         </div>
@@ -24,6 +26,12 @@
         </div>
         <div class="checkboxContainer">
           <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbOn" /><span>Daten aus dem Internet laden</span></label>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
+          <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbFallback" /><span>Weitere Quellen nutzen, wenn TMDb nichts findet (Deutsche Wikipedia / Wikidata)</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Kein Schlüssel nötig. Probiert außerdem andere Schreibweisen (z. B. „ueber“ → „über“).
+            Hilft vor allem bei deutschen Titeln und Dateinamen, die TMDb nicht kennt. Bilder aus der Wikipedia werden nur angezeigt,
+            nicht neben die Filme gespeichert.</div>
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
           <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbSave" /><span>Bilder neben den Filmen speichern (wie bei Emby)</span></label>
@@ -51,6 +59,7 @@
         $('#bmcTmdbLang').value = c.Language || 'de-DE';
         $('#bmcTmdbOn').checked = c.Enabled !== false;
         $('#bmcTmdbSave').checked = !!c.SaveLocal;
+        $('#bmcTmdbFallback').checked = c.Fallback !== false;
         showOverview(c.Overview || {}, c.HasKey, c.Enabled !== false);
         var st = c.Status || {}, t = '';
         if (st.running) t = 'Läuft gerade: ' + st.done + ' von ' + st.total + ' geprüft.';
@@ -60,29 +69,63 @@
       });
     }
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+    var openList = null;  // welche Liste gerade aufgeklappt ist (bleibt beim Neuladen der Zahlen erhalten)
+    function row(x) {
+      var lacks = (x.Lacks || []).map(function (l) { return '<span style="display:inline-block;margin:.15em .3em 0 0;padding:.05em .55em;border-radius:99px;background:rgba(255,180,84,.18);color:#ffb454;font-size:.8em">' + esc(l) + ' fehlt</span>'; }).join('');
+      return '<div class="bmcRow" data-name="' + esc((x.Name + ' ' + x.Path).toLowerCase()) + '" style="display:flex;justify-content:space-between;gap:1em;align-items:center;padding:.45em 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
+        '<div><b>' + esc(x.Name) + (x.Year ? ' (' + x.Year + ')' : '') + '</b>' + (x.Type === 'Series' ? ' <span style="opacity:.6">Serie</span>' : '') +
+        '<div style="opacity:.6;font-size:.85em;word-break:break-all">' + esc(x.Path) + '</div>' + lacks + '</div>' +
+        '<a is="emby-linkbutton" class="raised emby-button" style="white-space:nowrap" href="#/details?id=' + esc(x.Id) + '">Öffnen</a></div>';
+    }
     function showOverview(o, hasKey, on) {
       var c = o.Counts || {}, h = '<h3 class="sectionTitle" style="margin-top:1.2em">Übersicht Filme und Serien</h3>';
-      if (!hasKey || !on) h += '<p>Ohne Schlüssel bzw. ausgeschaltet werden nur eigene Dateien (NFO, Bilder neben den Filmen) benutzt.</p>';
-      h += '<div style="display:flex;flex-wrap:wrap;gap:.6em;margin:.6em 0">' +
-        [['ok', 'Erkannt', '#2fd38f'], ['none', 'Nicht gefunden', '#ffb454'], ['error', 'Fehler', '#ff6b7a'], ['new', 'Noch nicht geprüft', '#8ab4ff'], ['off', 'Nur eigene Daten', '#aaa']]
-          .map(function (x) { return '<div style="padding:.5em .9em;border-radius:10px;background:rgba(255,255,255,.06);border-left:4px solid ' + x[2] + '"><b style="font-size:1.3em">' + (c[x[0]] || 0) + '</b><br><span style="opacity:.8">' + x[1] + '</span></div>'; }).join('') + '</div>';
+      if (!hasKey || !on) h += '<p>Ohne Schlüssel bzw. ausgeschaltet werden nur eigene Dateien (NFO, Bilder neben den Filmen) und – wenn eingeschaltet – die Wikipedia benutzt.</p>';
+      // Kachel: [Schlüssel, Beschriftung, Farbe, Liste?]
+      var tiles = [['ok', 'Erkannt', '#2fd38f', null], ['none', 'Nicht gefunden', '#ffb454', 'Missing'], ['gaps', 'Es fehlt etwas', '#ff9f6b', 'Gaps'],
+                   ['error', 'Fehler', '#ff6b7a', 'Errors'], ['new', 'Noch nicht geprüft', '#8ab4ff', null], ['off', 'Nur eigene Daten', '#aaa', null]];
+      h += '<div style="display:flex;flex-wrap:wrap;gap:.6em;margin:.6em 0">' + tiles.map(function (x) {
+        var n = c[x[0]] || 0, click = x[3] && n > 0;
+        return '<div ' + (click ? 'class="bmcTile" data-list="' + x[3] + '" role="button" tabindex="0" ' : '') + 'style="padding:.5em .9em;border-radius:10px;background:rgba(255,255,255,.06);border-left:4px solid ' + x[2] +
+          (click ? ';cursor:pointer' : '') + '"><b style="font-size:1.3em">' + n + '</b><br><span style="opacity:.8">' + x[1] + (click ? ' <span class="bmcCaret">▸</span>' : '') + '</span></div>';
+      }).join('') + '</div>';
+      h += '<p class="fieldDescription">Tippe auf eine Kachel mit Pfeil, um die Filme dazu zu sehen – bei jedem steht, was fehlt.</p>';
+      if (o.FromWiki) h += '<p>Davon aus Wikipedia/Wikidata: <b>' + o.FromWiki + '</b></p>';
       if (o.Saved) h += '<p>Neben den Filmen gespeicherte Bilder (seit dem Start): <b>' + o.Saved + '</b></p>';
-      function list(arr, title, hint) {
-        if (!arr || !arr.length) return '';
-        return '<h3 style="margin:1em 0 .3em">' + title + ' (' + arr.length + ')</h3><p class="fieldDescription">' + hint + '</p>' +
-          arr.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:1em;align-items:center;padding:.45em 0;border-bottom:1px solid rgba(255,255,255,.08)">' +
-            '<div><b>' + esc(x.Name) + (x.Year ? ' (' + x.Year + ')' : '') + '</b><div style="opacity:.6;font-size:.85em;word-break:break-all">' + esc(x.Path) + '</div></div>' +
-            '<a is="emby-linkbutton" class="raised emby-button" style="white-space:nowrap" href="#/details?id=' + esc(x.Id) + '">Öffnen</a></div>'; }).join('');
+      var info = { Missing: ['Nicht gefunden', 'Weder TMDb noch Wikipedia hatten etwas dazu. Öffnen → ⋮ → „Identifizieren“ → richtigen Namen oder die TMDb-Nummer eingeben.'],
+                   Gaps: ['Es fehlt etwas', 'Hier fehlt Poster, Hintergrund und/oder Beschreibung. Das „Logo“ ist nur ein Hinweis – nicht jeder Film hat eins.'],
+                   Errors: ['Fehler beim Abruf', 'Meist Internet- oder Schlüsselproblem – wird automatisch später nochmal versucht.'] };
+      Object.keys(info).forEach(function (k) {
+        var arr = o[k] || [];
+        if (!arr.length) return;
+        h += '<div class="bmcList" data-list="' + k + '" style="display:none;margin-top:1em"><h3 style="margin:.2em 0">' + info[k][0] + ' (' + arr.length + ')</h3>' +
+          '<p class="fieldDescription">' + info[k][1] + '</p>' +
+          '<input type="search" class="bmcFilter" placeholder="Titel suchen …" style="width:100%;box-sizing:border-box;padding:.6em .8em;margin:.3em 0 .6em;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:inherit">' +
+          arr.map(row).join('') + '</div>';
+      });
+      var box = $('#bmcTmdbOverview'); box.innerHTML = h;
+      function toggle(k) {
+        openList = (openList === k) ? null : k;
+        [].forEach.call(box.querySelectorAll('.bmcList'), function (l) { l.style.display = l.getAttribute('data-list') === openList ? 'block' : 'none'; });
+        [].forEach.call(box.querySelectorAll('.bmcTile'), function (t) { t.querySelector('.bmcCaret').textContent = t.getAttribute('data-list') === openList ? '▾' : '▸'; });
+        var l = box.querySelector('.bmcList[data-list="' + openList + '"]'); if (l && l.scrollIntoView) l.scrollIntoView({ block: 'nearest' });
       }
-      h += list(o.Missing, 'Nicht gefunden', 'Für diese Titel hat TMDb nichts gefunden. Öffnen → ⋮ → „Identifizieren“ → richtigen Namen oder die TMDb-Nummer eingeben.');
-      h += list(o.Errors, 'Fehler beim Abruf', 'Meist Internet- oder Schlüsselproblem – wird automatisch später nochmal versucht.');
-      $('#bmcTmdbOverview').innerHTML = h;
+      [].forEach.call(box.querySelectorAll('.bmcTile'), function (t) {
+        t.addEventListener('click', function () { toggle(t.getAttribute('data-list')); });
+        t.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(t.getAttribute('data-list')); } });
+      });
+      [].forEach.call(box.querySelectorAll('.bmcFilter'), function (f) {
+        f.addEventListener('input', function () {
+          var q = f.value.toLowerCase().trim();
+          [].forEach.call(f.parentNode.querySelectorAll('.bmcRow'), function (r) { r.style.display = !q || r.getAttribute('data-name').indexOf(q) >= 0 ? 'flex' : 'none'; });
+        });
+      });
+      if (openList) { var k = openList; openList = null; if (box.querySelector('.bmcList[data-list="' + k + '"]')) toggle(k); }
     }
     page.addEventListener('pageshow', load);
     $('#bmcTmdbForm').addEventListener('submit', function (e) {
       e.preventDefault();
       ApiClient.updatePluginConfiguration(ID, { ApiKey: $('#bmcTmdbKey').value.trim(), Language: $('#bmcTmdbLang').value,
-        Enabled: $('#bmcTmdbOn').checked, Country: $('#bmcTmdbLang').value.slice(3), SaveLocal: $('#bmcTmdbSave').checked })
+        Enabled: $('#bmcTmdbOn').checked, Country: $('#bmcTmdbLang').value.slice(3), SaveLocal: $('#bmcTmdbSave').checked, Fallback: $('#bmcTmdbFallback').checked })
         .then(function () { msg('Gespeichert. Die Daten werden jetzt im Hintergrund geladen – das kann je nach Menge eine Weile dauern.'); load(); },
               function () { msg('Speichern fehlgeschlagen – der Schlüssel ist unvollständig oder falsch (mindestens 16 Zeichen). Seite neu laden: dann steht der gespeicherte Schlüssel wieder als Punkte im Feld und bleibt unverändert. Oder den ganzen Schlüssel von themoviedb.org neu einfügen.'); });
       return false;

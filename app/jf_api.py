@@ -1380,6 +1380,7 @@ def plugin_route(h, method, p):
                 if key and not re.fullmatch(r'[A-Za-z0-9._-]{16,400}', key):
                     return J(h, {'error': 'Schlüssel sieht nicht richtig aus.'}, 400)
                 cfg.update(ApiKey=key, Enabled=bool(d.get('Enabled', True)), SaveLocal=bool(d.get('SaveLocal', cfg.get('SaveLocal', False))),
+                           Fallback=bool(d.get('Fallback', cfg.get('Fallback', True))),
                            Language=str(d.get('Language') or 'de-DE')[:8], Country=str(d.get('Country') or 'DE')[:2].upper())
                 save_setting('tmdb', cfg)
                 jf_meta._ctx = None
