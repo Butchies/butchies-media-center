@@ -420,7 +420,55 @@ def _build_catalog():
             if o['type'] == 'MusicAlbum' and o.get('cover') and not ar['cover']:
                 ar['cover'], ar['cover_tag'] = o['cover'], o['cover_tag']
             ar['date'] = max(ar['date'], o.get('date') or 0)
+    if jf_settings().get('merge_dups', True):
+        try:
+            _merge_versions(items)
+        except Exception as e:  # nie den Katalog blockieren
+            print('JF Versionen zusammenfassen:', type(e).__name__, str(e)[:120], flush=True)
     return {'items': items, 'libs': [lib_of(l['id']) for l in libs], 'people': people}
+
+
+def _merge_versions(items):
+    """Mehrere Dateien desselben Films (gleiche TMDb-Nummer, sonst gleicher Titel + Jahr) = ein Eintrag mit mehreren Versionen.
+    Die schärfste/größte Datei ist der Haupteintrag (o['alts'] = die anderen), die übrigen bekommen o['dup_of'] und
+    erscheinen nicht mehr in Listen. Die Dateien selbst bleiben unverändert."""
+    groups = {}
+    for o in items.values():
+        if o.get('type') != 'Movie' or o.get('folder'):
+            continue
+        tm = (o.get('ids') or {}).get('tmdb')
+        key = ('t', str(tm)) if tm else None
+        if not key:
+            nm = re.sub(r'[\W_]+', ' ', (o.get('name') or '').lower()).strip()
+            if nm and o.get('year'):
+                key = ('n', nm, str(o['year']))
+        if key:
+            groups.setdefault(key, []).append(o)
+    for g in groups.values():
+        if len(g) < 2:
+            continue
+        g.sort(key=lambda o: (-((o.get('width') or 0) * (o.get('height') or 0)), -(o.get('bytes') or 0), o['jid']))
+        g[0]['alts'] = g[1:]
+        for a in g[1:]:
+            a['dup_of'] = g[0]['jid']
+
+
+def pick_version(o, msid):
+    """Hat der Player eine andere Version desselben Films gewählt (MediaSourceId), diese Datei nehmen."""
+    w = norm_id(msid or '')
+    if w and w != o['jid']:
+        return next((a for a in (o.get('alts') or []) if a['jid'] == w), o)
+    return o
+
+
+def version_label(o):
+    """Name einer Version in der Auswahl der Filmseite: „1080p H.264 · 2,9 GB · Dateiname“."""
+    vs = next((st for st in (o.get('streams') or []) if st.get('type') == 'Video'), None)
+    h = (vs or {}).get('height') or o.get('height')
+    codec = {'hevc': 'HEVC', 'h264': 'H.264', 'av1': 'AV1'}.get(((vs or {}).get('codec') or '').lower(), ((vs or {}).get('codec') or '').upper())
+    size = o.get('bytes') or 0
+    sz = ('%.1f GB' % (size / 1073741824.0)).replace('.', ',') if size >= 1073741824 else ('%d MB' % round(size / 1048576.0) if size else '')
+    return ' · '.join(x for x in ('%sp' % h if h else '', codec, sz, Path(o['path']).stem) if x)
 
 
 def invalidate():
@@ -629,6 +677,10 @@ def dto(cat, o, state, sid, full=False):
             d['AlbumPrimaryImageTag'] = alb['cover_tag']
     if full and not o.get('folder'):
         d['MediaSources'] = [media_source(o, state)]
+        if o.get('alts'):
+            d['MediaSources'] += [media_source(a, state) for a in o['alts']]
+            for src, oo in zip(d['MediaSources'], [o] + o['alts']):
+                src['Name'] = version_label(oo)
         d['Path'] = show_path(o['path'])
         d['RemoteTrailers'] = []; d['ExternalUrls'] = []
         d['MediaStreams'] = d['MediaSources'][0]['MediaStreams']
@@ -966,6 +1018,8 @@ def query_items(cat, q, user, state, forced_parent=None):
         hide = {t for t in ('Playlist', 'BoxSet') if t.lower() not in types}
         if hide:
             pool = [o for o in pool if o['type'] not in hide]
+    if not ids:
+        pool = [o for o in pool if not o.get('dup_of')]
     if types:
         pool = [o for o in pool if o['type'].lower() in types]
     if exclude:
@@ -1055,6 +1109,10 @@ def resume_list(cat, state, q):
             continue
         if (o.get('duration') or dur) and pos >= (o.get('duration') or dur) * 0.9:
             continue
+        if o.get('dup_of') and o['dup_of'] in cat['items']:
+            o = cat['items'][o['dup_of']]
+            if any(x is o for _, x in out):
+                continue
         mt = {t.lower() for t in csv(q.get('mediatypes'))}
         if mt and ('audio' if o['kind'] == 'audio' else 'video') not in mt:
             continue
@@ -1308,6 +1366,8 @@ def save_setting(key, value):
     cfg = jf_settings(); cfg[key] = value
     tmp = _settings_file().with_suffix('.tmp')
     tmp.write_text(json.dumps(cfg), 'utf-8'); os.replace(str(tmp), str(_settings_file()))
+    if key == 'merge_dups':
+        invalidate()
 
 
 def branding():
@@ -1348,11 +1408,16 @@ def plugins_list():
              'Description': 'Begrüßung „Willkommen im Butchies Media Center“ mit drehenden Ringen, Herzschlag und Kino-Schlag '
                             '(mit Ton nach dem Anmelden). Ein/aus über „Einstellungen“.',
              'Id': SPLASH_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
-             'Status': 'Active' if jf_settings().get('splash_on', True) else 'Disabled'}]
+             'Status': 'Active' if jf_settings().get('splash_on', True) else 'Disabled'},
+            {'Name': 'Doppelte-Filme', 'Version': '1.0.0', 'ConfigurationFileName': None,
+             'Description': 'Fasst Dateien desselben Films zu einem Eintrag mit Versionsauswahl zusammen. Ein/aus über „Einstellungen“.',
+             'Id': MERGE_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
+             'Status': 'Active' if jf_settings().get('merge_dups', True) else 'Disabled'}]
 
 
 SPLASH_PLUGIN_ID = 'd4e5f6a7b8c94d1e8f2a3b4c5d6e7f80'
-SWITCH_DEFAULTS = {'splash_on': True}
+MERGE_PLUGIN_ID = 'e5f6a7b8c9d04e2f9a3b4c5d6e7f8091'
+SWITCH_DEFAULTS = {'splash_on': True, 'merge_dups': True}
 
 
 def switch_pages():
@@ -1362,6 +1427,11 @@ def switch_pages():
                            '(drehende Ringe, Herzschlag und Kino-Schlag). Mit Ton nur direkt nach dem Anmelden – vorher lässt '
                            'der Browser keinen Ton zu. Ein Klick überspringt die Animation.',
                            'Start-Animation mit Ton zeigen', 'Gilt ab dem nächsten Öffnen der Seite.'),
+        MERGE_PLUGIN_ID: ('Doppelte-Filme', 'merge_dups', 'Butchies-Doppelte-Filme',
+                          'Liegt derselbe Film mehrmals vor (gleiche TMDb-Nummer, sonst gleicher Titel und gleiches Jahr), '
+                          'wird er nur einmal angezeigt. Auf der Filmseite wählst du oben die Version (Auflösung/Datei). '
+                          'Die Dateien selbst werden nicht verändert.',
+                          'Doppelte Filme zusammenfassen', 'Gilt sofort; Seite neu laden.'),
     }
 
 
@@ -1662,7 +1732,7 @@ def route(h, method, path, p):
         return J(h, {'Genres': gs, 'Tags': [], 'OfficialRatings': [], 'Years': ys})
     if p == '/items/counts':
         its = cat['items'].values()
-        cnt = lambda t: sum(1 for o in its if o['type'] == t)
+        cnt = lambda t: sum(1 for o in its if o['type'] == t and not o.get('dup_of'))
         return J(h, {'MovieCount': cnt('Movie'), 'SeriesCount': cnt('Series'), 'EpisodeCount': cnt('Episode'), 'SongCount': cnt('Audio'),
                      'AlbumCount': cnt('MusicAlbum'), 'ArtistCount': sum(1 for a in cat.get('people', {}).values() if a['type'] == 'MusicArtist'), 'ProgramCount': 0, 'TrailerCount': 0, 'MusicVideoCount': 0,
                      'BoxSetCount': 0, 'BookCount': 0, 'ItemCount': len(cat['items'])})
@@ -1826,6 +1896,11 @@ def route(h, method, path, p):
             if blocked(o):
                 return J(h, {'MediaSources': [], 'PlaySessionId': secrets.token_hex(16), 'ErrorCode': 'NotAllowed'})
             psid = secrets.token_hex(16)
+            want = norm_id(q.get('mediasourceid') or body.get('MediaSourceId') or '')
+            if want and want != o['jid']:
+                alt = next((a for a in (o.get('alts') or []) if a['jid'] == want), None)
+                if alt:
+                    o = alt   # andere Version desselben Films
             ms = media_source(o, state, auth_token(h))
             prof = body.get('DeviceProfile') or {}
             try:
@@ -1869,7 +1944,7 @@ def route(h, method, path, p):
                                                                                 '&StartTimeTicks=%d' % sticks if sticks > 0 else ''))
             return J(h, {'MediaSources': [ms], 'PlaySessionId': psid, 'BmcHelper': helper})
         if rest in ('similar', 'instantmix'):
-            pool = [x for x in cat['items'].values() if x['type'] == o['type'] and x['jid'] != o['jid'] and x['lib'] == o['lib']]
+            pool = [x for x in cat['items'].values() if x['type'] == o['type'] and x['jid'] != o['jid'] and x['lib'] == o['lib'] and not x.get('dup_of') and x['jid'] != o.get('dup_of')]
             import random
             random.shuffle(pool)
             if rest == 'similar':  # ähnlich = gleiche Genres, Schauspieler, Regie, Studios, Schlagwörter, Jahrzehnt
@@ -1922,6 +1997,7 @@ def route(h, method, path, p):
         o = cat['items'].get(norm_id(m.group(2)))
         if not o or o.get('folder'):
             return J(h, {'error': 'NOT_FOUND'}, 404)
+        o = pick_version(o, q.get('mediasourceid'))
         if blocked(o):
             return J(h, {'error': 'UNSUPPORTED_4K_NAS'}, 403)
         if q.get('static', 'true').lower() == 'false' and o['kind'] == 'video':
@@ -1932,6 +2008,8 @@ def route(h, method, path, p):
         o = cat['items'].get(norm_id(m.group(1)))
         if not o or o.get('folder') or o['kind'] != 'video':
             return J(h, {'error': 'NOT_FOUND'}, 404)
+        mm = re.search(r'/videos/[0-9a-f-]{32,36}/([0-9a-f-]{32,36})/subtitles/', p)
+        o = pick_version(o, mm.group(1) if mm else None)
         return jf_subs.serve(h, o, int(m.group(2)), int(m.group(3) or 0), m.group(4))
     m = re.fullmatch(r'/videos/([0-9a-f-]{32,36})/.*', p)
     if m and '/images/' in p:
@@ -2207,7 +2285,7 @@ def latest(h, cat, state, q, sid):
     types = {t.lower() for t in csv(q.get('includeitemtypes'))}
     pool = []
     for o in cat['items'].values():
-        if lib is not None and o['lib'] != lib:
+        if o.get('dup_of') or (lib is not None and o['lib'] != lib):
             continue
         if o['type'] in ('Movie', 'Video', 'Series', 'MusicAlbum') and (not types or o['type'].lower() in types or
                                                                         ('episode' in types and o['type'] == 'Series')):

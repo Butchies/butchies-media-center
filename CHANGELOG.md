@@ -2,6 +2,13 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.24.0: Doppelte Filme zusammenfassen (Versionen)
+- **Neu:** Liegt derselbe Film mehrmals vor (gleiche TMDb-Nummer, sonst gleicher Titel + Jahr), erscheint er in Listen, Suche, Zählern, „Ähnliches“ nur **einmal**. Auf der Filmseite gibt es oben die **Version-Auswahl** (z. B. „1080p · H.264 · 2,9 GB · Dateiname“); gespielt wird die gewählte Datei (Film und Untertitel). Haupteintrag = höchste Auflösung/größte Datei. „Weiterschauen“ zeigt den Haupteintrag, auch wenn die zweite Datei geschaut wurde.
+- **Schalter** „Doppelte Filme zusammenfassen“ (Dashboard → Plugins → Doppelte-Filme, Standard **an**); wirkt sofort. Die Dateien selbst werden nie verändert oder gelöscht.
+- Umsetzung: `_merge_versions()` im Katalog (`jf_api.py`), `dup_of`/`alts` je Film, `pick_version()` für Stream/Untertitel/PlaybackInfo.
+- Getestet im echten jellyfin-web mit zwei echten Mini-Videos desselben Films (180p und 90p): Liste zeigt 1 statt 2, Version-Auswahl mit 2 Einträgen, zweite Version spielt tatsächlich die zweite Datei (160×90, 10 s), Schalter aus → 2 Einträge, an → 1.
+- Nur **Filme** (nicht Serienfolgen). Zwei verschiedene Filme mit gleichem Titel und gleichem Jahr ohne TMDb-Nummer würden zusammengefasst – dafür den Schalter ausmachen oder TMDb-Nummer korrigieren.
+
 ## 30.11.2026 – Butchies Media Center 3.23.10: Neue Startseiten-Bereiche mit Pfeilen statt Rollbalken
 - Die neuen Bereiche (Kürzlich veröffentlichte Filme/Episoden, Kollektionen, Wiedergabelisten, Läuft gerade) nutzen jetzt **denselben Aufbau wie „Weiterschauen“**: Pfeile zum Weiterblättern oben rechts, **kein Rollbalken** mehr unten (`bmcweb/bmc-homesections.js`).
 - Getestet im echten jellyfin-web: der Bereich bekommt die Jellyfin-Pfeil-Schaltflächen (`emby-scrollbuttons`), Karten wie bei den anderen Reihen. Die Pfeile erscheinen nur, wenn mehr Filme da sind als auf den Bildschirm passen.
