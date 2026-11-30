@@ -317,6 +317,10 @@ def download_url(url, target):
             return None
         tmp = target.with_suffix(target.suffix + '.part')
         tmp.write_bytes(data); os.replace(str(tmp), str(target))
+        try:
+            os.chmod(str(target), 0o666)  # damit du die Datei über Windows (Netzwerk) löschen/ändern kannst
+        except OSError:
+            pass
         return str(target)
     except (urllib.error.URLError, OSError):
         return None

@@ -1168,7 +1168,8 @@ def theme_head():
                     '<script defer src="bmc/bmc-defaults.js"></script>'
                     '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
-                    '<script defer src="bmc/bmc-brand.js"></script><script defer src="bmc/bmc-splash.js"></script>' % splash).encode()
+                    '<script defer src="bmc/bmc-brand.js"></script><script defer src="bmc/bmc-splash.js"></script>'
+                    '<script defer src="bmc/bmc-logo-title.js"></script>' % splash).encode()
 
 
 # Butchies-Logo statt Jellyfin-Logo: diese Bilder der Jellyfin-Oberfläche werden durch eigene ersetzt

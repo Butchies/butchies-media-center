@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.23.2: Film-Logo im Player, Dateirechte für neue Bilder
+- **Logo statt Titel im Player:** Oben im Player steht jetzt – wie bei Emby – das **Logo des Films** (bzw. der Serie) statt der Schrift. Gibt es kein Logo, bleibt die Schrift. Neue Datei `bmcweb/bmc-logo-title.js` (in `theme_head()` eingebunden).
+- **Dateirechte:** Bilder, die die App neben die Filme speichert, bekommen Schreibrechte für alle (`chmod 666`), damit sie sich über Windows (Netzwerk) löschen/ändern lassen. Bereits vorhandene Dateien anderer Programme ändert das nicht (dafür `chmod -R a+rwX` im PuTTY).
+- Getestet im echten jellyfin-web (Chrome) mit nachgebautem Player-Zustand; echte Wiedergabe nicht getestet.
+
 ## 30.11.2026 – Butchies Media Center 3.23.1: Dashboard-Absicherung („r.map is not a function“)
 - Die Liste der Plugin-Seiten (`/web/ConfigurationPages`), die das Dashboard beim Öffnen abfragt, wird jetzt **ganz am Anfang** beantwortet und ist **immer eine Liste** – auch bei Fehlern oder ohne Anmeldung (dann leer). Vorher konnte hier unter ungünstigen Umständen ein Fehlerobjekt oder eine Seite ankommen, woran das Dashboard mit „Unexpected Application Error! r.map is not a function“ abbrach. Die genaue Ursache auf dem NAS ließ sich nicht nachstellen; die Absicherung schließt diesen Weg aus.
 
