@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.11: Serienseite wie bei Emby
+- Auf der Serienseite gibt es oben links eine Staffel-Auswahl („Staffel 1 ▾“) und darunter alle Folgen als Reihe: Folgenbild (mit blauem Haken für gesehen bzw. Fortschrittsbalken), „S1:E1 - Titel“, Datum und Dauer, Kurzbeschreibung. Klick öffnet die Folge. Vorgewählt wird die Staffel mit der ersten ungesehenen Folge, die Reihe springt zu dieser Folge. Neues Skript `bmc-series.js`.
+
 ## 30.11.2026 – Butchies Media Center 3.26.10: Serienfolgen zeigen nie mehr das Plakat
 - Folgen ohne eigenes Bild (z. B. „Als Nächstes“, „Mehr von Staffel 1“) bekommen jetzt das Hintergrundbild der Serie (Querformat). Das hochformatige Serien-Plakat wird nicht mehr zurechtgeschnitten angezeigt. Folgenbilder von TMDb bzw. eigene Folgenbilder haben weiterhin Vorrang.
 
