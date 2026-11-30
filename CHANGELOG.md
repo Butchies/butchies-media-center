@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.23.7: Links in „Über“ weiß
+- Die Links (IMDb, TheMovieDb) im Abschnitt „Über“ sind jetzt **weiß** (unterstrichen) statt blau/violett (`bmcweb/bmc-fileinfo.js`).
+
 ## 30.11.2026 – Butchies Media Center 3.23.6: Besetzung/Ähnliches linksbündig
 - Auf der Film-Seite (Desktop/TV) laufen **Besetzung & Mitwirkende, Ähnliches usw. unter dem Cover jetzt ganz nach links** (wie bei Emby) statt eingerückt zu bleiben, obwohl das Cover schon weggescrollt ist. Der obere Teil ist mindestens so hoch wie das Cover (Berechnung aus der Cover-Breite, `--bmcW`), damit nichts das Cover überdeckt. `bmcweb/bmc-abyss-fix.css`; Handy unverändert.
 - Getestet im echten jellyfin-web mit Abyss (1920×1040, 1366×768): unterer Teil beginnt unterhalb des Covers, linker Abstand 3,3 %.

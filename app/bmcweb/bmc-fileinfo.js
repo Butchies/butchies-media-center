@@ -7,7 +7,7 @@
     '.bmcAbout{padding:1.2em 3.3% 3em;max-width:100%}' +
     '.bmcAbout h2{margin:0 0 .8em;font-size:1.6em}' +
     '.bmcAbout .bmcRow{margin:0 0 1em}.bmcAbout .bmcRow b{display:block;margin-bottom:.15em}' +
-    '.bmcAbout .bmcRow span,.bmcAbout .bmcRow a{opacity:.85;word-break:break-all}.bmcAbout .bmcRow a{margin-right:.4em;opacity:1}' +
+    '.bmcAbout .bmcRow span,.bmcAbout .bmcRow a{opacity:.85;word-break:break-all}.bmcAbout .bmcRow a,.bmcAbout .bmcRow a:visited{margin-right:.8em;opacity:1;color:#fff!important;text-decoration:underline}.bmcAbout .bmcRow a:hover{opacity:.75}' +
     '.bmcAbout .bmcCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(19em,1fr));gap:1em;margin-top:1.2em}' +
     '.bmcAbout .bmcCard{background:rgba(255,255,255,.06);border-radius:.6em;padding:.9em 1.1em}' +
     '.bmcAbout .bmcCard h3{margin:0 0 .6em;font-size:1.1em}' +
