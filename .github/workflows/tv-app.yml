@@ -4,10 +4,7 @@
 # (nicht „latest“, damit die WD-App-Releases vorne bleiben).
 name: TV-App bauen
 on:
-  push:
-    branches: [main]
-    paths: ['tvapp/**', '.github/workflows/tv-app.yml']
-  workflow_dispatch:
+  workflow_dispatch:   # alte Jellyfin-basierte TV-App, nicht mehr automatisch (ersetzt durch tvshell/)
 permissions:
   contents: write
 jobs:

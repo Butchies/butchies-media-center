@@ -1,0 +1,26 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "de.butchies.mediacenter.tv"
+    compileSdk 34
+    defaultConfig {
+        applicationId "de.butchies.mediacenter.tv"   // gleicher Name wie die bisherige TV-App -> Update darüber
+        minSdk 23
+        targetSdk 34
+        versionCode 2000000                           // höher als die alte Jellyfin-basierte App (190999)
+        versionName "4.0.0"
+    }
+    signingConfigs {
+        butchies {
+            storeFile file("../butchies.jks")         // gleicher Schlüssel wie bisher (wird im Workflow geholt)
+            storePassword "butchies-app"
+            keyAlias "butchies"
+            keyPassword "butchies-app"
+        }
+    }
+    buildTypes {
+        release { signingConfig signingConfigs.butchies; minifyEnabled false }
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

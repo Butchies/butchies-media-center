@@ -1,0 +1,41 @@
+# Baut die eigene TV-App „Butchies Media Center“ (Android TV / Fire TV) aus tvshell/ (eigener Code, kein Jellyfin).
+# Sie öffnet das Media Center direkt (Heimnetz-Adresse, sonst DuckDNS auf Port 8920). Ergebnis: Release „tv4-…“ mit ButchiesMediaCenterTV.apk
+name: TV-App bauen (eigene)
+on:
+  push:
+    branches: [main]
+    paths: ['tvshell/**', '.github/workflows/tv-shell.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Signaturschlüssel holen (gleicher wie bisher -> Update über die alte App)
+        run: curl -fsSL -o tvshell/butchies.jks https://raw.githubusercontent.com/Butchies/jellyfin/tv-app/butchies/butchies.jks
+      - name: APK bauen
+        run: |
+          cd tvshell
+          gradle --no-daemon assembleRelease
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n1)
+          ls -la "$APK"
+          cp "$APK" ../ButchiesMediaCenterTV.apk
+          cd .. && sha256sum ButchiesMediaCenterTV.apk > ButchiesMediaCenterTV.apk.sha256
+      - name: Als Release ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(sed -n 's/.*versionName "\(.*\)"/\1/p' tvshell/app/build.gradle)
+          TAG="tv4-$VER-$(date -u +%Y%m%d-%H%M)-${{ github.run_number }}"
+          gh release create "$TAG" ButchiesMediaCenterTV.apk ButchiesMediaCenterTV.apk.sha256 --latest=false \
+            --title "Butchies Media Center – TV-App $VER" \
+            --notes "Eigene TV-App für Android TV / Fire TV: öffnet direkt das Media Center (eigene Anmeldung und Start-Animation). Adressen: Heimnetz http://192.168.178.25:8097, sonst https://butchies-groove.duckdns.org:8920. Installiert sich über die alte TV-App."

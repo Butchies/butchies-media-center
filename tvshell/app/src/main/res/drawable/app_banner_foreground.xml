@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Butchies Media Center: ersetzt die Jellyfin-Banner-Grafik -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@mipmap/app_banner" android:gravity="fill" />
