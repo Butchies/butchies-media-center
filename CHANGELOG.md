@@ -2,6 +2,10 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.6: Drei schlichte Symbole oben links wie bei Emby (Zurück, Startseite, Menü)
+- Auf allen Unterseiten oben links: **‹ Zurück**, **⌂ Startseite**, **☰ Menü** (öffnet das Profil-Menü: Profil, Einstellungen, Dashboard, Abmelden …). Schlichte weiße Symbole ohne Hintergrund. Auf der Startseite bleibt das normale Profil-Symbol (`bmcweb/bmc-backarrow.js`).
+- Getestet im echten jellyfin-web: Zurück, Startseite und Menü funktionieren, Menü zeigt Einstellungen/Abmelden.
+
 ## 30.11.2026 – Butchies Media Center 3.26.5: Zurück-Symbol schlicht wie bei Emby
 - Der Zurück-Pfeil oben links ist jetzt ein kleines, schlichtes „‹“ ohne runden Hintergrund (`bmcweb/bmc-backarrow.js`). Profil-Symbol bleibt auf der Startseite.
 
