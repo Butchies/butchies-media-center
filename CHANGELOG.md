@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.35.0: Anzeigegröße nur für Cover, eigene Schriftgröße
+- **Anzeigegröße (Cover)** ändert jetzt **nur** die Größe der Cover von Filmen/Serien in Bibliothek und Startseite (Raster und Regalreihen). Schrift, Menüs, Kopfleiste und die **Detailseite** (großes Cover, Besetzung usw.), Player und Dashboard bleiben unverändert.
+- **Neu: Schriftgröße** direkt darunter (Einstellungen → Anzeige): Automatisch / Klein / Normal / Groß / Sehr groß / Riesig, getrennt von den Covern – Jellyfin hat keine eigene Einstellung dafür. Pro Gerät gespeichert (`bmcFontSize`).
+- Gemessen (Desktop): Cover „Riesig“ → Bibliothek 199 → 399 px, Detailseite 320 px unverändert, Schrift 14,88 px unverändert; Schrift „Groß“ → 17,1 px, Cover unverändert.
+
 ## 30.11.2026 – Butchies Media Center 3.34.0: Butchies-Einstellungen, Knöpfe wieder original, Benutzerknopf rechts
 - **Neu: Einstellungen → Startseite → „Butchies“** (pro Gerät, wirkt nach Neuladen): Kopfbild an/aus, Anzahl (5/10/15/20), Inhalt (kürzlich veröffentlichte Filme oder zuletzt hinzugefügte Filme und Serien); Start-Animation an/aus, auch beim Öffnen/Aktualisieren, Ton an/aus. Gespeichert in `localStorage 'bmc-opts'` (`bmc-options.js`); das Kopfbild liest die Werte beim Laden (`patch_spotlight`).
 - **Knöpfe wieder wie im Original** (transparent, Abyss) – die lesbaren blauen Knöpfe gelten **nur noch auf der Profilseite**.

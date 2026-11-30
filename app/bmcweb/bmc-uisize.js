@@ -1,6 +1,6 @@
 /* Butchies Media Center: „Anzeigegröße“ unter Einstellungen → Anzeige.
-   Automatisch (Standard) / Klein / Normal / Groß / Sehr groß / Riesig. Schrift, Leisten UND die Cover
-   (Raster, Folgenbilder, Regalreihen der Startseite) wachsen bzw. schrumpfen gemeinsam.
+   Automatisch (Standard) / Klein / Normal / Groß / Sehr groß / Riesig. Es ändert NUR die Größe der Cover
+   (Filme/Serien in Bibliothek und Startseite: Raster und Regalreihen). Schrift, Menüs und die Detailseite bleiben unverändert.
    „Automatisch“ erkennt das Gerät und die Ausrichtung selbst (Handy hoch/quer, sehr große Bildschirme) und
    passt sich beim Drehen sofort an.
    Wie es geht: Die Kartenbreiten der Jellyfin-Oberfläche stehen in deren Stylesheets (Prozent in Rastern,
@@ -15,6 +15,12 @@
     ['klein', 0.8, 'Klein', 'Small'], ['normal', 1, 'Normal', 'Normal'], ['gross', 1.25, 'Groß', 'Large'],
     ['sehrgross', 1.5, 'Sehr groß', 'Very large'], ['riesig', 2, 'Riesig', 'Huge']
   ];
+  var FKEY = 'bmcFontSize';
+  var FSIZES = [   // eigene Schriftgröße (Menüs, Texte, Leisten) – getrennt von der Cover-Größe
+    ['auto', null, 'Automatisch (Standard)', 'Automatic (default)'],
+    ['klein', 0.85, 'Klein', 'Small'], ['normal', 1, 'Normal', 'Normal'], ['gross', 1.15, 'Groß', 'Large'],
+    ['sehrgross', 1.3, 'Sehr groß', 'Very large'], ['riesig', 1.5, 'Riesig', 'Huge']
+  ];
   var CARD = /\.(?:portraitCard|squareCard|backdropCard|smallBackdropCard|bannerCard|overflow[A-Za-z]*Card)\b/;
   var STYLE_ID = 'bmcUiSizeStyle';
   var FIELD_ID = 'bmcSelectSize';
@@ -23,6 +29,17 @@
     var v = null; try { v = localStorage.getItem(KEY); } catch (e) { /* kein Speicher */ }
     for (var i = 0; i < SIZES.length; i++) if (SIZES[i][0] === v) return v;
     return 'auto';
+  }
+
+  function fstored() {
+    var v = null; try { v = localStorage.getItem(FKEY); } catch (e) { /* kein Speicher */ }
+    for (var i = 0; i < FSIZES.length; i++) if (FSIZES[i][0] === v) return v;
+    return 'auto';
+  }
+  function ffactor(id) {
+    if (id === 'auto') return auto().f;
+    for (var i = 0; i < FSIZES.length; i++) if (FSIZES[i][0] === id) return FSIZES[i][1];
+    return 1;
   }
 
   // Automatik: s = Faktor für Cover, f = Faktor für Schrift/Leisten
@@ -34,7 +51,7 @@
   }
   function factors(id) {
     if (id === 'auto') return auto();
-    for (var i = 0; i < SIZES.length; i++) if (SIZES[i][0] === id) return { s: SIZES[i][1], f: SIZES[i][1] };
+    for (var i = 0; i < SIZES.length; i++) if (SIZES[i][0] === id) return { s: SIZES[i][1], f: 1 };
     return { s: 1, f: 1 };
   }
 
@@ -51,13 +68,21 @@
     return num(100 / n) + '%';
   }
 
+  // Nur Listen/Raster (Startseite, Bibliothek): auf der Detailseite (Cover, Besetzung, …), im Player und im Dashboard gilt die Größe nicht
+  function scope(sel) { return String(sel).split(',').map(function (p) { return 'html:not(.bmc-nosize) ' + p.trim(); }).join(','); }
+  function route() {
+    var off = /^#\/(details|video|dashboard|configurationpage|mypreferences|userprofile|settings)/i.test(location.hash || '');
+    document.documentElement.classList.toggle('bmc-nosize', off);
+  }
+  addEventListener('hashchange', route); route();
+
   function collect(rules, s, out) {
     for (var i = 0; i < rules.length; i++) {
       var r = rules[i];
       if (r.type === 1) {                                  // normale Regel
         if (!r.style || !r.style.width || !CARD.test(r.selectorText || '')) continue;
         var w = scaled(r.style.width, s);
-        if (w) out.push(r.selectorText + '{width:' + w + '!important}');
+        if (w) out.push(scope(r.selectorText) + '{width:' + w + '!important}');
       } else if (r.type === 4 && r.cssRules) {             // @media
         var inner = []; collect(r.cssRules, s, inner);
         if (inner.length) out.push('@media ' + r.media.mediaText + '{' + inner.join('') + '}');
@@ -83,10 +108,11 @@
         if (rules) collect(rules, k.s, out);
       }
     }
-    if (k.f !== 1) {   // Schrift und Leisten: vom Grundwert ausgehen, den Jellyfin selbst setzt (Desktop, Handy 90 %, TV 125 %)
+    var ff = ffactor(fstored());
+    if (ff !== 1) {   // Schrift und Leisten: vom Grundwert ausgehen, den Jellyfin selbst setzt (Desktop, Handy 90 %, TV 125 %)
       if (st) st.textContent = '';                          // erst ohne unsere Regeln messen
       var base = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      out.push('html{font-size:' + num(base * k.f) + 'px!important}',
+      out.push('html{font-size:' + num(base * ff) + 'px!important}',
                '.alphaPicker{font-size:' + num(base) + 'px!important}');   // A–Z-Leiste soll auch bei „Riesig“ auf den Bildschirm passen
     }
     if (!st && !out.length) return;
@@ -122,9 +148,13 @@
 
   // ---- Auswahlfeld unter Einstellungen → Anzeige (direkt unter „Design“) ----
   var en = /^en/i.test(document.documentElement.lang || navigator.language || '');
-  var LABEL = en ? 'Display size' : 'Anzeigegröße';
-  var HELP = en ? 'Makes text and covers smaller or larger on this device. “Automatic” adapts to phone, portrait or landscape.'
-                : 'Macht Schrift und Cover auf diesem Gerät kleiner oder größer. „Automatisch“ passt sich an Handy, Hoch- und Querformat an.';
+  var LABEL = en ? 'Display size (covers)' : 'Anzeigegröße (Cover)';
+  var HELP = en ? 'Makes the covers of movies and series (library and home page) smaller or larger on this device. Text and menus stay the same. “Automatic” adapts to phone, portrait or landscape.'
+                : 'Macht nur die Cover der Filme und Serien (Bibliothek und Startseite) auf diesem Gerät kleiner oder größer. Schrift und Menüs bleiben gleich. „Automatisch“ passt sich an Handy, Hoch- und Querformat an.';
+
+  var FLABEL = en ? 'Font size' : 'Schriftgröße';
+  var FHELP = en ? 'Makes text and menus smaller or larger on this device. Covers are not changed by this.'
+                 : 'Macht Schrift und Menüs auf diesem Gerät kleiner oder größer. Die Cover ändern sich dadurch nicht.';
 
   var fst = document.createElement('style');
   fst.textContent =
@@ -148,26 +178,27 @@
     return t && (t.closest ? t.closest('.selectContainer') : t.parentNode);
   }
 
+  function makeField(id, label, help, list, get, set) {
+    var wrap = document.createElement('div'); wrap.id = id + 'Box';
+    var lab = document.createElement('label'); lab.htmlFor = id; lab.textContent = label;
+    var sel = document.createElement('select'); sel.id = id;
+    list.forEach(function (z) { var o = document.createElement('option'); o.value = z[0]; o.textContent = en ? z[3] : z[2]; sel.appendChild(o); });
+    sel.value = get();
+    sel.addEventListener('change', function () { set(sel.value); build(); });
+    var field = document.createElement('div'); field.className = 'bmcSizeField';
+    field.appendChild(lab); field.appendChild(sel);
+    var h = document.createElement('div'); h.className = 'bmcSizeHelp'; h.textContent = help;
+    wrap.appendChild(field); wrap.appendChild(h);
+    return wrap;
+  }
   function addField() {
     if (document.getElementById(FIELD_ID + 'Box')) return;
     var box = anchor();
     if (!box || !box.parentNode) return;
-    var wrap = document.createElement('div'); wrap.id = FIELD_ID + 'Box';
-    var lab = document.createElement('label'); lab.htmlFor = FIELD_ID; lab.textContent = LABEL;
-    var sel = document.createElement('select'); sel.id = FIELD_ID;
-    SIZES.forEach(function (z) {
-      var o = document.createElement('option'); o.value = z[0]; o.textContent = en ? z[3] : z[2]; sel.appendChild(o);
-    });
-    sel.value = stored();
-    sel.addEventListener('change', function () {
-      try { localStorage.setItem(KEY, sel.value); } catch (e) { /* ohne Speicher gilt es nur bis zum Neuladen */ }
-      build();
-    });
-    var field = document.createElement('div'); field.className = 'bmcSizeField';
-    field.appendChild(lab); field.appendChild(sel);
-    var help = document.createElement('div'); help.className = 'bmcSizeHelp'; help.textContent = HELP;
-    wrap.appendChild(field); wrap.appendChild(help);
-    box.parentNode.insertBefore(wrap, box.nextSibling);
+    var w1 = makeField(FIELD_ID, LABEL, HELP, SIZES, stored, function (v) { try { localStorage.setItem(KEY, v); } catch (e) { /* nur bis zum Neuladen */ } });
+    var w2 = makeField('bmcSelectFont', FLABEL, FHELP, FSIZES, fstored, function (v) { try { localStorage.setItem(FKEY, v); } catch (e) { /* nur bis zum Neuladen */ } });
+    box.parentNode.insertBefore(w1, box.nextSibling);
+    box.parentNode.insertBefore(w2, w1.nextSibling);
   }
   new MutationObserver(function () { if (!document.getElementById(FIELD_ID + 'Box')) addField(); })
     .observe(document.documentElement, { childList: true, subtree: true });
