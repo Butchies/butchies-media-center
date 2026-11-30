@@ -1242,7 +1242,7 @@ def theme_head():
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
     return (links + '<script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>'
-                    '<script defer src="bmc/bmc-defaults.js"></script>'
+                    '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script>'
                     '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
                     '<script defer src="bmc/bmc-brand.js"></script><script defer src="bmc/bmc-splash.js"></script>'

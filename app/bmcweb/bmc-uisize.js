@@ -1,0 +1,175 @@
+/* Butchies Media Center: „Anzeigegröße“ unter Einstellungen → Anzeige.
+   Automatisch (Standard) / Klein / Normal / Groß / Sehr groß / Riesig. Schrift, Leisten UND die Cover
+   (Raster, Folgenbilder, Regalreihen der Startseite) wachsen bzw. schrumpfen gemeinsam.
+   „Automatisch“ erkennt das Gerät und die Ausrichtung selbst (Handy hoch/quer, sehr große Bildschirme) und
+   passt sich beim Drehen sofort an.
+   Wie es geht: Die Kartenbreiten der Jellyfin-Oberfläche stehen in deren Stylesheets (Prozent in Rastern,
+   „vw“ in den Regalreihen, je nach Fensterbreite). Dieses Skript liest sie aus den geladenen Stylesheets und
+   legt eine zweite Fassung mit angepassten Breiten darüber – so bleibt es auch nach einem Update der
+   Jellyfin-Oberfläche richtig. In Rastern wird die Anzahl pro Zeile gerundet (z. B. 6 → 4), damit keine
+   halben Karten entstehen. Gespeichert wird pro Gerät/Browser (localStorage „bmcUiSize“). */
+(function () {
+  var KEY = 'bmcUiSize';
+  var SIZES = [   // id, Faktor (null = automatisch), Name deutsch, Name englisch
+    ['auto', null, 'Automatisch (Standard)', 'Automatic (default)'],
+    ['klein', 0.8, 'Klein', 'Small'], ['normal', 1, 'Normal', 'Normal'], ['gross', 1.25, 'Groß', 'Large'],
+    ['sehrgross', 1.5, 'Sehr groß', 'Very large'], ['riesig', 2, 'Riesig', 'Huge']
+  ];
+  var CARD = /\.(?:portraitCard|squareCard|backdropCard|smallBackdropCard|bannerCard|overflow[A-Za-z]*Card)\b/;
+  var STYLE_ID = 'bmcUiSizeStyle';
+  var FIELD_ID = 'bmcSelectSize';
+
+  function stored() {
+    var v = null; try { v = localStorage.getItem(KEY); } catch (e) { /* kein Speicher */ }
+    for (var i = 0; i < SIZES.length; i++) if (SIZES[i][0] === v) return v;
+    return 'auto';
+  }
+
+  // Automatik: s = Faktor für Cover, f = Faktor für Schrift/Leisten
+  function auto() {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w > h && h <= 500) return { s: 0.67, f: 0.9 };    // Handy quer: kleinere Cover, mehr pro Zeile, mehr Platz
+    if (w >= 2500) return { s: 1.5, f: 1.3 };             // 4K-Fernseher / sehr große Bildschirme
+    return { s: 1, f: 1 };                                // Handy hoch, Tablet, Laptop: wie von Jellyfin vorgesehen
+  }
+  function factors(id) {
+    if (id === 'auto') return auto();
+    for (var i = 0; i < SIZES.length; i++) if (SIZES[i][0] === id) return { s: SIZES[i][1], f: SIZES[i][1] };
+    return { s: 1, f: 1 };
+  }
+
+  function num(v) { return Math.round(v * 10000) / 10000; }
+
+  // Breite einer Regel umrechnen; null = nicht anfassen
+  function scaled(width, s) {
+    var m = /^([\d.]+)(%|vw)$/.exec(String(width).trim());
+    if (!m) return null;
+    var w = parseFloat(m[1]);
+    if (!(w > 0)) return null;
+    if (m[2] === 'vw') return num(w * s) + 'vw';
+    var n = Math.max(1, Math.round((100 / w) / s));       // Karten pro Zeile
+    return num(100 / n) + '%';
+  }
+
+  function collect(rules, s, out) {
+    for (var i = 0; i < rules.length; i++) {
+      var r = rules[i];
+      if (r.type === 1) {                                  // normale Regel
+        if (!r.style || !r.style.width || !CARD.test(r.selectorText || '')) continue;
+        var w = scaled(r.style.width, s);
+        if (w) out.push(r.selectorText + '{width:' + w + '!important}');
+      } else if (r.type === 4 && r.cssRules) {             // @media
+        var inner = []; collect(r.cssRules, s, inner);
+        if (inner.length) out.push('@media ' + r.media.mediaText + '{' + inner.join('') + '}');
+      } else if (r.type === 12 && r.cssRules) {            // @supports
+        var inner2 = []; collect(r.cssRules, s, inner2);
+        if (inner2.length) out.push('@supports ' + r.conditionText + '{' + inner2.join('') + '}');
+      }
+    }
+  }
+
+  function build() {
+    var id = stored(), k = factors(id);
+    var st = document.getElementById(STYLE_ID);
+    document.documentElement.setAttribute('data-bmc-size', id);
+    var hd = document.querySelector('.skinHeader');          // Höhe der Kopfleiste (für das Kopfbild im Querformat)
+    if (hd && hd.offsetHeight) document.documentElement.style.setProperty('--bmc-head', hd.offsetHeight + 'px');
+    var out = [];
+    if (k.s !== 1) {
+      var sheets = document.styleSheets;
+      for (var i = 0; i < sheets.length; i++) {
+        if (sheets[i].ownerNode && sheets[i].ownerNode.id === STYLE_ID) continue;
+        var rules; try { rules = sheets[i].cssRules; } catch (e) { continue; }
+        if (rules) collect(rules, k.s, out);
+      }
+    }
+    if (k.f !== 1) {   // Schrift und Leisten: vom Grundwert ausgehen, den Jellyfin selbst setzt (Desktop, Handy 90 %, TV 125 %)
+      if (st) st.textContent = '';                          // erst ohne unsere Regeln messen
+      var base = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      out.push('html{font-size:' + num(base * k.f) + 'px!important}',
+               '.alphaPicker{font-size:' + num(base) + 'px!important}');   // A–Z-Leiste soll auch bei „Riesig“ auf den Bildschirm passen
+    }
+    if (!st && !out.length) return;
+    if (!st) {
+      st = document.createElement('style'); st.id = STYLE_ID;
+      (document.head || document.documentElement).appendChild(st);
+    }
+    var css = out.join('\n');
+    if (st.textContent !== css) st.textContent = css;     // nur schreiben, wenn sich etwas ändert
+  }
+
+  var timer = null;
+  function later(ms) { clearTimeout(timer); timer = setTimeout(build, ms || 120); }
+
+  // Jellyfin lädt manche Stylesheets erst beim Öffnen einer Seite nach → dann neu berechnen
+  document.addEventListener('load', function (e) {
+    var el = e.target; if (el && el.tagName === 'LINK' && el.rel === 'stylesheet') later();
+  }, true);
+  new MutationObserver(function (muts) {
+    for (var i = 0; i < muts.length; i++) {
+      var a = muts[i].addedNodes;
+      for (var j = 0; j < a.length; j++) {
+        if (a[j].tagName === 'STYLE' && a[j].id !== STYLE_ID) { later(); return; }
+      }
+    }
+  }).observe(document.head || document.documentElement, { childList: true });
+  addEventListener('load', function () { later(); });
+  // Drehen / Fenstergröße ändern: nur in „Automatisch“ nötig
+  function onTurn() { if (stored() === 'auto') later(200); }
+  addEventListener('resize', onTurn);
+  addEventListener('orientationchange', onTurn);
+  build();
+
+  // ---- Auswahlfeld unter Einstellungen → Anzeige (direkt unter „Design“) ----
+  var en = /^en/i.test(document.documentElement.lang || navigator.language || '');
+  var LABEL = en ? 'Display size' : 'Anzeigegröße';
+  var HELP = en ? 'Makes text and covers smaller or larger on this device. “Automatic” adapts to phone, portrait or landscape.'
+                : 'Macht Schrift und Cover auf diesem Gerät kleiner oder größer. „Automatisch“ passt sich an Handy, Hoch- und Querformat an.';
+
+  var fst = document.createElement('style');
+  fst.textContent =
+    '.bmcSizeField{display:block;box-sizing:border-box;width:100%;background:rgba(255,255,255,.09);' +
+    'border-radius:4px 4px 0 0;border-bottom:1px solid rgba(255,255,255,.6);padding:8px 12px 6px}' +
+    '.bmcSizeField label{display:block;font-size:.75rem;opacity:.7}' +
+    '.bmcSizeField select{display:block;width:100%;background:transparent;color:inherit;border:0;outline:0;' +
+    'font:inherit;font-size:1rem;padding:3px 0;margin-left:-4px;color:#fff;opacity:1;color-scheme:dark}' +
+    '.bmcSizeField option{background:#262626;color:#fff}' +
+    '.bmcSizeHelp{font-size:.85rem;opacity:.7;margin:6px 12px 0}' +
+    // Handy quer (Abyss-Kopfbild): Das Kopfbild ist 100vh hoch, beginnt aber unter der Kopfleiste – dadurch rutschte der
+    // „Play“-Knopf unten aus dem Bild. Jetzt endet es genau am unteren Rand (dvh = ohne Browserleisten gerechnet).
+    '@media (max-width:1024px) and (orientation:landscape) and (hover:none) and (pointer:coarse){' +
+    '.featurediframe{height:calc(100vh - var(--bmc-head,48px))!important;height:calc(100dvh - var(--bmc-head,48px))!important}}';
+  (document.head || document.documentElement).appendChild(fst);
+
+  function anchor() {
+    var l = document.getElementById('display-settings-theme-label');           // Jellyfin 12 (React/MUI)
+    if (l && l.closest) return l.closest('.MuiFormControl-root');
+    var t = document.getElementById('selectTheme');                            // ältere Oberfläche
+    return t && (t.closest ? t.closest('.selectContainer') : t.parentNode);
+  }
+
+  function addField() {
+    if (document.getElementById(FIELD_ID + 'Box')) return;
+    var box = anchor();
+    if (!box || !box.parentNode) return;
+    var wrap = document.createElement('div'); wrap.id = FIELD_ID + 'Box';
+    var lab = document.createElement('label'); lab.htmlFor = FIELD_ID; lab.textContent = LABEL;
+    var sel = document.createElement('select'); sel.id = FIELD_ID;
+    SIZES.forEach(function (z) {
+      var o = document.createElement('option'); o.value = z[0]; o.textContent = en ? z[3] : z[2]; sel.appendChild(o);
+    });
+    sel.value = stored();
+    sel.addEventListener('change', function () {
+      try { localStorage.setItem(KEY, sel.value); } catch (e) { /* ohne Speicher gilt es nur bis zum Neuladen */ }
+      build();
+    });
+    var field = document.createElement('div'); field.className = 'bmcSizeField';
+    field.appendChild(lab); field.appendChild(sel);
+    var help = document.createElement('div'); help.className = 'bmcSizeHelp'; help.textContent = HELP;
+    wrap.appendChild(field); wrap.appendChild(help);
+    box.parentNode.insertBefore(wrap, box.nextSibling);
+  }
+  new MutationObserver(function () { if (!document.getElementById(FIELD_ID + 'Box')) addField(); })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  addField();
+})();

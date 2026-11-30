@@ -2,6 +2,14 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.27.0: Anzeigegröße (Cover wachsen mit) und Handy hoch/quer automatisch
+- **Neu: Einstellungen → Anzeige → „Anzeigegröße“** mit Automatisch (Standard) / Klein / Normal / Groß / Sehr groß / Riesig. Schrift, Leisten und **Cover** ändern sich gemeinsam: In Rastern (Filme, Serien …) ändert sich die Zahl pro Zeile (z. B. 6 → 4 → 3, keine halben Karten), in den Regalreihen der Startseite die Kartenbreite. Gespeichert wird pro Gerät/Browser. Neues Skript `bmcweb/bmc-uisize.js`; es liest die Kartenbreiten aus den geladenen Jellyfin-Stylesheets, funktioniert also auch nach einem Update der Weboberfläche.
+- **Automatisch** erkennt das Gerät und dreht mit: Handy hochkant wie bisher (3 Cover pro Zeile), **Handy quer** kleinere Cover (6 pro Zeile) und etwas kleinere Schrift, sehr große Bildschirme (≥ 2500 px) etwas größer. Beim Drehen passt sich alles sofort an.
+- **Handy quer, Startseite (Abyss-Kopfbild):** Der „Play“-Knopf rutschte unten aus dem Bild (Kopfbild war 100vh hoch, beginnt aber unter der Kopfleiste). Jetzt endet es genau am unteren Rand.
+- **Start-Animation** (`bmc-splash.css`): im Querformat passen Logo, Titel und Text jetzt ohne Abschneiden in die Höhe; auf schmalen Handys umbricht der Text sauber.
+- Getestet im echten jellyfin-web 12.4: Desktop 1280×720 (alle 6 Stufen, Neuladen behält die Wahl), Handy hochkant 360×740 und quer 740×360 (Raster, Startseite, Einstellungen, Start-Animation), Drehen im laufenden Betrieb.
+- Hinweis: A–Z-Leiste bleibt bei jeder Größe in Normalgröße, damit sie auf den Bildschirm passt.
+
 ## 30.11.2026 – Butchies Media Center 3.26.11: Serienseite wie bei Emby
 - Auf der Serienseite gibt es oben links eine Staffel-Auswahl („Staffel 1 ▾“) und darunter alle Folgen als Reihe: Folgenbild (mit blauem Haken für gesehen bzw. Fortschrittsbalken), „S1:E1 - Titel“, Datum und Dauer, Kurzbeschreibung. Klick öffnet die Folge. Vorgewählt wird die Staffel mit der ersten ungesehenen Folge, die Reihe springt zu dieser Folge. Neues Skript `bmc-series.js`.
 
