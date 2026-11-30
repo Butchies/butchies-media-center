@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.31.0: Profilbild speichern, Profilkopf aufgeräumt
+- **Profilbild:** „Bild hinzufügen“ speichert jetzt wirklich (PNG, JPG, GIF, WebP, höchstens 5 MB) und zeigt es auf der Profilseite und oben rechts. „Bild löschen“ geht auch. Gespeichert unter `<Daten>/avatars/`; eigenes Bild, Administrator auch fremde.
+- **Profilkopf:** kein Glas-Kasten mehr; rundes Bild mit blauem Ring, Name groß und mittig, Knöpfe darunter (Desktop und Handy).
+- Technik: `jf_api.py` (`avatar_*`, `GET /Users/{id}/Images/Primary`, `PrimaryImageTag` im Benutzer), `jf_admin.py` (POST/DELETE), `bmc-brand.css`.
+
 ## 30.11.2026 – Butchies Media Center 3.30.0: Neue Anmeldeseite, Registrieren mit Freigabe
 - **Anmeldeseite neu:** links Anmeldung, rechts das leicht pulsierende Logo mit Schriftzug „Butchies Media Center“. Handy Hochformat: Logo oben, Anmeldung darunter; Querformat kompakt. Die Anmeldung selbst macht weiter Jellyfin (das Original-Formular wird dahinter ausgefüllt).
 - **Angemeldet bleiben** (Häkchen, Standard an): an = 30 Tage, aus = 12 Stunden.

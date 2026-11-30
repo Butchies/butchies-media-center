@@ -7,6 +7,7 @@ als wäre es ein Jellyfin-Server. Grund: Jellyfin (.NET) läuft auf der WD My Cl
 Etappe 1: Anmelden, Bibliotheken, Filme/Serien/Staffeln/Folgen/Musik, Bilder, Direktwiedergabe,
 Weiterschauen, Gesehen, Favoriten.
 """
+import base64
 import hashlib, json, os, re, secrets, sqlite3, stat, threading, time, urllib.parse, uuid, mimetypes
 from datetime import datetime, timezone
 from pathlib import Path
@@ -236,6 +237,50 @@ def series_of(lib_id, name): return 'd0' + _h('series', lib_id, name.lower())
 def season_of(series_id, season): return 'e0' + _h('season', series_id, season)
 def artist_of(name): return '91' + _h('artist', name.lower())
 def album_of(lib_id, folder): return 'f0' + _h('album', lib_id, folder.lower())
+
+
+AVATAR_MAX = 5_000_000
+AVATAR_TYPES = ((b'\x89PNG\r\n\x1a\n', 'image/png'), (b'\xff\xd8\xff', 'image/jpeg'), (b'GIF8', 'image/gif'))
+
+
+def avatar_dir():
+    d = S.DATA / 'avatars'
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def avatar_sniff(data):
+    for magic, ctype in AVATAR_TYPES:
+        if data.startswith(magic):
+            return ctype
+    if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+        return 'image/webp'
+    return None
+
+
+def avatar_file(user_id):
+    p = avatar_dir() / ('%d.img' % int(user_id))
+    return p if p.exists() else None
+
+
+def avatar_tag(user_id):
+    p = avatar_file(user_id)
+    return hashlib.md5(('%d' % p.stat().st_mtime_ns).encode()).hexdigest()[:16] if p else None
+
+
+def avatar_save(user_id, raw):
+    """raw = Dateiinhalt oder base64-Text (so schickt es jellyfin-web). Gibt False bei ungültigem Bild."""
+    data = raw
+    if avatar_sniff(data) is None:
+        try:
+            data = base64.b64decode(raw.strip(), validate=False)
+        except Exception:
+            return False
+    if len(data) > AVATAR_MAX or avatar_sniff(data) is None:
+        return False
+    p = avatar_dir() / ('%d.img' % int(user_id))
+    tmp = p.with_suffix('.tmp'); tmp.write_bytes(data); tmp.replace(p)
+    return True
 
 
 def norm_id(v):
@@ -829,7 +874,7 @@ def user_dto(user, sid):
     uid = uid_of(user[0])
     cfg = load_userconfig(user[0])
     return {
-        'Name': (S.accounts.display(user[0]) if user[0] else user[1]), 'ServerId': sid, 'Id': uid, 'HasPassword': True, 'HasConfiguredPassword': True,
+        'Name': (S.accounts.display(user[0]) if user[0] else user[1]), 'PrimaryImageTag': (avatar_tag(user[0]) if user[0] else None), 'ServerId': sid, 'Id': uid, 'HasPassword': True, 'HasConfiguredPassword': True,
         'HasConfiguredEasyPassword': False, 'EnableAutoLogin': False, 'LastLoginDate': iso(time.time()),
         'LastActivityDate': iso(time.time()), 'Configuration': cfg,
         'Policy': {
@@ -1710,6 +1755,13 @@ def route(h, method, path, p):
         h.send(200, branding()['CustomCss'].encode('utf-8'), 'text/css; charset=utf-8', {'Cache-Control': 'no-cache'}); return True
     if p == '/users/public':
         return J(h, [])
+    if len(lp) == 4 and lp[0] == 'users' and lp[2] == 'images' and lp[3] == 'primary' and method in ('GET', 'HEAD'):
+        jid = norm_id(lp[1])
+        f = avatar_file(int(jid[2:], 16)) if jid.startswith('b0') else None
+        if not f:
+            return h.send(404, b'', 'text/plain', {}) or True
+        data = f.read_bytes()
+        h.send(200, data, avatar_sniff(data) or 'image/png', {'Cache-Control': 'public, max-age=86400'}); return True
     if p == '/quickconnect/enabled':
         return J(h, False)
     if p == '/users/authenticatebyname' and method == 'POST':

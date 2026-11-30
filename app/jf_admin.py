@@ -10,7 +10,7 @@ CAT_TO_CT = {'movies': 'movies', 'series': 'tvshows', 'music': 'music', 'mixed':
 ERR = {'INVALID_CREDENTIALS': 'Benutzername 3–32 Zeichen (Buchstaben, Ziffern, _ oder -), Passwort mindestens 6 Zeichen.',
        'USER_EXISTS': 'Diesen Benutzernamen gibt es schon.', 'USER_NOT_FOUND': 'Benutzer nicht gefunden.',
        'LAST_ADMIN': 'Der letzte Administrator kann nicht entfernt werden.', 'WRONG_PASSWORD': 'Aktuelles Passwort falsch.',
-       'INVALID_LOGIN_NAME': 'Login-Name: 3–32 Zeichen (Buchstaben, Ziffern, _ oder -).', 'INVALID': 'Ungültige Anfrage.',
+       'INVALID_LOGIN_NAME': 'Login-Name: 3–32 Zeichen (Buchstaben, Ziffern, _ oder -).', 'INVALID': 'Ungültige Anfrage.', 'BAD_IMAGE': 'Bild nicht möglich (PNG, JPG, GIF oder WebP, höchstens 5 MB).',
        'SELF_DELETE': 'Du kannst dich nicht selbst löschen.'}
 
 
@@ -158,6 +158,29 @@ def route(h, method, path, p, q, user, sid):
     admin = user[2] == ROLE_ADMIN
     acc = S().accounts
 
+    # ---- Profilbild speichern / löschen (eigenes; Administrator auch fremde)
+    if len(lp) == 4 and lp[0] == 'users' and lp[2] == 'images' and lp[3] == 'primary' and method in ('POST', 'DELETE'):
+        target = user_from_jid(lp[1])
+        if not target:
+            return err(h, 'USER_NOT_FOUND', 404)
+        if target[0] != user[0] and not admin:
+            return snd(h, 403, b'', 'text/plain', {})
+        if method == 'DELETE':
+            f = A.avatar_file(target[0])
+            if f:
+                f.unlink()
+            return A.none(h)
+        try:
+            n = int(h.headers.get('Content-Length', '0'))
+        except ValueError:
+            n = 0
+        if n <= 0 or n > 8_000_000:
+            if n > 0:
+                h.rfile.read(n)
+            return err(h, 'BAD_IMAGE')
+        if not A.avatar_save(target[0], h.rfile.read(n)):
+            return err(h, 'BAD_IMAGE')
+        return A.none(h)
     # ---- wartende Registrierungen (nur Administrator)
     if p == '/bmc/pending' and method == 'GET':
         return A.J(h, acc.list_pending()) if admin else snd(h, 403, b'', 'text/plain', {})

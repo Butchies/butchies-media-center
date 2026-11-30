@@ -25,3 +25,15 @@ html[data-theme="light"] #loginPage .manualLoginForm::before, html[data-theme="l
 .bmc-account .bmc-pr b{flex:1;word-break:break-all}
 .bmc-account .bmc-pr .emby-button{margin:0}
 .emby-button.raised.bmc-sec{background:#26323c!important;border-color:#6b8596!important}
+
+/* ---- Profilseite: aufgeräumter Kopf (kein Kasten, rundes Bild, Name + Knöpfe zentriert) ---- */
+#userProfilePage .readOnlyContent{background:none!important;border:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important;
+  flex-direction:column!important;align-items:center!important;text-align:center;margin:0 auto 1.4em!important}
+#userProfilePage .readOnlyContent div{align-items:center!important;margin-right:0!important}
+#userProfilePage .readOnlyContent .imagePlaceHolder{max-width:none!important}
+#userProfilePage #image{width:150px!important;height:150px!important;border-radius:50%!important;border:2px solid #38bdf8;box-shadow:0 0 22px rgba(56,189,248,.45);background-color:#000}
+#userProfilePage .readOnlyContent>div:last-child{margin:.9em 0 0!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:10px;max-width:420px}
+#userProfilePage .readOnlyContent h2.username{flex:0 0 100%;font-size:30px!important;font-weight:600;margin:0 0 4px!important;color:#fff;word-break:break-word}
+#userProfilePage .readOnlyContent br{display:none}
+#userProfilePage .readOnlyContent .emby-button{margin:0!important;box-shadow:none!important}
+@media (max-width:600px){#userProfilePage #image{width:120px!important;height:120px!important}#userProfilePage .readOnlyContent h2.username{font-size:24px!important}}
