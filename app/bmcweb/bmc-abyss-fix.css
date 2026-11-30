@@ -41,3 +41,22 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="da
 .layout-desktop #itemDetailPage .detailPageSecondaryContainer.padded-left { padding-left: 3.3% !important; }
 .layout-tv #itemDetailPage .detailPagePrimaryContainer,
 .layout-desktop #itemDetailPage .detailPagePrimaryContainer { min-height: calc(var(--bmcW) * 1.5 - var(--bmcLogo) - 1vh + 1.5em); }
+
+/* Detailseiten: der durchsichtige Balken hinter Titel und Knöpfen ist weg (wie bei Emby). */
+#itemDetailPage .detailRibbon { background: none !important; box-shadow: none !important; }
+
+/* Serienseite wie bei Emby (Desktop/TV): Cover groß oben links, rechts daneben untereinander
+   Logo/Titel, Infozeile, Knöpfe (links), Slogan, Beschreibung – danach Staffel und Folgen. */
+.layout-tv body.bmcSer #itemDetailPage .detailRibbon,
+.layout-desktop body.bmcSer #itemDetailPage .detailRibbon {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .5em;
+  margin-top: 0 !important; padding-top: .3em !important; padding-bottom: 0 !important; height: auto !important; min-height: 0 !important;
+}
+.layout-tv body.bmcSer #itemDetailPage .detailRibbon .infoWrapper,
+.layout-desktop body.bmcSer #itemDetailPage .detailRibbon .infoWrapper { width: 100%; height: auto !important; }
+.layout-tv body.bmcSer #itemDetailPage .mainDetailButtons,
+.layout-desktop body.bmcSer #itemDetailPage .mainDetailButtons { justify-content: flex-start; font-size: 100%; margin: 0 0 0 -.4em; }
+.layout-tv body.bmcSer #itemDetailPage .nameContainer .itemName,
+.layout-desktop body.bmcSer #itemDetailPage .nameContainer .itemName { font-size: 2.4em; }
+.layout-tv body.bmcSer #itemDetailPage .detailSectionContent .tagline,
+.layout-desktop body.bmcSer #itemDetailPage .detailSectionContent .tagline { font-weight: 700; margin: .2em 0 .6em; }

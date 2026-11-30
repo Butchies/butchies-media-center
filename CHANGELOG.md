@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.36.0: Serienseite wie bei Emby
+- **Serienseite (Desktop/TV)** neu angeordnet wie bei Emby: Cover groß oben links, rechts untereinander Titel, Infozeile (Jahr, FSK, Bewertung, **Sender, Anzahl Staffeln, Genres**), Knöpfe linksbündig, Slogan fett, Beschreibung – darunter Staffel-Auswahl und Folgen-Reihe. Die Tabelle „Studio/Genres“ entfällt bei Serien (steht jetzt in der Infozeile).
+- **Der durchsichtige Balken** hinter Titel und Knöpfen ist auf allen Detailseiten entfernt.
+- Gemessen mit Testserie (Desktop 1600 px und Handy 390 px): Titel, Knöpfe und Text überlappen nicht.
+
 ## 30.11.2026 – Butchies Media Center 3.35.0: Anzeigegröße nur für Cover, eigene Schriftgröße
 - **Anzeigegröße (Cover)** ändert jetzt **nur** die Größe der Cover von Filmen/Serien in Bibliothek und Startseite (Raster und Regalreihen). Schrift, Menüs, Kopfleiste und die **Detailseite** (großes Cover, Besetzung usw.), Player und Dashboard bleiben unverändert.
 - **Neu: Schriftgröße** direkt darunter (Einstellungen → Anzeige): Automatisch / Klein / Normal / Groß / Sehr groß / Riesig, getrennt von den Covern – Jellyfin hat keine eigene Einstellung dafür. Pro Gerät gespeichert (`bmcFontSize`).

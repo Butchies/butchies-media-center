@@ -4,6 +4,7 @@
   var css = document.createElement('style');
   css.textContent =
     'body.bmcSer #itemDetailPage #listChildrenCollapsible,body.bmcSer #itemDetailPage #childrenCollapsible{display:none!important}' +
+    'body.bmcSer #itemDetailPage .itemDetailsGroup{display:none!important}' +
     '#bmcEps{padding:1.2em 0 2em;max-width:100%}' +
     '#bmcEps .bmcSeasonBar{padding:0 0 .8em}' +
     '#bmcEps select{appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.14) url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'20\' height=\'20\' viewBox=\'0 0 24 24\'><path fill=\'white\' d=\'M7 10l5 5 5-5z\'/></svg>") no-repeat right 8px center;' +
@@ -45,6 +46,21 @@
     return h;
   }
 
+  // Infozeile wie bei Emby: zusätzlich Sender, Anzahl Staffeln und Genres
+  function extraInfo(a, uid, sid, seasons) {
+    a.getItem(uid, sid).then(function (it) {
+      var line = document.querySelector('#itemDetailPage:not(.hide) .itemMiscInfo-primary');
+      if (!line || pid() !== sid) return;
+      Array.prototype.forEach.call(line.querySelectorAll('.bmcX'), function (n) { n.remove(); });
+      var parts = [];
+      var st = (it.Studios || [])[0]; if (st && st.Name) parts.push(st.Name);
+      parts.push(seasons.length + (seasons.length === 1 ? ' Staffel' : ' Staffeln'));
+      if ((it.Genres || []).length) parts.push(it.Genres.slice(0, 3).join(', '));
+      parts.forEach(function (t) { var d = document.createElement('div'); d.className = 'mediaInfoItem bmcX'; d.textContent = t; line.appendChild(d); });
+      line.classList.remove('hide');
+    });
+  }
+
   function render(a, uid, sid, seasons) {
     var host = document.querySelector('#itemDetailPage #listChildrenCollapsible');
     if (!host) return;
@@ -53,6 +69,7 @@
     box.innerHTML = '<div class="bmcSeasonBar"><select aria-label="Staffel"></select></div><div class="bmcRow"></div>';
     host.parentNode.insertBefore(box, host);
     document.body.classList.add('bmcSer');
+    extraInfo(a, uid, sid, seasons);
     var sel = box.querySelector('select'), row = box.querySelector('.bmcRow');
     seasons.forEach(function (s) { var o = document.createElement('option'); o.value = s.Id; o.textContent = s.Name; sel.appendChild(o); });
     function load() {
