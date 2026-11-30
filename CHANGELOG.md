@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.9: Startseite sicher unverändert
+- Alle Kopfzeilen-Änderungen (drei Symbole, ausgeblendete Leisten) gelten jetzt nur, solange die Filmseite wirklich sichtbar ist (`#itemDetailPage`), nicht mehr allein nach der Adresse. Startseite, Listen und Suche behalten die Original-Kopfzeile.
+
 ## 30.11.2026 – Butchies Media Center 3.26.8: Profil-Menü geht direkt unter dem ☰ auf
 - Das Profil-Menü (Profil, Einstellungen, Dashboard, Abmelden) öffnet sich jetzt direkt unter dem ☰ oben links statt irgendwo anders auf der Seite (das unsichtbare Profil-Symbol sitzt dafür genau unter dem ☰).
 

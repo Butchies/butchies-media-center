@@ -5,17 +5,17 @@
   var css = document.createElement('style');
   css.textContent =
     '.bmcNav{position:fixed;top:12px;left:56px;z-index:1250;display:none;align-items:center;gap:2px}' +
-    'body.bmcBack .bmcNav{display:flex}' +
+    'body.bmcBack:has(#itemDetailPage:not(.hide)) .bmcNav{display:flex}' +
     '.bmcNav button{width:38px;height:38px;border:0;padding:0;margin:0;display:flex;align-items:center;justify-content:center;' +
     'cursor:pointer;color:#fff;background:none;opacity:.9;filter:drop-shadow(0 0 3px rgba(0,0,0,.7))}' +
     '.bmcNav button:hover,.bmcNav button:focus-visible{opacity:1;transform:scale(1.12);outline:none}' +
     '.bmcNav svg{width:28px;height:28px;fill:currentColor}' +
     // Filmseite: sonst keine Leisten oben – Kopfzeile unsichtbar, aber vorhanden (das Menü hängt am Profil-Symbol darin)
-    'body.bmcSub header.MuiAppBar-root{opacity:0!important;pointer-events:none!important}' +
+    'body.bmcSub:has(#itemDetailPage:not(.hide)) header.MuiAppBar-root{opacity:0!important;pointer-events:none!important}' +
     // das unsichtbare Profil-Symbol sitzt genau unter ☰, damit das Menü dort aufgeht
-    'body.bmcSub header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){position:fixed!important;top:12px!important;left:136px!important;' +
+    'body.bmcSub:has(#itemDetailPage:not(.hide)) header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){position:fixed!important;top:12px!important;left:136px!important;' +
     'width:38px!important;height:38px!important;margin:0!important;transform:none!important}' +
-    '@media (max-width:700px){.bmcNav{left:4px}body.bmcSub header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){left:84px!important}}';
+    '@media (max-width:700px){.bmcNav{left:4px}body.bmcSub:has(#itemDetailPage:not(.hide)) header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){left:84px!important}}';
   document.head.appendChild(css);
 
   var P = {
