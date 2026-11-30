@@ -2,6 +2,12 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.22.1: Oberfläche lädt nicht mehr ewig
+- **Fehler behoben (Seiten laden extrem langsam, Rückmeldung nach 3.22.0):** Der Katalog (alle Filme/Serien für die Oberfläche) lief nur 20 Sekunden im Zwischenspeicher, und wenn er abgelaufen war, baute **jede** gleichzeitige Anfrage ihn selbst neu. Eine Seite der Oberfläche schickt viele Anfragen auf einmal – auf dem NAS arbeiteten dann viele Aufbauten gleichzeitig und bremsten sich gegenseitig aus (`catalog()` in `jf_api.py`).
+- Jetzt baut **nur eine** Anfrage den Katalog, die anderen warten kurz und nehmen das Ergebnis. Der Katalog wird nur noch bei echten Änderungen neu gebaut (Scan findet Neues, Metadaten, Bearbeiten, Probe, Cover/NFO geändert) und sonst höchstens alle 5 Minuten (`BMC_CATALOG_TTL`, Standard 300 s). Eine Änderung mitten im Aufbau wird nicht mehr als „aktuell“ festgehalten.
+- Der Scan meldet jetzt auch ein von Hand neben den Film gelegtes Cover oder geänderte `.nfo` (`scan_dirty`), und das Speichern der Filmangaben (`/api/media/details`) macht den Katalog ungültig.
+- Getestet (Testbibliothek mit 2000 Filmen, PC): 8 gleichzeitige Anfragen vorher 3,41 s, jetzt 0,20 s (so schnell wie eine einzelne). Zwischenspeicher wird genutzt, `invalidate()` baut neu, neues Cover wird vom schnellen Scan gemeldet, ohne Änderung keine Meldung. Auf dem echten NAS nicht gemessen.
+
 ## 30.11.2026 – Butchies Media Center 3.22.0: Ruhe auf dem NAS – nur noch Neues wird gescannt
 - **Fehler behoben (NAS dauernd ausgelastet, lange Ladezeiten):** Seit „Bilder neben den Filmen speichern“ wurde alles doppelt eingelesen. Grund: Die App merkt sich pro Film den Änderungszeitpunkt des Filmordners; durch die neu abgelegten Bilder änderte sich der Ordner, und der nächste Lauf las **alle** Filme und Folgen nochmal ein und baute den Katalog neu auf. Dazu prüfte jeder Lauf (alle 10 Minuten) für jeden Film bis zu etwa 70 Bilddateien auf der Platte.
 - **Bilder werden pro Film/Serie nur einmal abgelegt** (Merker in der Datenbank, Tabelle `jf_saved`); danach wird der Fingerabdruck der betroffenen Ordner nachgezogen, damit nichts erneut eingelesen wird (`_save_all_beside` in `jf_meta.py`).

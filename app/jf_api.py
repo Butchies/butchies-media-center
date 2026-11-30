@@ -22,8 +22,12 @@ S = None  # das server-Modul (wird in setup() gesetzt)
 SERVER_VERSION = '10.11.11'
 PRODUCT = 'Butchies Media Center'
 TICKS = 10_000_000
-_cache = {'at': 0.0, 'data': None}
+_cache = {'at': 0.0, 'data': None, 'gen': 0}
 _cache_lock = threading.Lock()
+_build_lock = threading.Lock()
+# Der Katalog wird nur bei Änderungen neu gebaut (Scan, Metadaten, Bearbeiten, Probe rufen invalidate() auf);
+# diese Zeit ist nur das Sicherheitsnetz.
+CATALOG_TTL = max(20, int(os.environ.get('BMC_CATALOG_TTL', '300')))
 _unknown_logged = set()
 
 
@@ -273,10 +277,25 @@ def clean_name(raw):
 
 
 def catalog():
-    """Alle Medien als Jellyfin-Objekte (Filme, Folgen, Serien, Staffeln, Alben). 20 s zwischengespeichert."""
+    """Alle Medien als Jellyfin-Objekte (Filme, Folgen, Serien, Staffeln, Alben), zwischengespeichert.
+    Es baut immer nur eine Anfrage den Katalog; gleichzeitige Anfragen warten und nehmen das Ergebnis
+    (vorher baute jede Anfrage ihn selbst – auf dem NAS legte das die Oberfläche lahm)."""
     with _cache_lock:
-        if _cache['data'] is not None and time.time() - _cache['at'] < 20:
+        if _cache['data'] is not None and time.time() - _cache['at'] < CATALOG_TTL:
             return _cache['data']
+    with _build_lock:
+        with _cache_lock:
+            if _cache['data'] is not None and time.time() - _cache['at'] < CATALOG_TTL:
+                return _cache['data']
+            gen = _cache['gen']
+        data = _build_catalog()
+        with _cache_lock:
+            if _cache['gen'] == gen:   # in der Zwischenzeit nichts geändert: Ergebnis merken
+                _cache['data'] = data; _cache['at'] = time.time()
+        return data
+
+
+def _build_catalog():
     items, libs = {}, []
     with S.sqlite_session(S.DATA / 'library.sqlite') as c:
         c.row_factory = sqlite3.Row
@@ -401,15 +420,13 @@ def catalog():
             if o['type'] == 'MusicAlbum' and o.get('cover') and not ar['cover']:
                 ar['cover'], ar['cover_tag'] = o['cover'], o['cover_tag']
             ar['date'] = max(ar['date'], o.get('date') or 0)
-    data = {'items': items, 'libs': [lib_of(l['id']) for l in libs], 'people': people}
-    with _cache_lock:
-        _cache['data'] = data; _cache['at'] = time.time()
-    return data
+    return {'items': items, 'libs': [lib_of(l['id']) for l in libs], 'people': people}
 
 
 def invalidate():
     with _cache_lock:
         _cache['data'] = None
+        _cache['gen'] += 1
 
 
 # ---------------------------------------------------------------- Benutzerdaten

@@ -17,7 +17,7 @@ TLS_KEY=os.environ.get('BMC_TLS_KEY','')
 SETUP_CODE_FILE=Path(os.environ.get('BMC_SETUP_CODE_FILE',str(MEDIA/'Butchies_Media_Center_Einrichtungscode.txt')))
 setup_code_hash=None
 setup_lock=threading.Lock()
-VERSION='3.22.0'
+VERSION='3.22.1'
 # Explicit host allowlist for a future trusted TLS reverse proxy.
 # Empty by default: no LAN hostname is trusted implicitly.
 EXTRA_HOSTS=frozenset(x.strip().lower() for x in os.environ.get('BMC_ALLOWED_HOSTS','').split(',') if x.strip())
@@ -40,6 +40,7 @@ dir_cache={}
 last_full_scan=[0.0]
 # Called after a scan that found changes (or was started by hand): the metadata worker wakes up and the catalog is rebuilt.
 SCAN_CHANGED_HOOKS=[]
+scan_dirty=[False]  # Cover oder NFO einer bekannten Datei hat sich geändert
 # Never remove this many index entries at once without an explicit admin confirmation.
 MASS_REMOVAL_MIN=20
 scan_status_lock=threading.Lock()
@@ -352,10 +353,11 @@ def _index_file(c,path,library_id,media_root,seen,next_signatures,stats,note,lis
   cover_path=str(cover_path) if cover_path else None
   if row is not None and (row[3],row[4],row[5])!=(cover_path,cover_ns,library_id):
    c.execute('UPDATE media SET cover_path=?,cover_ns=?,library_id=? WHERE id=?',(cover_path,cover_ns,library_id,ident))
+   scan_dirty[0]=True
   if row is not None and row[0]==size and row[1] in (None,info.st_mtime_ns):
    # Unchanged: no header read, no rewrite. Only a new/changed NFO is imported.
    if row[1] is None or row[2]!=sidecar:
-    if row[2]!=sidecar:import_local_nfo(c,ident,resolved)
+    if row[2]!=sidecar:import_local_nfo(c,ident,resolved);scan_dirty[0]=True
     c.execute('UPDATE media SET mtime_ns=?,sidecar_ns=? WHERE id=?',(info.st_mtime_ns,sidecar,ident))
    stats['indexed']+=1
    return
@@ -396,6 +398,7 @@ def scan(trigger='manual',allow_mass_removal=False,quick=False):
  seen=set()
  next_signatures={}
  quick=bool(quick and dir_cache)  # the first scan after a start is always complete
+ scan_dirty[0]=False
  new_dirs={}
  walk_errors=[]
  now=time.time()
@@ -480,7 +483,7 @@ def scan(trigger='manual',allow_mass_removal=False,quick=False):
  dir_cache.clear();dir_cache.update(new_dirs)
  if not quick:last_full_scan[0]=time.time()
  finish('warning' if warning or errors else 'ok')
- if trigger!='auto' or stats['new'] or stats['updated'] or stats['removed']:
+ if trigger!='auto' or stats['new'] or stats['updated'] or stats['removed'] or scan_dirty[0]:
   for hook in list(SCAN_CHANGED_HOOKS):
    try:hook()
    except Exception as exc:print('Scan hook failed:',type(exc).__name__,str(exc)[:120],flush=True)
@@ -1066,6 +1069,7 @@ class Handler(BaseHTTPRequestHandler):
    with sqlite_session(DATA/'library.sqlite') as c:
     if not c.execute('SELECT 1 FROM media WHERE id=?',(media_id,)).fetchone():return self.send(404,'{"error":"NOT_FOUND"}')
     c.execute('INSERT OR REPLACE INTO media_details(media_id,custom_title,description,year,genre,rating) VALUES(?,?,?,?,?,?)',(media_id,title.strip(),description.strip(),year,genre.strip(),rating))
+   jf_api.invalidate()
    return self.send(200,'{"status":"SAVED"}')
   if p=='/api/scan':
    auth=self.headers.get('Authorization','')[7:]
