@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.23.1: Dashboard-Absicherung („r.map is not a function“)
+- Die Liste der Plugin-Seiten (`/web/ConfigurationPages`), die das Dashboard beim Öffnen abfragt, wird jetzt **ganz am Anfang** beantwortet und ist **immer eine Liste** – auch bei Fehlern oder ohne Anmeldung (dann leer). Vorher konnte hier unter ungünstigen Umständen ein Fehlerobjekt oder eine Seite ankommen, woran das Dashboard mit „Unexpected Application Error! r.map is not a function“ abbrach. Die genaue Ursache auf dem NAS ließ sich nicht nachstellen; die Absicherung schließt diesen Weg aus.
+
 ## 30.11.2026 – Butchies Media Center 3.23.0: Metadaten-Seite aufgeräumt, weitere (deutsche) Datenquellen
 - **Aufgeräumt:** Die Seite „TMDb-Metadaten“ zeigt oben nur noch Kacheln (Erkannt, Nicht gefunden, **Es fehlt etwas**, Fehler, Noch nicht geprüft, Nur eigene Daten). Kacheln mit Pfeil klappen erst **mit einem Klick** die Liste der Filme auf; bei jedem Film steht, was fehlt (Poster, Hintergrund, Beschreibung, Logo), dazu ein Suchfeld für den Titel. Die geöffnete Liste bleibt beim Aktualisieren offen (`overview()` in `jf_meta.py`: `Gaps`, `Lacks`).
 - **Mehr Datenquellen, wenn TMDb nichts findet** (Schalter „Weitere Quellen nutzen …“, Standard an, kein Schlüssel nötig): neue Datei `jf_sources.py` – **Deutsche Wikipedia** (Titel, Beschreibung, Bild) und **Wikidata** (IMDb-/TMDb-Nummer). Kennt Wikidata eine TMDb- oder IMDb-Nummer, holt TMDb damit die vollständigen deutschen Daten; sonst werden Titel, Beschreibung und Bild aus der Wikipedia genommen (Vermerk „Quelle“ in den Daten; die Übersicht zeigt „Davon aus Wikipedia/Wikidata“). Ein Wikipedia-Treffer wird nur angenommen, wenn Titel (ähnlich genug), „Film“/„Serie“ im Text und – bei Filmen – das Jahr passen. Wikipedia-Bilder werden **nicht** neben die Filme gespeichert (nicht immer ein Poster).

@@ -1506,6 +1506,15 @@ def handle(h, method):
         h.send(302, b'', 'text/plain', {'Location': '/web/'}); return True
     if path == '/web' or path.lower() == '/web/index.html' and False:
         h.send(302, b'', 'text/plain', {'Location': '/web/'}); return True
+    if p == '/web/configurationpages' and method in ('GET', 'HEAD'):
+        # Das Dashboard rechnet hier immer mit einer LISTE (sonst "r.map is not a function"): nie Fehlerobjekt/Seite zurückgeben
+        try:
+            pages = [{'Name': 'TMDb-Metadaten', 'EnableInMainMenu': False, 'PluginId': TMDB_PLUGIN_ID, 'DisplayName': 'TMDb-Metadaten'}] + \
+                    [{'Name': v[0], 'EnableInMainMenu': False, 'PluginId': i, 'DisplayName': v[0]} for i, v in switch_pages().items()]
+        except Exception:
+            pages = []
+        J(h, pages if current_user(h) else [])
+        return True
     if path.lower().startswith('/web/') and method in ('GET', 'HEAD') and not p.startswith('/web/configurationpage'):
         serve_web(h, path[5:]); return True
     try:
