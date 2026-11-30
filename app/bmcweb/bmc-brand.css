@@ -5,3 +5,19 @@ html[data-theme="light"] .pageTitleWithDefaultLogo, html[data-theme="appletv"] .
 /* Anmeldeseite: großes Logo über dem Anmeldefeld */
 #loginPage .manualLoginForm::before, #loginPage .visualLoginForm::before { content: ''; display: block; height: 120px; margin: 0 auto 1.2em; background: url(brand/banner-light.png) center / contain no-repeat; }
 html[data-theme="light"] #loginPage .manualLoginForm::before, html[data-theme="light"] #loginPage .visualLoginForm::before { background-image: url(brand/banner-dark.png); }
+
+/* ---- Lesbare Knöpfe (Kontrast mind. 7:1) ---- */
+.emby-button.raised, .emby-button.button-submit, button.raised {
+  background: #0b3d5c !important; color: #fff !important; border: 1px solid #5cc8f5 !important;
+  font-weight: 600; text-shadow: none !important; opacity: 1 !important; }
+.emby-button.raised:hover, .emby-button.raised:focus-visible { background: #0f5a87 !important; color: #fff !important; }
+.emby-button.raised span, .emby-button.button-submit span { color: #fff !important; }
+.emby-button.raised[disabled] { background: #2b3640 !important; color: #c7d0d8 !important; border-color: #56626d !important; }
+.emby-button.raised.hide { display: none !important; }
+.bmc-account { max-width: 640px; margin: 0 auto 2em; }
+.bmc-account .bmc-card { margin: 0 0 1.2em; padding: 1em 1.2em; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+.bmc-account h3 { margin: 0 0 .6em; }
+.bmc-account .bmc-msg:empty { display: none; }
+.bmc-account .bmc-msg { padding: .6em .9em; margin-bottom: 1em; border-radius: 8px; font-weight: 600; }
+.bmc-account .bmc-msg.ok { background: #0d4a2a; color: #fff; }
+.bmc-account .bmc-msg.bad { background: #6b1420; color: #fff; }

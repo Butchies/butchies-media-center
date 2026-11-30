@@ -10,6 +10,7 @@ CAT_TO_CT = {'movies': 'movies', 'series': 'tvshows', 'music': 'music', 'mixed':
 ERR = {'INVALID_CREDENTIALS': 'Benutzername 3–32 Zeichen (Buchstaben, Ziffern, _ oder -), Passwort mindestens 6 Zeichen.',
        'USER_EXISTS': 'Diesen Benutzernamen gibt es schon.', 'USER_NOT_FOUND': 'Benutzer nicht gefunden.',
        'LAST_ADMIN': 'Der letzte Administrator kann nicht entfernt werden.', 'WRONG_PASSWORD': 'Aktuelles Passwort falsch.',
+       'INVALID_LOGIN_NAME': 'Login-Name: 3–32 Zeichen (Buchstaben, Ziffern, _ oder -).', 'INVALID': 'Ungültige Anfrage.',
        'SELF_DELETE': 'Du kannst dich nicht selbst löschen.'}
 
 
@@ -157,6 +158,29 @@ def route(h, method, path, p, q, user, sid):
     admin = user[2] == ROLE_ADMIN
     acc = S().accounts
 
+    # ---- eigenes Konto: Anzeigename, Login-Name, Passwort getrennt
+    if p == '/bmc/account' and user[0]:
+        if method == 'GET':
+            return A.J(h, {'DisplayName': acc.display(user[0]), 'LoginName': user[1]})
+        if method == 'POST':
+            d = A.body_json(h)
+            what = str(d.get('Action') or '')
+            try:
+                if what == 'display':
+                    return A.J(h, {'DisplayName': acc.set_display(user[0], d.get('DisplayName')) or user[1]})
+                tok = acc.login(user[1], str(d.get('CurrentPw') or '')[:256])
+                if not tok:
+                    raise ValueError('WRONG_PASSWORD')
+                acc.logout(tok)
+                if what == 'login':
+                    acc.rename(user[0], str(d.get('LoginName') or '').strip())
+                    return A.J(h, {'LoginName': str(d.get('LoginName')).strip()})
+                if what == 'password':
+                    acc.set_password(user[0], str(d.get('NewPw') or '')[:256])
+                    return A.J(h, {'ok': True})
+                raise ValueError('INVALID')
+            except ValueError as e:
+                return err(h, str(e))
     # ---- eigenes Passwort / fremdes Passwort
     if method == 'POST' and (p == '/users/password' or (len(lp) == 3 and lp[0] == 'users' and lp[2] == 'password')):
         target_jid = q.get('userid') if p == '/users/password' else lp[1]

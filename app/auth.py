@@ -19,6 +19,8 @@ class Accounts:
         self.db = str(db)
         with sqlite_session(self.db) as c:
             c.execute('CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, salt BLOB NOT NULL, digest BLOB NOT NULL, role TEXT NOT NULL)')
+            ucols={row[1] for row in c.execute('PRAGMA table_info(users)')}
+            if 'display' not in ucols:c.execute("ALTER TABLE users ADD COLUMN display TEXT NOT NULL DEFAULT ''")
             c.execute('CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires INTEGER NOT NULL)')
             cols={row[1] for row in c.execute('PRAGMA table_info(sessions)')}
             if 'device' not in cols:c.execute("ALTER TABLE sessions ADD COLUMN device TEXT NOT NULL DEFAULT 'Unbekanntes Gerät'")
@@ -59,6 +61,21 @@ class Accounts:
             if c.execute('UPDATE users SET salt=?,digest=? WHERE id=?',(salt,digest,user_id)).rowcount!=1:raise ValueError('USER_NOT_FOUND')
             # Changing a password signs the user out everywhere.
             c.execute('DELETE FROM sessions WHERE user_id=?',(user_id,))
+    def display(self,user_id):
+        with sqlite_session(self.db) as c:
+            r=c.execute('SELECT display,name FROM users WHERE id=?',(user_id,)).fetchone()
+        return (r[0] or r[1]) if r else ''
+    def set_display(self,user_id,display):
+        display=' '.join(str(display or '').split())[:40]
+        with sqlite_session(self.db) as c:
+            if c.execute('UPDATE users SET display=? WHERE id=?',(display,user_id)).rowcount!=1:raise ValueError('USER_NOT_FOUND')
+        return display
+    def rename(self,user_id,new_name):
+        if not re.fullmatch(r'[a-zA-Z0-9_-]{3,32}',new_name or ''):raise ValueError('INVALID_LOGIN_NAME')
+        try:
+            with sqlite_session(self.db) as c:
+                if c.execute('UPDATE users SET name=? WHERE id=?',(new_name,user_id)).rowcount!=1:raise ValueError('USER_NOT_FOUND')
+        except sqlite3.IntegrityError:raise ValueError('USER_EXISTS')
     def delete_user(self,user_id):
         with sqlite_session(self.db) as c:
             c.execute('BEGIN IMMEDIATE')

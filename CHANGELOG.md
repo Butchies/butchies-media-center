@@ -2,6 +2,12 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.29.0: Konto (Anzeigename ≠ Login-Name), lesbare Knöpfe
+- **Konto auf der Profilseite:** neuer Bereich „Konto“ mit **Anzeigename** (frei, Leerzeichen/Umlaute erlaubt, ändert den Login nicht) und **Login-Name** (zur Bestätigung mit aktuellem Passwort). Passwort ändern wie bisher darunter. Jedes Feld hat einen eigenen Speichern-Knopf.
+- **Technik:** neue Spalte `display` in `users` (wird beim Start automatisch ergänzt), Route `/bmc/account` in `jf_admin.py`, `user_dto` liefert den Anzeigenamen; Oberfläche `bmcweb/bmc-account.js`.
+- **Knöpfe lesbar:** dunkelblau mit weißer Schrift und hellem Rand (Kontrast ≥ 7:1 gemessen), Hover-Zustand, deaktiviert klar erkennbar.
+- Bild `bmcweb/brand/avatar-butchies-groove.png` (512 px) liegt im Projekt, ist aber **nicht** Standard-Profilbild.
+
 ## 30.11.2026 – Butchies Media Center 3.28.0: Kopfbild = 10 neueste Filme, alles deutsch, Hover-Knöpfe, nie Cover als Hintergrund
 - **Kopfbild oben (Abyss-Spotlight):** zeigt nur noch die **10 zuletzt veröffentlichten Filme** (nach Erscheinungsdatum, nichts aus der Zukunft), statt Weiterschauen/Als Nächstes/Neu hinzugefügt. Die Abyss-Datei selbst bleibt unverändert; `jf_api.py` passt sie beim Ausliefern an (`patch_spotlight`) – bei einer anderen Abyss-Version greift nichts Falsches.
 - **Deutsch im Kopfbild:** „Abspielen“, „Fortsetzen“, „Details anzeigen“, Laufzeit „2 Std. 52 Min.“; die englische Abyss-Update-Meldung entfällt.
