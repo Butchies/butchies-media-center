@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.26.1: Bau-Skript holt den Decoder-Kern über feste Adresse (kein 403 mehr)
+- Inhalt wie 3.26.0 (Butchies-Player wählbar); nur `build.sh` geändert.
+
 ## 30.11.2026 – Butchies Media Center 3.26.0: Butchies-Player (im Browser entschlüsselt) wählbar
 - **Neu:** Einstellungen → Wiedergabe → „Alternativer Player“ → **„Butchies-Player – entschlüsselt im Browser (x265/HEVC, DTS, AC3, TrueHD)“**. Dann übernimmt der Butchies-Player das Abspielen auf der Filmseite (Knopf „Abspielen/Fortsetzen“ und „Mit Butchies-Player öffnen“). Auf „Standard“ stellen = wieder der Original-Web-Player. Gilt je Gerät.
 - Das ist der alte Butchies-Player (bis 3.12, `bmcweb/player/`) mit dem FFmpeg-WebAssembly-Kern (Release `webplayer-core-20261118-2040` aus Butchies/jellyfin; wird beim Bau der .bin automatisch geladen, `build.sh`). Das NAS schickt nur die Originaldatei (Direkt-Stream, `static=true`), **nichts wird umgewandelt**; Bild und Ton werden auf dem PC/Handy entschlüsselt.

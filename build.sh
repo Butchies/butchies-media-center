@@ -28,18 +28,9 @@ fi
 if [ -f "$APPDIR/jf_api.py" ]; then
   FFT=${FF_TARBALL:-${TMPDIR:-/tmp}/ffmpeg-armhf-static-64k.tar.xz}
   if [ ! -s "$FFT" ]; then
-    URL=$(curl -fsSL "https://api.github.com/repos/Butchies/jellyfin/releases?per_page=30" | grep -o '"browser_download_url": *"[^"]*ffmpeg-[^"]*armhf-static-64k\.tar\.xz"' | head -n1 | sed 's/.*"\(https[^"]*\)"/\1/')
-    curl -fsSL -o "$FFT" "$URL"
-  fi
-  mkdir -p "$W/butchiesmediacenter/bin" && tar -xJf "$FFT" -C "$W/butchiesmediacenter/bin" ./ffmpeg ./ffprobe ./COPYING.LGPLv2.1 2>/dev/null || tar -xJf "$FFT" -C "$W/butchiesmediacenter/bin"
-  chmod +x "$W/butchiesmediacenter/bin/ffmpeg" "$W/butchiesmediacenter/bin/ffprobe"
-fi
-# Decoder-Kern des Butchies-Web-Players (FFmpeg als WebAssembly) nach bmcweb/player/core/
-if [ -f "$APPDIR/bmcweb/player/player.js" ]; then
-  WPT=${WP_TARBALL:-${TMPDIR:-/tmp}/bmc-webplayer-core.tar.xz}
-  if [ ! -s "$WPT" ]; then
-    URL=$(curl -fsSL "https://api.github.com/repos/Butchies/jellyfin/releases?per_page=30" | grep -o '"browser_download_url": *"[^"]*bmc-webplayer-core\.tar\.xz"' | head -n1 | sed 's/.*"\(https[^"]*\)"/\1/')
-    curl -fsSL -o "$WPT" "$URL"
+    # feste, geprüfte Version (kein API-Aufruf → kein 403 durch Anfrage-Limit); bei neuer Kern-Version hier den Tag ändern
+    URL=${WP_URL:-https://github.com/Butchies/jellyfin/releases/download/webplayer-core-20261118-2040/bmc-webplayer-core.tar.xz}
+    curl -fsSL --retry 4 --retry-delay 3 -o "$WPT" "$URL"
   fi
   mkdir -p "$W/butchiesmediacenter/bmcweb/player/core" && tar -xJf "$WPT" -C "$W/butchiesmediacenter/bmcweb/player/core"
 fi
