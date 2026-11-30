@@ -23,6 +23,7 @@
       row('bmcLoginPw', 'Aktuelles Passwort zur Bestätigung', 'password') +
       '<button type="button" class="emby-button raised button-submit" id="bmcSaveLogin"><span>Login-Name speichern</span></button></div>';
     anchor.parentNode.insertBefore(box, anchor);
+    pendingBox(page, box);
     var msg = box.querySelector('#bmcAccMsg');
     function say(t, ok) { msg.textContent = t; msg.className = 'bmc-msg ' + (ok ? 'ok' : 'bad'); }
     api('GET').then(function (d) { box.querySelector('#bmcDisp').value = d.DisplayName || ''; box.querySelector('#bmcLogin').value = d.LoginName || ''; var h = page.querySelector('h2.username'); if (h) h.textContent = d.DisplayName || d.LoginName; }).catch(function () {});
@@ -36,6 +37,31 @@
         box.querySelector('#bmcLoginPw').value = ''; say('Login-Name gespeichert. Ab jetzt meldest du dich damit an.', true);
       }).catch(function (e) { say(e.message, false); });
     };
+  }
+  function pendingBox(page, box) {
+    var sec = document.createElement('div'); sec.className = 'bmc-card'; sec.style.display = 'none';
+    sec.innerHTML = '<h3>Wartende Konten</h3><div class="bmc-pl"></div>';
+    box.appendChild(sec);
+    var list = sec.querySelector('.bmc-pl');
+    function load() {
+      fetch(location.pathname.replace(/\/web\/.*$/, '').replace(/\/$/, '') + '/bmc/pending', { headers: { 'Authorization': 'MediaBrowser Token="' + tok() + '"' } })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (rows) {
+          sec.style.display = rows.length ? '' : 'none'; list.innerHTML = '';
+          rows.forEach(function (x) {
+            var d = document.createElement('div'); d.className = 'bmc-pr';
+            var n = document.createElement('b'); n.textContent = x.name; d.appendChild(n);
+            [['Ablehnen', 'reject', 'sec'], ['Freigeben', 'approve', '']].forEach(function (a) {
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'emby-button raised' + (a[2] ? ' bmc-sec' : ''); b.innerHTML = '<span>' + a[0] + '</span>';
+              b.onclick = function () {
+                fetch(location.pathname.replace(/\/web\/.*$/, '').replace(/\/$/, '') + '/bmc/pending/' + x.id + '/' + a[1], { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'MediaBrowser Token="' + tok() + '"' }, body: '{}' }).then(load);
+              };
+              d.appendChild(b);
+            });
+            list.appendChild(d);
+          });
+        }).catch(function () { sec.style.display = 'none'; });
+    }
+    load();
   }
   function scan() { var p = document.getElementById('userProfilePage'); if (p && p.querySelector('form.updatePasswordForm')) build(p); }
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });

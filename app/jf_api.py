@@ -1253,8 +1253,8 @@ def theme_head():
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
     return (links + '<script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>'
-                    '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script>'
-                    '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css">'
+                    '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script>'
+                    '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
                     '<script defer src="bmc/bmc-brand.js"></script><script defer src="bmc/bmc-splash.js"></script>'
                     '<script defer src="bmc/bmc-logo-title.js"></script><script defer src="bmc/bmc-fileinfo.js"></script><script defer src="bmc/bmc-homesections.js"></script><script defer src="bmc/bmc-extplayer.js"></script><script defer src="bmc/bmc-backarrow.js"></script><script defer src="bmc/bmc-series.js"></script>' % splash).encode()
@@ -1714,6 +1714,8 @@ def route(h, method, path, p):
         return J(h, False)
     if p == '/users/authenticatebyname' and method == 'POST':
         return login(h, sid)
+    if p == '/bmc/register' and method == 'POST':
+        return register(h)
     if p.startswith('/startup/'):
         return startup(h, method, p)
     if p == '/socket':
@@ -2561,6 +2563,26 @@ def localization(h, p):
     return J(h, [])
 
 
+def register(h):
+    d = body_json(h)
+    name = str(d.get('Username') or '').strip()[:64]
+    pw = str(d.get('Password') or '')[:256]
+    client = S.client_ip(h)
+    now = time.time()
+    with S.login_lock:
+        hits = [t for t in S.login_attempts.get('reg:' + client, []) if now - t < 3600]
+        if len(hits) >= 5:
+            return J(h, {'error': 'Zu viele Anfragen. Bitte später noch einmal versuchen.'}, 429)
+        hits.append(now); S.login_attempts['reg:' + client] = hits
+    try:
+        S.accounts.register(name, pw)
+    except ValueError as e:
+        msg = {'USER_EXISTS': 'Diesen Benutzernamen gibt es schon.', 'TOO_MANY_PENDING': 'Es warten schon zu viele Anfragen. Bitte melde dich beim Administrator.',
+               'INVALID_CREDENTIALS': 'Benutzername: 3–32 Zeichen (Buchstaben, Ziffern, _ oder -). Passwort: mindestens 6 Zeichen.'}.get(str(e), 'Registrierung nicht möglich.')
+        return J(h, {'error': msg}, 400)
+    return J(h, {'ok': True})
+
+
 def login(h, sid):
     d = body_json(h)
     name = str(d.get('Username') or '')[:128]
@@ -2574,7 +2596,10 @@ def login(h, sid):
         S.login_attempts['jf:' + client] = hits
     fields = auth_fields(h)
     device = (fields.get('Device') or 'Browser') + ' · ' + (fields.get('Client') or 'Jellyfin Web')
-    token = S.accounts.login(name, pw, True, urllib.parse.unquote(device)[:80])
+    remember = (h.headers.get('X-Bmc-Remember') or '1') != '0'
+    token = S.accounts.login(name, pw, remember, urllib.parse.unquote(device)[:80])
+    if not token and S.accounts.is_pending(name, pw):
+        return J(h, {'error': 'Dein Konto wartet noch auf die Freigabe durch den Administrator.'}, 403)
     if not token:
         with S.login_lock:
             S.login_attempts.setdefault('jf:' + client, []).append(now)

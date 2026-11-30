@@ -2,6 +2,14 @@
 
 Neueste zuerst.
 
+## 30.11.2026 – Butchies Media Center 3.30.0: Neue Anmeldeseite, Registrieren mit Freigabe
+- **Anmeldeseite neu:** links Anmeldung, rechts das leicht pulsierende Logo mit Schriftzug „Butchies Media Center“. Handy Hochformat: Logo oben, Anmeldung darunter; Querformat kompakt. Die Anmeldung selbst macht weiter Jellyfin (das Original-Formular wird dahinter ausgefüllt).
+- **Angemeldet bleiben** (Häkchen, Standard an): an = 30 Tage, aus = 12 Stunden.
+- **Nach der Anmeldung:** Anmeldefenster blendet langsam nach links aus, Logo wandert in die Mitte, danach läuft die bekannte Start-Animation (mit Ton) – nur einmal, nicht doppelt.
+- **Registrieren** (Fenster poppt mittig auf): nur Benutzername + Passwort, keine E-Mail. Das Konto wartet auf **Freigabe durch einen Administrator** (max. 20 wartende, 5 Anfragen pro Stunde je Gerät/IP). Wer sich vor der Freigabe anmeldet, sieht „Dein Konto wartet noch auf die Freigabe“.
+- **Freigeben:** Profil → Konto → „Wartende Konten“ (nur für Administratoren): Freigeben / Ablehnen.
+- Technik: `auth.py` (Tabelle `pending`, `register/approve/reject`), `jf_api.py` (`/bmc/register`, Header `X-Bmc-Remember`), `jf_admin.py` (`/bmc/pending…`), `bmcweb/bmc-login.js/.css`.
+
 ## 30.11.2026 – Butchies Media Center 3.29.0: Konto (Anzeigename ≠ Login-Name), lesbare Knöpfe
 - **Konto auf der Profilseite:** neuer Bereich „Konto“ mit **Anzeigename** (frei, Leerzeichen/Umlaute erlaubt, ändert den Login nicht) und **Login-Name** (zur Bestätigung mit aktuellem Passwort). Passwort ändern wie bisher darunter. Jedes Feld hat einen eigenen Speichern-Knopf.
 - **Technik:** neue Spalte `display` in `users` (wird beim Start automatisch ergänzt), Route `/bmc/account` in `jf_admin.py`, `user_dto` liefert den Anzeigenamen; Oberfläche `bmcweb/bmc-account.js`.

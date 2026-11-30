@@ -25,6 +25,7 @@ class Accounts:
             cols={row[1] for row in c.execute('PRAGMA table_info(sessions)')}
             if 'device' not in cols:c.execute("ALTER TABLE sessions ADD COLUMN device TEXT NOT NULL DEFAULT 'Unbekanntes Gerät'")
             if 'created' not in cols:c.execute("ALTER TABLE sessions ADD COLUMN created INTEGER NOT NULL DEFAULT 0")
+            c.execute('CREATE TABLE IF NOT EXISTS pending (id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, salt BLOB NOT NULL, digest BLOB NOT NULL, created INTEGER NOT NULL)')
             c.execute('CREATE TABLE IF NOT EXISTS pairing (code_hash TEXT PRIMARY KEY, expires INTEGER NOT NULL, user_id INTEGER, redeemed INTEGER DEFAULT 0)')
     def count(self):
         with sqlite_session(self.db) as c:return c.execute('SELECT COUNT(*) FROM users').fetchone()[0]
@@ -61,6 +62,35 @@ class Accounts:
             if c.execute('UPDATE users SET salt=?,digest=? WHERE id=?',(salt,digest,user_id)).rowcount!=1:raise ValueError('USER_NOT_FOUND')
             # Changing a password signs the user out everywhere.
             c.execute('DELETE FROM sessions WHERE user_id=?',(user_id,))
+    def register(self,name,password):
+        """Selbst-Registrierung: Konto wartet auf Freigabe durch einen Administrator."""
+        self._check(name,password)
+        salt,digest=self._digest(password)
+        try:
+            with sqlite_session(self.db) as c:
+                c.execute('BEGIN IMMEDIATE')
+                if c.execute('SELECT 1 FROM users WHERE name=? COLLATE NOCASE',(name,)).fetchone():raise ValueError('USER_EXISTS')
+                if c.execute('SELECT COUNT(*) FROM pending').fetchone()[0]>=20:raise ValueError('TOO_MANY_PENDING')
+                c.execute('INSERT INTO pending(name,salt,digest,created) VALUES(?,?,?,?)',(name,salt,digest,int(time.time())))
+        except sqlite3.IntegrityError:raise ValueError('USER_EXISTS')
+    def list_pending(self):
+        with sqlite_session(self.db) as c:
+            return [{'id':r[0],'name':r[1],'created':r[2]} for r in c.execute('SELECT id,name,created FROM pending ORDER BY id')]
+    def is_pending(self,name,password):
+        with sqlite_session(self.db) as c:row=c.execute('SELECT salt,digest FROM pending WHERE name=?',(name,)).fetchone()
+        if not row:return False
+        return hmac.compare_digest(hashlib.scrypt(password.encode(),salt=row[0],n=16384,r=8,p=1),row[1])
+    def approve(self,pending_id):
+        with sqlite_session(self.db) as c:
+            c.execute('BEGIN IMMEDIATE')
+            row=c.execute('SELECT name,salt,digest FROM pending WHERE id=?',(pending_id,)).fetchone()
+            if not row:raise ValueError('USER_NOT_FOUND')
+            try:c.execute('INSERT INTO users(name,salt,digest,role) VALUES(?,?,?,?)',(row[0],row[1],row[2],'user'))
+            except sqlite3.IntegrityError:raise ValueError('USER_EXISTS')
+            c.execute('DELETE FROM pending WHERE id=?',(pending_id,))
+    def reject(self,pending_id):
+        with sqlite_session(self.db) as c:
+            if c.execute('DELETE FROM pending WHERE id=?',(pending_id,)).rowcount!=1:raise ValueError('USER_NOT_FOUND')
     def display(self,user_id):
         with sqlite_session(self.db) as c:
             r=c.execute('SELECT display,name FROM users WHERE id=?',(user_id,)).fetchone()
@@ -92,7 +122,7 @@ class Accounts:
         computed=hashlib.scrypt(password.encode(),salt=salt,n=16384,r=8,p=1)
         if not row or not hmac.compare_digest(computed,row[2]):return None
         token=secrets.token_urlsafe(32)
-        with sqlite_session(self.db) as c:c.execute('INSERT INTO sessions(token_hash,user_id,expires,device,created) VALUES(?,?,?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),row[0],int(time.time())+(2592000 if remember else 3600),str(device)[:80],int(time.time())))
+        with sqlite_session(self.db) as c:c.execute('INSERT INTO sessions(token_hash,user_id,expires,device,created) VALUES(?,?,?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),row[0],int(time.time())+(2592000 if remember else 43200),str(device)[:80],int(time.time())))
         return token
     def user(self,token):
         if not token:return None

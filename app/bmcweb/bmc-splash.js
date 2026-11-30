@@ -107,7 +107,7 @@
       if (had && !dash && !shownThisSession()) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
       setInterval(function () {                  // Wechsel „nicht angemeldet“ → „angemeldet“ = gerade angemeldet (mit Ton)
         var now = !!userId();
-        if (now && !had) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
+        if (now && !had && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
         had = now;
       }, 400);
     }, 1200);
@@ -116,7 +116,7 @@
   window.BmcSplash = {
     show: function (opts) {
       opts = opts || {};
-      var old = document.querySelector('.bmc-splash'); if (old) old.remove();
+      var old = document.querySelector('.bmc-splash:not(.bmc-embed)'); if (old) old.remove();
       var wrap = document.createElement('div'); wrap.innerHTML = HTML;
       var el = wrap.firstChild; document.body.appendChild(el);
       var done = false;

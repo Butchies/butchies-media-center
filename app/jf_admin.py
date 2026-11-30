@@ -158,6 +158,17 @@ def route(h, method, path, p, q, user, sid):
     admin = user[2] == ROLE_ADMIN
     acc = S().accounts
 
+    # ---- wartende Registrierungen (nur Administrator)
+    if p == '/bmc/pending' and method == 'GET':
+        return A.J(h, acc.list_pending()) if admin else snd(h, 403, b'', 'text/plain', {})
+    if len(lp) == 4 and lp[:2] == ['bmc', 'pending'] and lp[3] in ('approve', 'reject') and method == 'POST':
+        if not admin or not lp[2].isdigit():
+            return snd(h, 403, b'', 'text/plain', {})
+        try:
+            (acc.approve if lp[3] == 'approve' else acc.reject)(int(lp[2]))
+        except ValueError as e:
+            return err(h, str(e))
+        return A.none(h)
     # ---- eigenes Konto: Anzeigename, Login-Name, Passwort getrennt
     if p == '/bmc/account' and user[0]:
         if method == 'GET':

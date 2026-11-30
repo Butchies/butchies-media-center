@@ -21,3 +21,7 @@ html[data-theme="light"] #loginPage .manualLoginForm::before, html[data-theme="l
 .bmc-account .bmc-msg { padding: .6em .9em; margin-bottom: 1em; border-radius: 8px; font-weight: 600; }
 .bmc-account .bmc-msg.ok { background: #0d4a2a; color: #fff; }
 .bmc-account .bmc-msg.bad { background: #6b1420; color: #fff; }
+.bmc-account .bmc-pr{display:flex;align-items:center;gap:8px;margin:8px 0;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.05)}
+.bmc-account .bmc-pr b{flex:1;word-break:break-all}
+.bmc-account .bmc-pr .emby-button{margin:0}
+.emby-button.raised.bmc-sec{background:#26323c!important;border-color:#6b8596!important}
