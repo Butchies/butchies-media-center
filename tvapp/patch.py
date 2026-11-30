@@ -53,3 +53,10 @@ for path, pairs in (('app/src/main/res/values-de/strings.xml',
         s = s.replace(a, b)
     p.write_text(s, encoding='utf-8')
 print('Texte angepasst.')
+
+# Server-Adresse ist schon eingetragen (Heimnetz-Adresse des NAS, keine Zugangsdaten): beim ersten Start verbindet sich die App von selbst.
+# Klappt es nicht (z. B. unterwegs), bleibt das Feld offen und lässt sich ändern.
+sub('app/src/main/java/org/jellyfin/androidtv/ui/startup/fragment/ServerAddFragment.kt',
+    '\t\t\tbinding.address.requestFocus()\n',
+    '\t\t\tbinding.address.setText("http://192.168.178.25:8097")\n\t\t\tbinding.address.requestFocus()\n\t\t\tsubmitAddress()\n')
+print('Server-Adresse voreingestellt.')
