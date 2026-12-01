@@ -8,7 +8,9 @@ T=${TMPDIR:-/tmp}/wdpksrc
 # mksapkg signiert per openssl BF-CBC -> unter OpenSSL 3 den "legacy"-Provider einschalten
 C=$(mktemp); printf 'openssl_conf=i\n[i]\nproviders=p\n[p]\ndefault=d\nlegacy=l\n[d]\nactivate=1\n[l]\nactivate=1\n' > "$C"; export OPENSSL_CONF="$C"
 APPDIR=$(cd "${1:-$HERE/app}" && pwd)
-W=$(mktemp -d); cp -rL "$APPDIR" "$W/butchiesmediacenter"; rm -f "$W/butchiesmediacenter/apkg.sign"; find "$W" -name __pycache__ -prune -exec rm -rf {} +
+W=$(mktemp -d); cp -r "$APPDIR" "$W/butchiesmediacenter"; rm -f "$W/butchiesmediacenter/apkg.sign"; find "$W" -name __pycache__ -prune -exec rm -rf {} +
+# Das Checkout enthält nur einen lokalen jfweb-Symlink; das Web-Release wird unten paketiert.
+[ -L "$W/butchiesmediacenter/jfweb" ] && rm "$W/butchiesmediacenter/jfweb"
 # Jellyfin-Weboberfläche (GPL, unverändert) für das Python-Media-Center: Version aus webui/VERSION,
 # gebaut vom Workflow „Jellyfin-Weboberfläche bauen“ (Release webui-<Version>), ohne .map-Dateien.
 # Nicht im Git, nur im Paket.

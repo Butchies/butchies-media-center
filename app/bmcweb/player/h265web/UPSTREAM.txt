@@ -1,0 +1,7 @@
+h265web.js (free edition)
+Source: https://github.com/numberwolf/h265web.js
+Pinned commit: 87a9c728e5b4b7819af2a9c338766e2d68e2c849
+Files copied from static/: h265web.js, h265web_wasm.js, h265web_wasm.wasm
+License: LICENSE-Free_EN.MD (CYL_Free-1.0); do not sell the player on its own.
+This is an optional browser playback experiment. Supported documented audio includes AAC;
+unsupported AC3/E-AC3/DTS soundtracks require a separate solution.
