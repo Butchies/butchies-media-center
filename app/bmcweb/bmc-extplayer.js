@@ -8,13 +8,14 @@
   var CHOICES = [
     ['web', 'Eingebauter Web-Player (Standard)'],
     ['butchies', 'Butchies-Player – entschlüsselt im Browser (x265/HEVC, DTS, AC3, TrueHD)'],
+    ['h265web', 'h265web.js – HEVC-Testplayer (AAC-Ton)'],
     ['m3u', 'Playlist-Datei (.m3u) – öffnet im VLC, PotPlayer, mpv oder Kodi des PCs'],
     ['android-vlc', 'Android: VLC'],
     ['android-mx', 'Android: MX Player'],
     ['ios-vlc', 'iPhone/iPad: VLC'],
     ['copy', 'Nur den Direkt-Link kopieren']
   ];
-  var NAMES = { butchies: 'Butchies-Player', m3u: 'Playlist-Datei', 'android-vlc': 'VLC', 'android-mx': 'MX Player', 'ios-vlc': 'VLC', copy: 'Link kopieren' };
+  var NAMES = { butchies: 'Butchies-Player', h265web: 'h265web.js', m3u: 'Playlist-Datei', 'android-vlc': 'VLC', 'android-mx': 'MX Player', 'ios-vlc': 'VLC', copy: 'Link kopieren' };
 
   function get() { try { return localStorage.getItem(KEY) || 'web'; } catch (e) { return 'web'; } }
   function set(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* ohne Speicher bleibt es beim Standard */ } }
@@ -62,9 +63,10 @@
     var url = streamUrl(ms.Id, item.Id), title = item.Name || '';
     var hostPath = url.replace(/^https?:\/\//, '');
     var secure = /^https:/.test(url);
-    if (mode === 'butchies') {
+    if (mode === 'butchies' || mode === 'h265web') {
       var pos = Math.floor(((item.UserData && item.UserData.PlaybackPositionTicks) || 0) / 1e7);
-      location.href = 'bmc/player/player.html?id=' + encodeURIComponent(ms.Id) + (pos > 30 ? '&t=' + pos : '');
+      location.href = 'bmc/player/' + (mode === 'h265web' ? 'h265.html' : 'player.html') + '?id=' +
+        encodeURIComponent(ms.Id) + (pos > 30 ? '&t=' + pos : '');
     } else if (mode === 'm3u') {
       var secs = Math.floor(((item.UserData && item.UserData.PlaybackPositionTicks) || 0) / 1e7);
       var txt = '#EXTM3U\r\n#EXTINF:-1,' + title.replace(/[\r\n]+/g, ' ') + '\r\n' +
