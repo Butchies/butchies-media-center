@@ -2,6 +2,60 @@
 
 Neueste zuerst.
 
+## 01.12.2026 – Butchies Media Center 3.47.0 und TV-App 5.0.0: Fernseher neu
+- **TV-App zeigt die normale Oberfläche** (wie am PC), groß für die Couch. Anzeigegröße in drei Stufen.
+- **Fernbedienung:** Pfeiltasten springen mit blauem Rahmen von Element zu Element, OK öffnet, Zurück geht zurück.
+- **Anmelden per QR-Code:** am Fernseher scannen, am Handy bestätigen – kein Passwort tippen. Code gilt 3 Minuten und nur einmal.
+- **Geräte-Player:** Filme laufen über den Videochip (unverändert, ohne Umwandeln); die Stelle wird für „Weiterschauen“ gespeichert.
+- **Laufband abschaltbar:** Menütaste der Fernbedienung oder ⚙ unten links.
+- Die App bringt die großen Dateien der Oberfläche selbst mit (schnellerer erster Start, weniger Last auf dem Server).
+- Im Browser am PC und Handy ändert sich nichts.
+- Im Test am PC geprüft, noch nicht auf einem echten Fernseher.
+
+## 01.12.2026 – Butchies Media Center 3.46.0: sparsame Bilder
+- Poster, Hintergründe, Staffel-Cover und eigene Bilder neben den Filmen bekommen auf dem Server eine **sparsame Kopie** (Poster höchstens 600 Pixel breit, Hintergründe höchstens 1920). Die **Originale bleiben unverändert**.
+- Neue Bilder werden automatisch verkleinert, vorhandene nach und nach im Hintergrund. Bringt es kaum etwas, bleibt das Original. Durchsichtige Logos bleiben, wie sie sind.
+- Eigene Bilder bis 30 MB werden jetzt angezeigt (vorher bei über 5 MB gar nicht).
+- Darsteller-Fotos werden nur noch vorübergehend gespeichert (7 Tage ungesehen oder über 50 MB: gelöscht, bei Bedarf neu geladen).
+- Noch nicht auf dem NAS geprüft.
+
+## 01.12.2026 – Butchies Media Center 3.45.0: angemeldet bleiben
+- Die Oberfläche meldet nicht mehr ab, wenn der Server beim Öffnen kurz nicht antwortet (WLAN weg, NAS startet, Update). Sie versucht es etwa 5 Minuten lang weiter.
+- „Angemeldet bleiben“ gilt 1 Jahr und verlängert sich bei jeder Nutzung (vorher fest 30 Tage). Alte Anmeldungen werden mit verlängert.
+- Beliebig viele Geräte gleichzeitig; jedes Gerät muss sich einmal anmelden. Abmelden oder Passwort ändern wirkt wie bisher.
+
+## 01.12.2026 – Butchies Media Center 3.44.0: eigene Ansicht für Silk (Echo Show)
+- Silk wird automatisch erkannt: feste Kopfleiste, große Tasten und Schrift, fünf Cover pro Zeile, Filmseite mit Cover links und großem „Abspielen“-Knopf, große Player-Tasten.
+- Ohne Laufband und Weichzeichner (schneller). Zum Ausprobieren am PC: Adresse mit `?silk=1`, aus mit `?silk=0`, automatisch mit `?silk=auto`.
+- Noch nicht auf einem echten Echo Show geprüft.
+
+## 01.12.2026 – Butchies Media Center 3.43.0: nur noch Original-Player, Design in allen Browsern
+- Alle zusätzlichen Player sind aus dem Server ausgebaut (Butchies-Player, h265web.js, Gerätetest, Einstellung „Alternativer Player“, Knopf auf der Filmseite). Es spielt wieder nur der Original-Player der Oberfläche (Direct Stream).
+- Behoben: In Chrome, Edge, der Android-App und auf dem Echo Show wurde das Abyss-Design nicht geladen (nur Firefox zeigte es richtig). Ursache: `link.disabled` in `bmc-themes.js`.
+- Einschränkung: Formate, die ein Gerät selbst nicht kann (z. B. 10-Bit-HEVC am Echo Show, DTS/AC3 im Browser), spielen dort nicht.
+
+## 01.12.2026 – Butchies Media Center 3.42.0: Originaldatei immer zuerst direkt versuchen
+- Neu: Menüpunkt **Gerätetest** (auch direkt `http://NAS-IP:8097/test`) (zeigt, welche Testfilme und eigenen Filme der Browser direkt abspielt).
+- Bei HEVC, H.264, VP9 und AV1 probiert der Server-Player zuerst den Videoplayer des Geräts, auch wenn der Browser das Format nicht meldet. Bei Fehler, fehlendem Bild/Ton oder ohne Start nach 12 s: Software-Decoder. Nur Direct Stream.
+
+## 01.12.2026 – Butchies Media Center 3.41.0: Server-Player wählt Hardware oder Software
+- Butchies-Player (vom Server): Kann der Browser Bild und Ton selbst, läuft sein Videoplayer (Hardware-Decoder, wenn verfügbar); sonst oder bei Fehler der Software-Decoder. Direct Stream.
+- Im Browser ist er jetzt Standard (Einstellungen → Wiedergabe → Alternativer Player), auch über die Kachel-Knöpfe.
+- Behoben: „Zurück“ aus dem Player öffnet wieder die Filmseite.
+- Einschränkung: DTS/TrueHD laufen komplett über Software, auch das Bild.
+
+## 01.12.2026 – Butchies Media Center 3.40.0: neuer App-Player mit VLC-Kern (App 4.2.0)
+- Ersetzt den Media3-Player aus 3.39.0: libVLC 3.6.4 (LGPL-2.1), Hardware-Decoder mit Software-Ausweichweg (auch per Knopf), Auswahl von Tonspur und Untertitel, externe Untertiteldateien. Alles Direct Stream.
+- Start auch über die Abspielen-Knöpfe der Kacheln. Auf Handys/Tablets zeigt die App die normale statt der TV-Ansicht.
+
+## 01.12.2026 – Butchies Media Center 3.39.0: Hardware-Player in der TV-App (4.1.0)
+- TV-App 4.1.0: eigener Player (AndroidX Media3), nutzt die Decoder bzw. den Videochip des Geräts. In der TV-App Standard (Einstellungen → Wiedergabe → Alternativer Player), Start über die Film-/Folgenseite.
+- Position wird nach dem Beenden gespeichert. Tonformate wie DTS/TrueHD gehen nur, wenn Gerät oder AV-Receiver sie können. Externe Untertiteldateien werden noch nicht übergeben.
+
+## 01.12.2026 – Butchies Media Center 3.38.1: h265web.js decodiert wirklich selbst
+- h265web.js benutzt jetzt den mitgelieferten WASM-Decoder (`core: 'wasm_hevc'`). Vorher wurde der Film an den Videoplayer des Geräts weitergereicht.
+- MKV/WebM: klare Fehlermeldung statt schwarzem Bild (im Test nicht abspielbar).
+
 ## 01.12.2026 – Butchies Media Center 3.38.0: h265web.js im Server-Player
 - h265web.js einschließlich WASM-Decoder ist im WD-Serverpaket enthalten. In Einstellungen → Wiedergabe → Alternativer Player wählbar; Film und Originalstream laufen innerhalb der vorhandenen Player-Seite.
 - AAC-Ton wird unterstützt; DTS, AC3, E-AC3 und TrueHD sind für diesen Decoder nicht bestätigt. Echo Show 10 muss mit einer betroffenen Datei geprüft werden.

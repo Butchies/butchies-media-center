@@ -57,7 +57,7 @@
     var r0 = root, on = !(window.BMC_SPLASH && window.BMC_SPLASH.on === false) && !(window.BmcSplash && window.BmcSplash.enabled && !window.BmcSplash.enabled());
     function finish() { if (root === r0) { r0.remove(); root = null; } window.__bmcLoginSplash = false; }
     r0.classList.add('lg-go');                            // Anmeldefenster blendet langsam nach links aus
-    if (!on || !window.BmcSplash || !window.BmcSplash.prepare) { setTimeout(function () { r0.classList.add('out'); setTimeout(finish, 800); }, 1600); return; }
+    if (window.BMC_TV || !on || !window.BmcSplash || !window.BmcSplash.prepare) { setTimeout(function () { r0.classList.add('out'); setTimeout(finish, 800); }, 1600); return; }
     try { sessionStorage.setItem('bmc-splash', '1'); } catch (e) {}
     var pr = window.BmcSplash.prepare({ sound: true, adopt: true }), sp = pr.el;
     sp.style.visibility = 'hidden';
@@ -78,6 +78,58 @@
     });
   }
 
+  // ---- TV-App: Anmelden mit dem Handy (QR-Code)
+  var QR_HTML = '<h2>📱 Mit dem Handy anmelden</h2><div class="lg-qrrow"><div class="lg-qrimg" id="lgQr"></div><div>' +
+    '<p><b>1.</b> Handy-Kamera auf den QR-Code halten</p><p><b>2.</b> Am Handy auf „Fernseher anmelden“ tippen</p><p><b>3.</b> Fertig – kein Passwort tippen</p>' +
+    '<small>Zahl zum Vergleichen</small><div class="lg-code" id="lgCode">··· ···</div></div></div><div class="lg-bar"><i id="lgBar"></i></div><small id="lgQrInfo">Code wird geholt …</small>';
+  function post(path, body) {
+    return of.call(window, base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function takeLogin(j) {                                  // Anmeldung so ablegen, wie es die Oberfläche selbst tut
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem('jellyfin_credentials')) || {}; } catch (e) { c = {}; }
+    c.Servers = c.Servers || [];
+    var s = c.Servers.filter(function (x) { return x.Id === j.ServerId; })[0];
+    if (!s) { s = { Id: j.ServerId }; c.Servers.push(s); }
+    s.AccessToken = j.AccessToken; s.UserId = j.User.Id; s.ManualAddress = s.LocalAddress = location.origin + base;
+    s.manualAddressOnly = true; s.LastConnectionMode = 2; s.DateLastAccessed = Date.now();
+    localStorage.setItem('jellyfin_credentials', JSON.stringify(c)); localStorage.setItem('enableAutoLogin', 'true');
+    location.replace(location.pathname + '?qr=' + Date.now());   // ganz neu laden (ohne Adresswechsel in der alten Seite, sonst überschreibt sie die Anmeldung)
+  }
+  var QR = { secret: null, until: 0, life: 180, code: '', svg: '' };   // bleibt, wenn Jellyfin die Anmeldeseite neu aufbaut
+  function qrShow() {
+    if (!QR.svg || !$('lgQr')) return;
+    $('lgQr').innerHTML = QR.svg; $('lgCode').textContent = QR.code.slice(0, 3) + ' ' + QR.code.slice(3);
+  }
+  function qrLogin(mine) {
+    var busyPoll = false, nextTry = 0;
+    qrShow();
+    var t = setInterval(function () {
+      if (root !== mine || mine.classList.contains('lg-go')) { clearInterval(t); return; }
+      var now = Date.now(), left = Math.max(0, Math.round((QR.until - now) / 1000));
+      if (QR.secret && left > 0) {
+        $('lgBar').style.width = (left / QR.life * 100) + '%';
+        $('lgQrInfo').textContent = '⏳ Gültig noch ' + Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) + ' Minuten – danach kommt automatisch ein neuer Code';
+      }
+      if (busyPoll || now < nextTry) return;
+      busyPoll = true; nextTry = now + 2500;
+      var done = function () { busyPoll = false; };
+      if (!QR.secret || left <= 0) {
+        post('/bmc/qr/start', { Device: 'Fernseher' }).then(function (j) {
+          done();
+          if (!j.secret) { $('lgQrInfo').textContent = j.error || 'Gerade kein Code möglich.'; nextTry = Date.now() + 20000; return; }
+          QR.secret = j.secret; QR.life = j.expires; QR.until = Date.now() + j.expires * 1000; QR.code = j.code; QR.svg = j.qr; qrShow();
+        }).catch(function () { done(); $('lgQrInfo').textContent = 'Keine Verbindung zum Server.'; nextTry = Date.now() + 8000; });
+      } else {
+        post('/bmc/qr/poll', { secret: QR.secret }).then(function (j) {
+          done();
+          if (j.state === 'ok') { clearInterval(t); QR.secret = null; $('lgQrInfo').textContent = '✅ Angemeldet!'; takeLogin(j); }
+          else if (j.state === 'expired') QR.secret = null;
+        }).catch(done);
+      }
+    }, 500);
+  }
+
   function nativeLogin(u, p) {
     var nu = document.getElementById('txtManualName'), np = document.getElementById('txtManualPassword');
     var form = nu && nu.form; if (!form) return false;
@@ -90,6 +142,12 @@
   function build() {
     root = document.createElement('div'); root.className = 'bmc-lg'; root.innerHTML = HTML; document.body.appendChild(root);
     var ov = $('lgOv');
+    if (window.BMC_TV) {
+      root.classList.add('bmc-tvlg');
+      var panel = document.createElement('div'); panel.className = 'lg-qr'; panel.innerHTML = QR_HTML;
+      root.insertBefore(panel, root.querySelector('.lg-left'));
+      qrLogin(root);
+    }
     $('lgR').onchange = function () { remember = this.checked; };
     $('lgForm').onsubmit = function (e) {
       e.preventDefault(); hide($('lgErr')); hide($('lgNote'));
@@ -116,7 +174,7 @@
           setTimeout(function () { ov.classList.remove('lg-on'); show($('lgNote'), 'Konto angefragt – du kannst dich anmelden, sobald es freigegeben ist.'); }, 3200);
         }, function () { $('lgRgo').disabled = false; show($('lgRerr'), 'Keine Verbindung zum Server.'); });
     };
-    setTimeout(function () { var u = $('lgU'); if (u && !('ontouchstart' in window)) u.focus(); }, 300);
+    setTimeout(function () { var u = $('lgU'); if (u && !window.BMC_TV && !('ontouchstart' in window)) u.focus(); }, 300);
   }
 
   function onLoginRoute() { return /^#\/login/i.test(location.hash || ''); }

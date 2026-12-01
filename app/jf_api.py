@@ -16,6 +16,8 @@ import jf_meta
 import jf_ws
 import jf_playlists
 import jf_images
+import jf_qr
+import jf_thumbs
 import jf_sessions
 import sys as _sys
 
@@ -52,6 +54,8 @@ def setup(server_module):
     jf_images.setup(server_module, _sys.modules[__name__], jf_meta)
     jf_sessions.setup(server_module, _sys.modules[__name__])
     jf_playlists.setup(server_module, _sys.modules[__name__])
+    jf_thumbs.setup(server_module, _sys.modules[__name__])
+    jf_qr.setup(server_module, _sys.modules[__name__])
     if 'wizard_done' not in jf_settings() and S.accounts.count():
         save_setting('wizard_done', True)  # bestehende Installation: Einrichtung gilt als erledigt
 
@@ -1300,12 +1304,12 @@ def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
-    return (links + '<script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>'
+    return (links + '<script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>'
                     '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script><script defer src="bmc/bmc-options.js"></script>'
                     '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
                     '<script defer src="bmc/bmc-brand.js"></script><script defer src="bmc/bmc-splash.js"></script>'
-                    '<script defer src="bmc/bmc-logo-title.js"></script><script defer src="bmc/bmc-fileinfo.js"></script><script defer src="bmc/bmc-homesections.js"></script><script defer src="bmc/bmc-extplayer.js"></script><script defer src="bmc/bmc-backarrow.js"></script><script defer src="bmc/bmc-series.js"></script>' % splash).encode()
+                    '<script defer src="bmc/bmc-logo-title.js"></script><script defer src="bmc/bmc-fileinfo.js"></script><script defer src="bmc/bmc-homesections.js"></script><script defer src="bmc/bmc-backarrow.js"></script><script defer src="bmc/bmc-series.js"></script>' % splash).encode()
 
 
 # Butchies-Logo statt Jellyfin-Logo: diese Bilder der Jellyfin-Oberfläche werden durch eigene ersetzt
@@ -1367,6 +1371,9 @@ def web_config(data):
             if t['id'] == 'dark':
                 t['default'] = True
     cfg['themes'] = sorted(themes, key=lambda t: t['name'].lower())
+    # alten Menüpunkt „Gerätetest“ entfernen (3.43.0)
+    if cfg.get('menuLinks'):
+        cfg['menuLinks'] = [m for m in cfg['menuLinks'] if m.get('url') != '/test']
     return json.dumps(cfg, ensure_ascii=False, indent=2).encode('utf-8')
 
 
@@ -1468,17 +1475,11 @@ def serve_web(h, rel):
     if h.headers.get('If-None-Match') == etag:
         h.send_response(304); h.send_header('ETag', etag); h.end_headers(); return
     hdr = {'Cache-Control': cache, 'ETag': etag, 'X-Frame-Options': 'SAMEORIGIN'}
-    if own and rel.startswith('player/'):
-        # Butchies-Player: „cross-origin isolated“, damit der Decoder mehrere Prozessorkerne nutzen darf
-        hdr.update({'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp',
-                    'Cross-Origin-Resource-Policy': 'same-origin'})
     return h.send(200, data, mime, hdr)
 
 
-# ---------------------------------------------------------------- Schalter „Butchies-Player“ (als Plugin)
-PLAYER_PLUGIN_ID = 'b7c4e0d2a91f4b3c8e6d5a4f3b2c1d0e'
+# ---------------------------------------------------------------- Einstellungen und Plugin-Schalter
 HELPER_PLUGIN_ID = 'c3d9e1f5a7b24c6d8e0f1a2b3c4d5e6f'
-PLAYER_PLUGIN_VER = '1.0.0'
 
 
 def _settings_file():
@@ -1616,18 +1617,7 @@ def plugin_route(h, method, p):
                 save_setting(key, bool(body_json(h).get('Enabled'))); return none(h)
             return J(h, {'Enabled': bool(jf_settings().get(key, SWITCH_DEFAULTS.get(key, False)))})
         return h.send(404, b'', 'text/plain', {})
-    if not m or norm_id(m.group(1)) != PLAYER_PLUGIN_ID:
-        return None
-    act = m.group(3) or ('' if not m.group(2) else m.group(2) if m.group(2) in ('enable', 'disable', 'image', 'configuration') else '')
-    if act in ('enable', 'disable') and method == 'POST':
-        save_setting('butchies_player', act == 'enable')
-        return none(h)
-    if act == 'configuration':
-        return J(h, {})
-    if act == '' and method == 'DELETE':  # „Deinstallieren“ = ausschalten (Plugin ist fest eingebaut)
-        save_setting('butchies_player', False)
-        return none(h)
-    return h.send(404, b'', 'text/plain', {})
+    return None
 
 
 # ---------------------------------------------------------------- Ersteinrichtung (Jellyfin-Assistent)
@@ -1775,6 +1765,12 @@ def route(h, method, path, p):
         return login(h, sid)
     if p == '/bmc/register' and method == 'POST':
         return register(h)
+    if p == '/bmc/qr/start' and method == 'POST':
+        return jf_qr.start(h)
+    if p == '/bmc/qr/poll' and method == 'POST':
+        return jf_qr.poll(h, sid)
+    if p == '/koppeln' and method in ('GET', 'HEAD'):
+        return jf_qr.page(h)
     if p.startswith('/startup/'):
         return startup(h, method, p)
     if p == '/socket':
@@ -1821,6 +1817,10 @@ def route(h, method, path, p):
         if r is not None:
             return r
 
+    if p == '/bmc/qr/info' and method == 'GET':
+        return jf_qr.info(h, str(q.get('code') or '')) if user else J(h, {'error': 'AUTH_REQUIRED'}, 401)
+    if p == '/bmc/qr/approve' and method == 'POST':
+        return jf_qr.approve(h, user) if user else J(h, {'error': 'AUTH_REQUIRED'}, 401)
     if p == '/sessions/logout' and method == 'POST':
         S.accounts.logout(auth_token(h)); return none(h)
     if p in ('/users/me',) or (len(lp) == 2 and lp[0] == 'users' and norm_id(lp[1]) and method == 'GET'):
@@ -2070,8 +2070,6 @@ def route(h, method, path, p):
             if sidx is None:  # nach den Wiedergabe-Einstellungen des Benutzers (Sprache, Untertitel-Modus)
                 sidx = ps
             ms['DefaultSubtitleStreamIndex'] = sidx if sidx in subs else -1
-            if q.get('bmcplayer') == '1':
-                decision = 'direct'  # Butchies-Web-Player entschlüsselt selbst – braucht nur Spuren + Untertitel
             if decision == 'none':
                 return J(h, {'MediaSources': [], 'PlaySessionId': psid, 'ErrorCode': 'NoCompatibleStream', 'BmcPlayer': helper})
             if decision == 'remux':
@@ -2408,9 +2406,22 @@ def image(h, cat, o, rest):
         return h.send(404, b'', 'text/plain', {})
     cover = Path(src)
     try:
-        if cover.is_symlink() or cover.stat().st_size > S.COVER_MAX_BYTES:
+        size = cover.stat().st_size
+        if cover.is_symlink() or size > jf_thumbs.SOURCE_MAX:
             return h.send(404, b'', 'text/plain', {})
     except OSError:
+        return h.send(404, b'', 'text/plain', {})
+    if o.get('type') == 'Person':
+        try:
+            os.utime(str(cover))   # „zuletzt angesehen“ merken (Darsteller-Fotos sind nur vorübergehend)
+        except OSError:
+            pass
+    else:
+        # sparsame Kopie (Originale bleiben unverändert); gibt es noch keine, geht das Original raus
+        small = jf_thumbs.get(cover, 'primary' if kind not in ('logo', 'backdrop', 'thumb', 'banner', 'art', 'disc') else kind)
+        if small:
+            return send_file(h, small, 'image/jpeg', 'public, max-age=604800')
+    if size > S.COVER_MAX_BYTES:
         return h.send(404, b'', 'text/plain', {})
     mime = {'.png': 'image/png', '.webp': 'image/webp'}.get(cover.suffix.lower(), 'image/jpeg')
     return send_file(h, cover, mime, 'public, max-age=604800')

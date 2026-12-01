@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernseher anmelden – Butchies Media Center</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(circle at 10% 0,#0d3041 0,#000 60%);color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:36px 18px}
+.logo{position:relative;width:76px;height:76px;border:3px solid #38bdf866;border-radius:50%}
+.logo:before{content:"";position:absolute;inset:9px;border:3px solid #38bdf8;border-radius:50%}
+.logo:after{content:"";position:absolute;left:29px;top:23px;border-left:22px solid #22d3ee;border-top:12px solid transparent;border-bottom:12px solid transparent}
+h1{font-size:22px;margin:14px 0 24px}h1 b{color:#38bdf8}
+.card{width:100%;max-width:400px;background:#0c1620d9;border:1px solid #38bdf859;border-radius:20px;padding:26px 22px;text-align:center}
+h2{font-size:23px;margin-bottom:10px}p{color:#cfe9f7;line-height:1.5;margin-bottom:14px}.mut{color:#9cb9c9;font-size:15px}
+.num{font-size:44px;font-weight:900;letter-spacing:4px;margin:6px 0 16px}
+input{width:100%;padding:14px;margin-bottom:12px;border-radius:12px;border:1px solid #3a5a70;background:#0a141c;color:#fff;font-size:16px}
+button{width:100%;padding:16px;border-radius:12px;border:2px solid #5cc8f5;background:#0b3d5c;color:#fff;font-size:17px;font-weight:700;margin-top:6px}
+button.sec{background:#1b2630;border-color:#56707f;font-size:16px;padding:13px;margin-top:12px}
+button:disabled{opacity:.6}.err{background:#6b1420;border-radius:10px;padding:10px;font-weight:600;margin-top:14px;color:#fff}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="logo"></div><h1>Butchies <b>Media Center</b></h1>
+<div class="card">
+  <form id="login" hidden>
+    <h2>Zuerst hier anmelden</h2><p class="mut">Nur beim ersten Mal auf diesem Handy.</p>
+    <input id="u" placeholder="Benutzername" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <input id="p" type="password" placeholder="Passwort" autocomplete="current-password">
+    <button id="lgo">Anmelden</button>
+  </form>
+  <div id="ask" hidden>
+    <h2>📺 Fernseher anmelden?</h2><p class="mut">Steht diese Zahl gerade auf deinem Fernseher?</p>
+    <div class="num" id="num"></div>
+    <p class="mut">Nur bestätigen, wenn du <b>selbst</b> gerade am Fernseher anmeldest.</p>
+    <p>Gerät: <b id="dev"></b><br>Konto: <b id="acc"></b></p>
+    <button id="yes">✅ Fernseher anmelden</button>
+    <button id="other" class="sec">Anderes Konto</button>
+    <button id="no" class="sec">Abbrechen</button>
+  </div>
+  <div id="msg" hidden><h2 id="mh"></h2><p id="mt"></p></div>
+  <div class="err" id="err" role="alert" hidden></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); };
+  var code = (new URLSearchParams(location.search).get('code') || '').replace(/\D/g, '').slice(0, 6);
+  var base = location.pathname.replace(/\/koppeln\/?$/i, '');
+  var token = null, own = false;
+  function show(id) { ['login', 'ask', 'msg'].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function err(t) { $('err').textContent = t || ''; $('err').hidden = !t; }
+  function done(h, t) { err(''); $('mh').textContent = h; $('mt').textContent = t; show('msg'); }
+  function head(t) {
+    var h = { 'Content-Type': 'application/json' };
+    h.Authorization = 'MediaBrowser Client="Butchies Koppeln", Device="Handy", DeviceId="bmc-koppeln", Version="1"' + (t ? ', Token="' + t + '"' : '');
+    return h;
+  }
+  function call(path, body, t) {
+    return fetch(base + path, { method: body ? 'POST' : 'GET', headers: head(t), body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); });
+  }
+  function saved() {                       // schon in der Oberfläche auf diesem Handy angemeldet?
+    try {
+      var list = (JSON.parse(localStorage.getItem('jellyfin_credentials')) || {}).Servers || [];
+      list.sort(function (a, b) { return (b.DateLastAccessed || 0) - (a.DateLastAccessed || 0); });
+      for (var i = 0; i < list.length; i++) if (list[i].AccessToken) return list[i].AccessToken;
+    } catch (e) { /* ohne Speicher: unten anmelden */ }
+    return null;
+  }
+  function logoutOwn() { if (own && token) { call('/Sessions/Logout', {}, token).catch(function () {}); own = false; } }
+  function ask() {
+    err('');
+    call('/System/Info', null, token).then(function (me) {
+      if (me.s !== 200) { token = null; show('login'); return; }
+      return call('/Users/Me', null, token).then(function (m) {
+        return call('/bmc/qr/info?code=' + code, null, token).then(function (r) {
+          if (r.s !== 200) { done('⏳ Abgelaufen', r.j.error || 'Bitte den neuen Code am Fernseher scannen.'); logoutOwn(); return; }
+          $('num').textContent = code.slice(0, 3) + ' ' + code.slice(3);
+          $('dev').textContent = r.j.Device; $('acc').textContent = (m.j && m.j.Name) || '';
+          show('ask');
+        });
+      });
+    }).catch(function () { err('Keine Verbindung zum Server.'); });
+  }
+  $('login').onsubmit = function (e) {
+    e.preventDefault(); err(''); $('lgo').disabled = true;
+    var h = head(); h['X-Bmc-Remember'] = '0';
+    fetch(base + '/Users/AuthenticateByName', { method: 'POST', headers: h, body: JSON.stringify({ Username: $('u').value.trim(), Pw: $('p').value }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        $('lgo').disabled = false;
+        if (!x.ok) { err(x.j.error || 'Anmeldung nicht möglich.'); return; }
+        token = x.j.AccessToken; own = true; $('p').value = ''; ask();
+      }).catch(function () { $('lgo').disabled = false; err('Keine Verbindung zum Server.'); });
+  };
+  $('yes').onclick = function () {
+    $('yes').disabled = true; err('');
+    call('/bmc/qr/approve', { code: code }, token).then(function (r) {
+      $('yes').disabled = false;
+      if (r.s !== 200) { err(r.j.error || 'Das hat nicht geklappt.'); return; }
+      done('✅ Fertig!', 'Dein Fernseher meldet sich jetzt an. Du kannst diese Seite schließen.'); logoutOwn();
+    }).catch(function () { $('yes').disabled = false; err('Keine Verbindung zum Server.'); });
+  };
+  $('other').onclick = function () { logoutOwn(); token = null; err(''); show('login'); };
+  $('no').onclick = function () { logoutOwn(); done('Abgebrochen', 'Es wurde nichts angemeldet.'); };
+  if (code.length !== 6) done('Kein Code', 'Bitte den QR-Code am Fernseher mit der Handy-Kamera scannen.');
+  else { token = saved(); if (token) ask(); else show('login'); }
+})();
+</script>
+</body></html>

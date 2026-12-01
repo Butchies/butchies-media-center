@@ -14,6 +14,10 @@ def sqlite_session(db_path):
         connection.close()
 
 
+# „Angemeldet bleiben“: 1 Jahr, und jede Nutzung verlängert wieder. Ohne Haken: 12 Stunden.
+REMEMBER_SECONDS=31536000
+SHORT_SECONDS=43200
+
 class Accounts:
     def __init__(self, db):
         self.db = str(db)
@@ -122,12 +126,26 @@ class Accounts:
         computed=hashlib.scrypt(password.encode(),salt=salt,n=16384,r=8,p=1)
         if not row or not hmac.compare_digest(computed,row[2]):return None
         token=secrets.token_urlsafe(32)
-        with sqlite_session(self.db) as c:c.execute('INSERT INTO sessions(token_hash,user_id,expires,device,created) VALUES(?,?,?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),row[0],int(time.time())+(2592000 if remember else 43200),str(device)[:80],int(time.time())))
+        with sqlite_session(self.db) as c:c.execute('INSERT INTO sessions(token_hash,user_id,expires,device,created) VALUES(?,?,?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),row[0],int(time.time())+(REMEMBER_SECONDS if remember else SHORT_SECONDS),str(device)[:80],int(time.time())))
+        return token
+    def create_session(self,user_id,device='Fernseher'):
+        """Lange Anmeldung ohne Passwort – nur nach Bestätigung durch einen angemeldeten Benutzer (QR-Anmeldung)."""
+        token=secrets.token_urlsafe(32);now=int(time.time())
+        with sqlite_session(self.db) as c:c.execute('INSERT INTO sessions(token_hash,user_id,expires,device,created) VALUES(?,?,?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),user_id,now+REMEMBER_SECONDS,str(device)[:80],now))
         return token
     def user(self,token):
         if not token:return None
+        token_hash=hashlib.sha256(token.encode()).hexdigest();now=int(time.time())
         with sqlite_session(self.db) as c:
-            return c.execute('SELECT users.id,users.name,users.role FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>?',(hashlib.sha256(token.encode()).hexdigest(),int(time.time()))).fetchone()
+            row=c.execute('SELECT users.id,users.name,users.role,sessions.expires,sessions.created FROM sessions JOIN users ON users.id=sessions.user_id WHERE token_hash=? AND expires>?',(token_hash,now)).fetchone()
+        if not row:return None
+        expires,created=row[3],row[4]
+        # lange Anmeldungen (auch alte mit 30 Tagen) höchstens einmal am Tag verlängern
+        if expires-(created or 0)>SHORT_SECONDS and expires<now+REMEMBER_SECONDS-86400:
+            try:
+                with sqlite_session(self.db) as c:c.execute('UPDATE sessions SET expires=? WHERE token_hash=?',(now+REMEMBER_SECONDS,token_hash))
+            except sqlite3.OperationalError:pass  # Datenbank gerade beschäftigt: beim nächsten Mal
+        return row[:3]
     def session_hash_valid(self,token_hash):
         with sqlite_session(self.db) as c:
             return c.execute('SELECT 1 FROM sessions WHERE token_hash=? AND expires>?',(token_hash,int(time.time()))).fetchone() is not None

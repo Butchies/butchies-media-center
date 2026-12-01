@@ -20,11 +20,13 @@
     var links = document.querySelectorAll('link[data-bmc-theme]');
     for (var i = 0; i < links.length; i++) {
       var use = on && links[i].getAttribute('data-bmc-theme') === active;
-      links[i].media = use ? 'all' : 'not all';   // „media“ statt „disabled“: wirkt auch, solange die Datei noch lädt
-      links[i].disabled = !use;
+      links[i].media = use ? 'all' : 'not all';
+      // Nur „media“ umschalten, NIE link.disabled: Chrome, Edge, Android-App und Echo Show laden die Datei
+      // danach nicht mehr (nur Firefox tut es) – dann fehlte das ganze Abyss-Design.
     }
     html.classList.toggle('bmc-abyss', on && active === 'abyss');
-    if (active === 'abyss' && !spotlight) {   // Abyss-Spotlight (Laufband auf der Startseite) erst laden, wenn Abyss gewählt ist
+    var noBand = false; try { noBand = window.BMC_TV && localStorage.getItem('bmcTvBand') === '0'; } catch (e) { /* mit Laufband */ }
+    if (active === 'abyss' && !spotlight && !window.BMC_SILK && !noBand) {   // Silk (Echo Show): ohne Laufband, schneller   // Abyss-Spotlight (Laufband auf der Startseite) erst laden, wenn Abyss gewählt ist
       spotlight = document.createElement('script');
       spotlight.src = 'ui/spotlight-loader.js';
       (document.body || html).appendChild(spotlight);

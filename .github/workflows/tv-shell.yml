@@ -4,7 +4,7 @@ name: TV-App bauen (eigene)
 on:
   push:
     branches: [main]
-    paths: ['tvshell/**', '.github/workflows/tv-shell.yml']
+    paths: ['tvshell/**', '.github/workflows/tv-shell.yml', 'webui/VERSION']
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,6 +22,15 @@ jobs:
           gradle-version: '8.7'
       - name: Signaturschlüssel holen (gleicher wie bisher -> Update über die alte App)
         run: curl -fsSL -o tvshell/butchies.jks https://raw.githubusercontent.com/Butchies/jellyfin/tv-app/butchies/butchies.jks
+      - name: Weboberfläche für die App holen (gleiche wie auf dem Server)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          WV=$(cat webui/VERSION)
+          mkdir -p /tmp/webui/files
+          gh release download "webui-$WV" --pattern "jellyfin-web-$WV.tar.xz" --dir /tmp/webui
+          tar -xf "/tmp/webui/jellyfin-web-$WV.tar.xz" -C /tmp/webui/files
+          python3 tvshell/webassets.py /tmp/webui/files tvshell/app/src/main/assets/web
       - name: APK bauen
         run: |
           cd tvshell
@@ -38,4 +47,4 @@ jobs:
           TAG="tv4-$VER-$(date -u +%Y%m%d-%H%M)-${{ github.run_number }}"
           gh release create "$TAG" ButchiesMediaCenterTV.apk ButchiesMediaCenterTV.apk.sha256 --latest=false \
             --title "Butchies Media Center – TV-App $VER" \
-            --notes "Eigene TV-App für Android TV / Fire TV: öffnet direkt das Media Center (eigene Anmeldung und Start-Animation). Adressen: Heimnetz http://192.168.178.25:8097, sonst https://butchies-groove.duckdns.org:8920. Installiert sich über die alte TV-App."
+            --notes "Eigene TV-App für Android TV / Fire TV: große normale Oberfläche mit Fernbedienung, Anmelden per QR-Code, Geräte-Player (Videochip). Braucht Server 3.47.0 oder neuer. Adressen: Heimnetz http://192.168.178.25:8097, sonst https://butchies-groove.duckdns.org:8920. Installiert sich über die alte TV-App."

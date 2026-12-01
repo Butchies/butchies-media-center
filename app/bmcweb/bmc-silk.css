@@ -1,0 +1,71 @@
+/* Butchies Media Center – Ansicht für Silk (Echo Show). Eigener Code; wirkt nur mit <html class="bmc-silk">. */
+html.bmc-silk { font-size: clamp(15px, 2.3vh, 22px) !important; }
+
+/* schnell auf schwacher Hardware: kein Weichzeichnen, keine Übergänge, kein Laufband */
+html.bmc-silk *, html.bmc-silk *::before, html.bmc-silk *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html.bmc-silk .card *, html.bmc-silk .mainAnimatedPage { transition: none !important; animation-duration: .01ms !important; }
+html.bmc-silk .featurediframe { display: none !important; }
+html.bmc-silk body { background: #0b0f14 !important; }
+
+/* Kopfleiste: feste dunkle Leiste, große Tasten */
+html.bmc-silk.bmc-silk[data-theme] header.MuiPaper-root.MuiAppBar-root { background: #0b0f14 !important; }
+html.bmc-silk .MuiAppBar-root .MuiButton-root { font-size: 1.05rem !important; min-height: 52px; padding: 0 18px !important; border-radius: 999px !important; }
+html.bmc-silk .MuiAppBar-root .MuiButton-startIcon svg { font-size: 26px !important; }
+html.bmc-silk .MuiAppBar-root .MuiIconButton-root { width: 54px; height: 54px; }
+html.bmc-silk .MuiAppBar-root .MuiIconButton-root > svg { font-size: 30px !important; }
+html.bmc-silk .skinHeader .headerButton { font-size: 1.35rem !important; min-width: 54px; min-height: 54px; }
+
+/* Überschriften und Kartentexte */
+html.bmc-silk .sectionTitle { font-size: 1.5rem !important; }
+html.bmc-silk .cardText-first { font-size: 1.05rem !important; font-weight: 700; }
+html.bmc-silk .cardText-secondary { font-size: .92rem !important; }
+html.bmc-silk .cardOverlayButton { transform: scale(1.15); }
+
+@media (orientation: landscape) {
+  /* Startseite: Reihen zum Wischen, etwa 5 Cover nebeneinander */
+  html.bmc-silk .homeSectionsContainer { margin-top: 0 !important; padding-top: .5rem !important; }
+  html.bmc-silk .card.overflowPortraitCard { width: 18.4vw !important; }
+  html.bmc-silk .card.overflowBackdropCard, html.bmc-silk .card.overflowSmallBackdropCard { width: 30vw !important; }
+  /* Bibliothek: 5 Cover pro Zeile, die winzige Buchstabenleiste entfällt */
+  html.bmc-silk .vertical-wrap > .card.portraitCard { width: 20% !important; }
+  html.bmc-silk .vertical-wrap > .card.backdropCard { width: 33.333% !important; }
+  html.bmc-silk.bmc-silk[data-theme] .alphaPicker, html.bmc-silk.bmc-silk[data-theme] [class*="alphaPicker"] { display: none !important; }
+  html.bmc-silk .padded-right-withalphapicker { padding-right: 3.3% !important; }
+
+  /* Film-/Serienseite: Cover links, rechts Titel, großer Abspielknopf, Auswahl und Beschreibung */
+  html.bmc-silk #itemDetailPage .itemBackdrop { height: 24vh !important; }
+  html.bmc-silk #itemDetailPage .detailLogo { display: none !important; }
+  html.bmc-silk #itemDetailPage .detailPageWrapperContainer { position: relative !important; }
+  html.bmc-silk #itemDetailPage .detailPagePrimaryContainer,
+  html.bmc-silk #itemDetailPage .detailRibbon,
+  html.bmc-silk #itemDetailPage .infoWrapper { position: static !important; }
+  html.bmc-silk #itemDetailPage .infoWrapper .detailImageContainer { display: block !important; }
+  html.bmc-silk #itemDetailPage .infoWrapper .detailImageContainer .card {
+    position: absolute !important; left: 3vw !important; top: -7vh !important; bottom: auto !important; width: 24vw !important; max-width: none !important; margin: 0 !important; z-index: 2; }
+  html.bmc-silk #itemDetailPage .detailRibbon {
+    display: flex !important; flex-direction: column; align-items: stretch; height: auto !important; margin: 0 !important;
+    padding: 1.2vh 3vw 0 30vw !important; background: none !important; box-shadow: none !important; }
+  html.bmc-silk #itemDetailPage .infoWrapper { margin: 0 !important; padding: 0 !important; width: 100%; height: auto !important; text-align: left; }
+  html.bmc-silk #itemDetailPage .nameContainer, html.bmc-silk #itemDetailPage .itemMiscInfo { margin-left: 0 !important; padding-left: 0 !important; text-align: left !important; justify-content: flex-start !important; width: 100% !important; }
+  html.bmc-silk #itemDetailPage .nameContainer .itemName { font-size: 2rem !important; white-space: normal; margin: .1em 0 !important; }
+  html.bmc-silk #itemDetailPage .itemMiscInfo { font-size: 1.1rem; }
+  html.bmc-silk #itemDetailPage .mainDetailButtons { justify-content: flex-start !important; flex-wrap: wrap; gap: 14px; margin: 2.5vh 0 !important; padding: 0 !important; width: auto !important; }
+  html.bmc-silk #itemDetailPage .mainDetailButtons .detailButton:not(.hide) {
+    width: auto !important; min-width: 62px; height: 62px !important; white-space: nowrap; margin: 0 !important; padding: 0 14px !important; border-radius: 999px !important;
+    background: #1d2733 !important; color: #fff !important; display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; }
+  html.bmc-silk #itemDetailPage .mainDetailButtons .detailButton-icon { font-size: 1.7rem !important; }
+  html.bmc-silk #itemDetailPage .mainDetailButtons .btnPlay:not(.hide) { background: linear-gradient(135deg, #0284c7, #22d3ee) !important; padding: 0 30px !important; }
+  html.bmc-silk #itemDetailPage .mainDetailButtons .btnPlay:not(.hide)::after { content: "Abspielen"; font-size: 1.25rem; font-weight: 800; margin-left: 8px; }
+  html.bmc-silk #itemDetailPage .mainDetailButtons .btnPlay:not(.hide):has(~ .btnReplay:not(.hide))::after { content: "Weiter"; }
+  html.bmc-silk #itemDetailPage .mainDetailButtons .btnReplay:not(.hide)::after { content: "Von vorn"; font-weight: 700; margin-left: 8px; }
+  html.bmc-silk #itemDetailPage .detailPagePrimaryContent { padding: 0 3vw 0 30vw !important; min-height: calc(36vw - 16vh); }
+  html.bmc-silk #itemDetailPage .detailPagePrimaryContent .detailSection { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; }
+  html.bmc-silk #itemDetailPage .trackSelections { max-width: 100% !important; }
+  html.bmc-silk #itemDetailPage .detailTrackSelect { min-height: 44px; font-size: 1.05rem; }
+}
+
+/* Wiedergabe: große Tasten und dicker Zeitbalken */
+html.bmc-silk .videoOsdBottom .paper-icon-button-light { font-size: 1.6rem !important; min-width: 60px; min-height: 60px; }
+html.bmc-silk .videoOsdBottom .btnPause { font-size: 2.3rem !important; }
+html.bmc-silk .videoOsdBottom .osdTextContainer { font-size: 1.1rem; }
+html.bmc-silk .videoOsdBottom .mdl-slider::-webkit-slider-thumb { transform: scale(1.7); }

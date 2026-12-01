@@ -58,3 +58,13 @@
 @media (max-width:760px){.lg-txt .sp-title{font-size:34px}}
 
 .bmc-lg.lg-go .lg-right{transform:none!important}
+
+/* TV-App: links QR-Code, rechts Anmeldung mit Passwort */
+.bmc-lg.bmc-tvlg{grid-template-columns:minmax(0,720px) minmax(0,420px);justify-content:center;align-content:center;gap:28px;padding:20px}
+.bmc-lg.bmc-tvlg .lg-right{display:none}.bmc-lg.bmc-tvlg .lg-left{padding:0;display:grid}
+.bmc-tvlg .lg-card{max-width:none;height:100%;box-sizing:border-box}
+.lg-qr{position:relative;z-index:2;box-sizing:border-box;padding:30px 32px;border-radius:18px;background:rgba(12,22,32,.82);border:3px solid #38bdf8;color:#fff;box-shadow:0 0 40px rgba(56,189,248,.2)}
+.lg-qr h2{margin:0 0 20px;font-size:30px}.lg-qrrow{display:flex;gap:28px;align-items:center}
+.lg-qrimg{flex:none;width:290px;height:290px;box-sizing:border-box;padding:10px;border-radius:16px;background:#fff}.lg-qrimg svg{width:100%;height:100%;display:block}
+.lg-qr p{margin:0 0 14px;font-size:19px;line-height:1.35}.lg-qr p b{color:#38bdf8}.lg-qr small{color:#9cb9c9;font-size:15px}
+.lg-code{font-size:46px;font-weight:900;letter-spacing:4px}.lg-bar{height:8px;border-radius:8px;background:#14303f;margin:22px 0 12px}.lg-bar i{display:block;height:100%;width:0;border-radius:8px;background:#38bdf8}
