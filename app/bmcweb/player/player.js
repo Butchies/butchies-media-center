@@ -46,6 +46,11 @@
   $('#stop').onclick = leave;
 
   if (!itemId || !C.token) { fail('Bitte zuerst im Media Center anmelden und den Film dort auswählen.'); return; }
+  if (qs.get('engine') === 'h265web') {
+    window.startH265Mode({ itemId, token: C.token, fail,
+      leave: () => location.replace('/web/#/details?id=' + itemId) });
+    return;
+  }
 
   // ---------- Bild (WebGL, YUV -> RGB auf der Grafikkarte) ----------
   const cv = $('#screen');

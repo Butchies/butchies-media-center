@@ -65,8 +65,8 @@
     var secure = /^https:/.test(url);
     if (mode === 'butchies' || mode === 'h265web') {
       var pos = Math.floor(((item.UserData && item.UserData.PlaybackPositionTicks) || 0) / 1e7);
-      location.href = 'bmc/player/' + (mode === 'h265web' ? 'h265.html' : 'player.html') + '?id=' +
-        encodeURIComponent(ms.Id) + (pos > 30 ? '&t=' + pos : '');
+      location.href = 'bmc/player/player.html?id=' + encodeURIComponent(ms.Id) +
+        (mode === 'h265web' ? '&engine=h265web' : '') + (pos > 30 ? '&t=' + pos : '');
     } else if (mode === 'm3u') {
       var secs = Math.floor(((item.UserData && item.UserData.PlaybackPositionTicks) || 0) / 1e7);
       var txt = '#EXTM3U\r\n#EXTINF:-1,' + title.replace(/[\r\n]+/g, ' ') + '\r\n' +

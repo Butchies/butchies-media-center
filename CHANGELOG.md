@@ -2,6 +2,11 @@
 
 Neueste zuerst.
 
+## 01.12.2026 – Butchies Media Center 3.38.0: h265web.js im Server-Player
+- h265web.js einschließlich WASM-Decoder ist im WD-Serverpaket enthalten. In Einstellungen → Wiedergabe → Alternativer Player wählbar; Film und Originalstream laufen innerhalb der vorhandenen Player-Seite.
+- AAC-Ton wird unterstützt; DTS, AC3, E-AC3 und TrueHD sind für diesen Decoder nicht bestätigt. Echo Show 10 muss mit einer betroffenen Datei geprüft werden.
+- Paketbau verarbeitet den lokalen jfweb-Symlink aus dem Git-Checkout und ergänzt die Weboberfläche aus dem Web-Release.
+
 ## 30.11.2026 – Butchies Media Center 3.37.0: Trailer-Knopf
 - **Neu: Trailer-Knopf** auf Film- und Serienseiten (neben „Play“). Der Trailer-Link kommt von **TMDb** (YouTube; bevorzugt deutscher, sonst englischer Trailer) oder aus einem `<trailer>`-Eintrag in der `.nfo`-Datei. Abgespielt wird im eingebauten YouTube-Player der Oberfläche.
 - Bereits geladene Filme/Serien bekommen den Trailer-Link **automatisch nachgeholt** (im Hintergrund, wenn TMDb eingeschaltet ist).
