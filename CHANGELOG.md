@@ -2,6 +2,9 @@
 
 Neueste zuerst.
 
+
+## 01.12.2026 – Butchies Media Center 3.47.1
+- Handy: Filmseite ohne doppelte Kopfzeile (Symbole ‹ ⌂ ☰ sitzen in der Leiste), Player nur eine Leiste mit Logo, Player-Knöpfe kleiner.
 ## 01.12.2026 – Butchies Media Center 3.47.0 und TV-App 5.0.0: Fernseher neu
 - **TV-App zeigt die normale Oberfläche** (wie am PC), groß für die Couch. Anzeigegröße in drei Stufen.
 - **Fernbedienung:** Pfeiltasten springen mit blauem Rahmen von Element zu Element, OK öffnet, Zurück geht zurück.

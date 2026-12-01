@@ -15,6 +15,9 @@
     // das unsichtbare Profil-Symbol sitzt genau unter ☰, damit das Menü dort aufgeht
     'body.bmcSub:has(#itemDetailPage:not(.hide)) header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){position:fixed!important;top:12px!important;left:136px!important;' +
     'width:38px!important;height:38px!important;margin:0!important;transform:none!important}' +
+    // Darstellung „Mobil“: die alte Kopfzeile ist sichtbar – unsere Symbole sitzen dann IN ihr (eine Reihe mit Cast, Suche, Profil)
+    '.headerLeft>.bmcNav{position:static}' +
+    'body.bmcBack:has(#itemDetailPage:not(.hide)) .headerLeft:has(>.bmcNav)>:not(.bmcNav){display:none!important}' +
     '@media (max-width:700px){.bmcNav{left:4px}body.bmcSub:has(#itemDetailPage:not(.hide)) header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root){left:84px!important}}';
   document.head.appendChild(css);
 
@@ -35,6 +38,11 @@
   add('back', 'Zurück', function () { if (history.length > 1) history.back(); else location.hash = '#/home'; });
   add('home', 'Startseite', function () { location.hash = '#/home'; });
   add('menu', 'Menü', function () {
+    if (nav.parentNode !== document.body) {          // alte Kopfzeile: ihr Profil-Knopf öffnet Profil/Einstellungen/Abmelden
+      var u = document.querySelector('.skinHeader .headerUserButton');
+      if (u) u.click();
+      return;
+    }
     var a = document.querySelector('header.MuiAppBar-root .MuiIconButton-root:has(.MuiAvatar-root)');
     if (a) a.click();
   });
@@ -43,8 +51,10 @@
   function sub() { return /^#\/details/i.test(location.hash || ''); }
   function sync() {
     if (!document.body) return;
-    if (!nav.isConnected) document.body.appendChild(nav);
     var s = sub();
+    var old = document.querySelector('.skinHeader.focuscontainer-x .headerLeft');
+    var host = s && old && old.closest('.skinHeader').getBoundingClientRect().height > 0 ? old : document.body;
+    if (nav.parentNode !== host) host.insertBefore(nav, host === old ? old.firstChild : null);
     document.body.classList.toggle('bmcSub', s);
     document.body.classList.toggle('bmcBack', s);
   }

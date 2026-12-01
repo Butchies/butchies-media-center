@@ -60,3 +60,9 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="da
 .layout-desktop body.bmcSer #itemDetailPage .nameContainer .itemName { font-size: 2.4em; }
 .layout-tv body.bmcSer #itemDetailPage .detailSectionContent .tagline,
 .layout-desktop body.bmcSer #itemDetailPage .detailSectionContent .tagline { font-weight: 700; margin: .2em 0 .6em; }
+
+/* 3.47.1: Player-Knöpfe kleiner (Handy) */
+.videoOsdBottom .paper-icon-button-light>.material-icons { font-size: 1.15em !important; }
+.videoOsdBottom .paper-icon-button-light { padding: 6px !important; }
+.videoOsdBottom .btnPause { padding: 14px !important; }
+.videoOsdBottom .btnPause>.material-icons { font-size: 1.15em !important; }

@@ -8,9 +8,13 @@
     '.bmcTitleHidden{display:none!important}' +
     // Beim Filmstart erst Bild, dann Titel: Schrift bleibt unsichtbar, bis klar ist, ob es ein Logo gibt
     'body:not(.bmcTitleReady) .videoOsd-appBar p.MuiTypography-root{visibility:hidden}' +
+    // Manchmal bleibt im Player zusätzlich die alte Kopfzeile stehen (Schrift + zweite Symbole) – dann nur die neue zeigen
+    'body:has(.videoOsd-appBar) .skinHeader.focuscontainer-x{display:none!important}' +
     '.videoOsd-appBar .bmcOsdLogo+p{display:none!important}' +
     '.videoOsd-appBar .bmcOsdLogo{max-height:3.2em;max-width:min(50vw,22em);margin-left:.4em}' +
-    '.bmcOsdLogo{display:block;max-height:2.6em;max-width:min(60vw,20em);object-fit:contain;object-position:left center}';
+    '.bmcOsdLogo{display:block;max-height:2.6em;max-width:min(60vw,20em);object-fit:contain;object-position:left center}' +
+    // alte Kopfzeile (Darstellung „Mobil“): ohne eigene Schriftgröße wäre das Logo 0 Pixel groß
+    '.pageTitle.bmcHasLogo .bmcOsdLogo{font-size:16px;max-height:3.2em;max-width:min(50vw,22em)}';
   document.head.appendChild(css);
 
   var last = '', enterAt = 0, busy = false, urls = {}, tries = {}, nextTry = {};
