@@ -41,7 +41,7 @@ public class PlayerActivity extends Activity {
     private static final long HIDE_AFTER = 5000;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable hide = () -> controls.setVisibility(View.GONE);
+    private final Runnable hide = () -> this.controls.setVisibility(View.GONE);
 
     private LibVLC vlc;
     private MediaPlayer player;
