@@ -66,3 +66,10 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="da
 .videoOsdBottom .paper-icon-button-light { padding: 6px !important; }
 .videoOsdBottom .btnPause { padding: 14px !important; }
 .videoOsdBottom .btnPause>.material-icons { font-size: 1.15em !important; }
+
+/* Serienseite (Anordnung vom Nutzer, 03.12.2026): Staffel-Auswahl und Folgen-Leiste ganz links (8 px) unter dem Cover,
+   Besetzung & Co. danach bei 55 px (wie das Cover). */
+.layout-tv body.bmcSer #itemDetailPage .detailPageSecondaryContainer.padded-left,
+.layout-desktop body.bmcSer #itemDetailPage .detailPageSecondaryContainer.padded-left { padding-left: 8px !important; }
+.layout-tv body.bmcSer #itemDetailPage .detailPageSecondaryContainer .verticalSection:not(#childrenCollapsible),
+.layout-desktop body.bmcSer #itemDetailPage .detailPageSecondaryContainer .verticalSection:not(#childrenCollapsible) { padding-left: 55px; }

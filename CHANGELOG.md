@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.68.0: Serienseite nach Nutzer-Anordnung
+- Staffel-Auswahl und Folgen-Leiste stehen ganz links (8 px) unter dem Cover und laufen über die volle Breite; Besetzung und weitere Abschnitte danach bei 55 px.
+
 ## 03.12.2026 – Butchies Media Center 3.67.0: Echo – Seite rutscht nicht mehr nach links
 - Auf dem Echo kann die Seite nicht mehr seitlich verschoben werden (Poster und Überschriften waren links abgeschnitten).
 
