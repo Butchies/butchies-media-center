@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.55.0: Weiterschauen je Serie nur letzte Folge
+- „Weiterschauen“ zeigt von jeder Serie nur noch die zuletzt angefangene Folge (vorher alle angefangenen Folgen). Filme unverändert.
+- Neuer Schalter unter Einstellungen → Erweiterungen: „Weiterschauen“ (Standard an, `resume_one`).
+
 ## 03.12.2026 – Butchies Media Center 3.54.0: Film-Sammlungen automatisch
 - Filme einer Reihe (z. B. „Hotel Transsilvanien“ 1–3) erscheinen automatisch zusammen unter „Sammlungen“ – sortiert nach Jahr, mit Name, Beschreibung und Poster von TMDb. Ab 2 vorhandenen Filmen.
 - Neuer Schalter auf der TMDb-Seite: „Film-Sammlungen automatisch anlegen“ (Standard an). Eigene Sammlungen bleiben unverändert, automatische lassen sich nicht löschen.

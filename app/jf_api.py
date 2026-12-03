@@ -1218,6 +1218,16 @@ def resume_list(cat, state, q):
             continue
         out.append((upd, o))
     out.sort(key=lambda x: -x[0])
+    if jf_settings().get('resume_one', True):  # je Serie nur die zuletzt angefangene Folge
+        seen, keep = set(), []
+        for upd, o in out:
+            ser = o.get('series_id') if o.get('type') == 'Episode' else None
+            if ser:
+                if ser in seen:
+                    continue
+                seen.add(ser)
+            keep.append((upd, o))
+        out = keep
     return [o for _, o in out]
 
 
@@ -1558,12 +1568,17 @@ def plugins_list():
             {'Name': 'Doppelte-Filme', 'Version': '1.0.0', 'ConfigurationFileName': None,
              'Description': 'Fasst Dateien desselben Films zu einem Eintrag mit Versionsauswahl zusammen. Ein/aus über „Einstellungen“.',
              'Id': MERGE_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
-             'Status': 'Active' if jf_settings().get('merge_dups', True) else 'Disabled'}]
+             'Status': 'Active' if jf_settings().get('merge_dups', True) else 'Disabled'},
+            {'Name': 'Weiterschauen', 'Version': '1.0.0', 'ConfigurationFileName': None,
+             'Description': 'Zeigt bei „Weiterschauen“ je Serie nur die zuletzt angefangene Folge. Ein/aus über „Einstellungen“.',
+             'Id': RESUME_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
+             'Status': 'Active' if jf_settings().get('resume_one', True) else 'Disabled'}]
 
 
 SPLASH_PLUGIN_ID = 'd4e5f6a7b8c94d1e8f2a3b4c5d6e7f80'
 MERGE_PLUGIN_ID = 'e5f6a7b8c9d04e2f9a3b4c5d6e7f8091'
-SWITCH_DEFAULTS = {'splash_on': True, 'merge_dups': True}
+RESUME_PLUGIN_ID = 'f6a7b8c9d0e14f3a8b4c5d6e7f809102'
+SWITCH_DEFAULTS = {'splash_on': True, 'merge_dups': True, 'resume_one': True}
 
 
 def switch_pages():
@@ -1578,6 +1593,10 @@ def switch_pages():
                           'wird er nur einmal angezeigt. Auf der Filmseite wählst du oben die Version (Auflösung/Datei). '
                           'Die Dateien selbst werden nicht verändert.',
                           'Doppelte Filme zusammenfassen', 'Gilt sofort; Seite neu laden.'),
+        RESUME_PLUGIN_ID: ('Weiterschauen', 'resume_one', 'Butchies-Weiterschauen',
+                           'Bei „Weiterschauen“ erscheint von jeder Serie nur die Folge, die du zuletzt angefangen hast – '
+                           'nicht mehrere Folgen derselben Serie. Filme sind davon nicht betroffen.',
+                           'Je Serie nur die letzte Folge zeigen', 'Gilt sofort; Seite neu laden.'),
     }
 
 
