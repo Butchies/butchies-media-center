@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.70.0: Fehler „m.map is not a function“ im Reiter Vorschläge behoben
+- Der Reiter „Vorschläge“ der Film-Bibliothek (Klick auf „Kürzlich hinzugefügt in Movie“) stürzte ab, weil der Server bei den Film-Empfehlungen ein Objekt statt einer Liste schickte. Jetzt kommt eine (leere) Liste, die Seite lädt.
+
 ## 03.12.2026 – Butchies Media Center 3.69.0: Serienseite – Staffel und Folgen wirklich unter dem Cover
 - Staffel-Auswahl und Folgen-Leiste rücken auf der Serienseite ganz nach links (8 px), volle Breite, und starten immer unterhalb des Covers (keine Überlagerung), auch bei kleineren Fenstern. In 3.68.0 fehlte das, weil die Folgen-Leiste im Textblock rechts neben dem Cover sitzt.
 

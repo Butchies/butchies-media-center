@@ -1916,6 +1916,8 @@ def route(h, method, path, p):
         return page(h, cat, resume_list(cat, state, q), q, state, sid)
     if p in ('/items/latest',) or (len(lp) == 4 and lp[0] == 'users' and lp[2] == 'items' and lp[3] == 'latest'):
         return latest(h, cat, state, q, sid)
+    if p == '/movies/recommendations':   # Jellyfin erwartet hier eine LISTE (sonst „m.map is not a function“ im Reiter Vorschläge)
+        return J(h, [])
     if p == '/shows/nextup':
         return page(h, cat, next_up(cat, state, q), q, state, sid)
     if p == '/shows/upcoming':
