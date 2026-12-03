@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.56.0: Titelmusik
+- Serien- und Filmseiten spielen die Titelmusik, wenn im Ordner `theme.mp3` (oder .m4a/.flac/.ogg/.opus/.wav) bzw. ein Unterordner `theme-music` liegt (Filme nur mit eigenem Ordner). Dateien werden nur gelesen.
+- Schalter unter Einstellungen → Erweiterungen: „Titelmusik“ (Standard an, `theme_on`). Am Gerät zusätzlich Einstellungen → Anzeige → „Titelmusik abspielen“.
+
 ## 03.12.2026 – Butchies Media Center 3.55.0: Weiterschauen je Serie nur letzte Folge
 - „Weiterschauen“ zeigt von jeder Serie nur noch die zuletzt angefangene Folge (vorher alle angefangenen Folgen). Filme unverändert.
 - Neuer Schalter unter Einstellungen → Erweiterungen: „Weiterschauen“ (Standard an, `resume_one`).

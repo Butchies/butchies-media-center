@@ -1572,13 +1572,18 @@ def plugins_list():
             {'Name': 'Weiterschauen', 'Version': '1.0.0', 'ConfigurationFileName': None,
              'Description': 'Zeigt bei „Weiterschauen“ je Serie nur die zuletzt angefangene Folge. Ein/aus über „Einstellungen“.',
              'Id': RESUME_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
-             'Status': 'Active' if jf_settings().get('resume_one', True) else 'Disabled'}]
+             'Status': 'Active' if jf_settings().get('resume_one', True) else 'Disabled'},
+            {'Name': 'Titelmusik', 'Version': '1.0.0', 'ConfigurationFileName': None,
+             'Description': 'Spielt auf Serien- und Filmseiten leise die Titelmusik (theme.mp3 im Ordner). Ein/aus über „Einstellungen“.',
+             'Id': THEME_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
+             'Status': 'Active' if jf_settings().get('theme_on', True) else 'Disabled'}]
 
 
 SPLASH_PLUGIN_ID = 'd4e5f6a7b8c94d1e8f2a3b4c5d6e7f80'
 MERGE_PLUGIN_ID = 'e5f6a7b8c9d04e2f9a3b4c5d6e7f8091'
 RESUME_PLUGIN_ID = 'f6a7b8c9d0e14f3a8b4c5d6e7f809102'
-SWITCH_DEFAULTS = {'splash_on': True, 'merge_dups': True, 'resume_one': True}
+THEME_PLUGIN_ID = 'a7b8c9d0e1f24a3b9c5d6e7f80910213'
+SWITCH_DEFAULTS = {'splash_on': True, 'merge_dups': True, 'resume_one': True, 'theme_on': True}
 
 
 def switch_pages():
@@ -1597,6 +1602,11 @@ def switch_pages():
                            'Bei „Weiterschauen“ erscheint von jeder Serie nur die Folge, die du zuletzt angefangen hast – '
                            'nicht mehrere Folgen derselben Serie. Filme sind davon nicht betroffen.',
                            'Je Serie nur die letzte Folge zeigen', 'Gilt sofort; Seite neu laden.'),
+        THEME_PLUGIN_ID: ('Titelmusik', 'theme_on', 'Butchies-Titelmusik',
+                          'Öffnest du eine Serie oder einen Film, läuft leise die Titelmusik – wenn im Ordner eine Datei '
+                          '„theme.mp3“ (oder theme.m4a/.flac/.ogg) bzw. ein Unterordner „theme-music“ liegt. Zusätzlich muss auf dem '
+                          'Gerät unter Einstellungen → Anzeige „Titelmusik abspielen“ an sein.',
+                          'Titelmusik anbieten', 'Gilt sofort; Seite neu laden.'),
     }
 
 
@@ -2138,9 +2148,15 @@ def route(h, method, path, p):
             return page(h, cat, pool, {'limit': q.get('limit') or '12'}, state, sid)
         if rest in ('localtrailers', 'specialfeatures'):
             return J(h, [])
-        if rest == 'thememedia':
+        if rest in ('thememedia', 'themesongs'):
             empty = {'Items': [], 'TotalRecordCount': 0, 'StartIndex': 0, 'OwnerId': iid}
-            return J(h, {'ThemeVideosResult': empty, 'ThemeSongsResult': empty, 'SoundtrackSongsResult': empty})
+            songs = dict(empty)
+            th = theme_item(cat, o) if o else None
+            if th:
+                songs = dict(empty, Items=[dto(cat, th, state, sid)], TotalRecordCount=1)
+            if rest == 'themesongs':
+                return J(h, songs)
+            return J(h, {'ThemeVideosResult': empty, 'ThemeSongsResult': songs, 'SoundtrackSongsResult': empty})
         if rest == 'intros':
             return J(h, {'Items': [], 'TotalRecordCount': 0, 'StartIndex': 0})
         if rest == 'ancestors':
@@ -2487,11 +2503,69 @@ def latest(h, cat, state, q, sid):
     return J(h, [dto(cat, o, state, sid) for o in pool[:limit]])
 
 
+THEME_NAMES = ('theme.mp3', 'theme.m4a', 'theme.aac', 'theme.flac', 'theme.ogg', 'theme.opus', 'theme.wav')
+
+
+def theme_file(cat, o):
+    """Titelmusik neben der Serie/dem Film: theme.mp3 (o. ä.) oder theme-music/<Datei> im eigenen Ordner."""
+    t = o.get('type')
+    if t in ('Season', 'Episode'):
+        o = cat['items'].get(o.get('series_id') or '', {}); t = o.get('type')
+    try:
+        if t == 'Series':
+            first = next((cat['items'][e] for z in o.get('children', ()) for e in cat['items'].get(z, {}).get('children', ())
+                          if e in cat['items']), None)
+            if not first:
+                return None, None
+            folder = Path(jf_meta.series_folder(first['path']))
+        elif t == 'Movie' and o.get('path'):
+            folder = Path(o['path']).parent
+            if not jf_meta._single_video(folder):   # nur Filme mit eigenem Ordner
+                return None, None
+        else:
+            return None, None
+        for n in THEME_NAMES:
+            f = folder / n
+            if f.is_file() and not f.is_symlink():
+                return o, f
+        sub = folder / 'theme-music'
+        if sub.is_dir():
+            for f in sorted(sub.iterdir()):
+                if f.suffix.lower() in ('.mp3', '.m4a', '.aac', '.flac', '.ogg', '.opus', '.wav') and f.is_file() and not f.is_symlink():
+                    return o, f
+    except OSError:
+        pass
+    return None, None
+
+
+def theme_item(cat, o):
+    """Titelmusik als abspielbaren Audio-Eintrag (nur wenn der Schalter an ist)."""
+    if not jf_settings().get('theme_on', True):
+        return None
+    owner, f = theme_file(cat, o)
+    if not f:
+        return None
+    tid = '94' + hashlib.md5(str(f).encode('utf-8', 'surrogateescape')).hexdigest()[:30]
+    try:
+        stt = f.stat()
+    except OSError:
+        return None
+    th = {'jid': tid, 'mid': tid, 'path': str(f), 'lib': owner.get('lib'), 'name': 'Titelmusik – ' + (owner.get('name') or ''),
+          'overview': '', 'year': None, 'genres': [], 'rating': None, 'cover': owner.get('cover'), 'cover_tag': owner.get('cover_tag'),
+          'date': stt.st_mtime, 'container': f.suffix.lower().lstrip('.'), 'width': None, 'height': None, 'bytes': stt.st_size,
+          'kind': 'audio', 'folder': False, 'parent': owner['jid'], 'duration': None, 'streams': None, 'extra': None,
+          'logo': None, 'logo_tag': None, 'type': 'Audio', 'album': owner.get('name') or '', 'album_id': owner['jid'],
+          'artist': '', 'theme': True}
+    for c in (cat, catalog()):   # bis zum nächsten Neuaufbau abspielbar (Wiedergabe-Info, Stream)
+        c['items'][tid] = th
+    return th
+
+
 def report(h, cat, user, p):
     d = body_json(h)
     iid = norm_id(str(d.get('ItemId') or ''))
     o = cat['items'].get(iid)
-    if not o or o.get('folder'):
+    if not o or o.get('folder') or o.get('theme'):
         return none(h)
     pos = int((d.get('PositionTicks') or 0) / TICKS)
     now = int(time.time())
