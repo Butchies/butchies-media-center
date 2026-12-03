@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.59.0: Echo-Ansicht passt sich der Bildschirmgröße an
+- Silk-Ansicht rechnet die Größe jetzt aus dem Fenster (gemessen am Echo Show: 1920×1200, Faktor 1 → Grundschrift 26 px) und rechnet beim Drehen/Ändern neu. Symbole, Tasten und Kopfzeile wachsen mit (rem statt feste Pixel). Hochformat wird erkannt (`bmc-portrait`).
+- Feinabstimmung: Adresse mit `?silkscale=1.2` öffnen (0,8 bis 1,6), `?silkscale=auto` setzt zurück.
+
 ## 03.12.2026 – Butchies Media Center 3.58.0: Echo-Show-Ansicht (Silk) größer und mit Banner
 - Symbole ‹ ⌂ ☰ oben links auf der Filmseite deutlich größer (72 px), Kopfzeile der Startseite mit größeren Tasten, Schrift und Profilbild.
 - Besetzung & Mitwirkende / Ähnliches auf der Filmseite: Fotos nicht mehr riesig (ca. 6 nebeneinander).
