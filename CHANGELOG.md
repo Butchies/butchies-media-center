@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.61.0: Echo – Seite nicht mehr seitlich verschiebbar
+- Silk-Ansicht: kein seitliches Verschieben mehr (Seitenanfang rutschte nach links raus), Kopfleiste darf schrumpfen statt umzubrechen. Zurück zur Original-Ansicht jederzeit mit `?silk=0` an der Adresse.
+
 ## 03.12.2026 – Butchies Media Center 3.60.0: Echo-Ansicht – Banner, Fotos, Kopfleiste
 - **Banner (Spotlight) der Startseite läuft jetzt auch auf dem Echo Show** (`bmc-themes.js` lud es für Silk bewusst nicht). Abschalten: Adresse mit `?silkband=0` öffnen, wieder an mit `?silkband=1`.
 - Besetzungs-Fotos (Handy-Modus von Abyss: 35 vw quadratisch, dadurch abgeschnittene Gesichter) jetzt 15 vw breit im Hochformat 2:3 (Hochformat des Geräts: 26 vw).
