@@ -404,6 +404,26 @@
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { o.sw = r.length; }, function () {}));
     return Promise.all(jobs).then(function () { return o; });
   }
+  function timed(url, opt, ms) {
+    var t0 = Date.now(), ac = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ac) ac.abort(); }, ms || 4000);
+    return fetch(url, Object.assign({ cache: 'no-store', signal: ac && ac.signal }, opt || {})).then(function (r) { clearTimeout(to); return { ok: true, ms: Date.now() - t0, status: r.status, type: r.type }; }, function (e) { clearTimeout(to); return { ok: false, ms: Date.now() - t0, err: String(e && e.name || e) }; });
+  }
+  function netInfo() {
+    var o = { page: location.protocol + '//' + location.host.replace(/^[^:]*/, function (h) { return /^[\d.]+$/.test(h) ? (/^(192\.168|10\.|172\.(1[6-9]|2\d|3[01]))/.test(h) ? 'Heimnetz-IP' : 'öffentliche IP') : h; }), hosts: {} };
+    var jobs = [];
+    jobs.push(timed('/bmc/codectest/plan' + (window.ApiClient && ApiClient.accessToken ? '?api_key=' + encodeURIComponent(ApiClient.accessToken()) : ''), {}, 6000).then(function (r) { o.server = r; }));
+    [['Google', 'https://www.gstatic.com/generate_204'], ['GitHub', 'https://github.com/favicon.ico'], ['TMDb', 'https://api.themoviedb.org/'], ['Cloudflare', 'https://1.1.1.1/']].forEach(function (h) {
+      jobs.push(timed(h[1], { mode: 'no-cors' }, 4000).then(function (r) { o.hosts[h[0]] = r.ok ? r.ms + ' ms' : 'nicht erreichbar'; }));
+    });
+    jobs.push(new Promise(function (res) {
+      try {
+        var pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }), types = {};
+        pc.createDataChannel('x'); pc.onicecandidate = function (e) { if (!e.candidate) { pc.close(); o.ice = Object.keys(types).join(', ') || 'keine'; res(); } else { var m = /typ (\w+)/.exec(e.candidate.candidate); if (m) types[m[1]] = 1; } };
+        pc.createOffer().then(function (of) { return pc.setLocalDescription(of); }).catch(res); setTimeout(function () { try { pc.close(); } catch (x) {} o.ice = o.ice || Object.keys(types).join(', ') || 'keine'; res(); }, 4000);
+      } catch (e) { o.ice = 'nicht verfügbar'; res(); }
+    }));
+    return Promise.all(jobs).then(function () { return o; });
+  }
   function hw() {
     log('Gerät auslesen …');
     var n = navigator, ua = n.userAgent, d = { ua: ua, android: /Android/i.test(ua), silk: /Silk/i.test(ua), firetv: /AFT/i.test(ua), butchiesTv: /ButchiesTV\//.test(ua),
@@ -418,6 +438,10 @@
     jobs.push(safe(function () { return n.userAgentData && n.userAgentData.getHighEntropyValues(['model', 'platformVersion', 'architecture', 'bitness', 'fullVersionList']).then(function (v) { d.model = v.model; d.osVer = v.platformVersion; d.arch = v.architecture; d.bits = v.bitness; d.brands = (v.fullVersionList || []).map(function (b) { return b.brand + ' ' + b.version; }).join(', '); }, function () {}); }, null));
     jobs.push(safe(function () { return n.getBattery && n.getBattery().then(function (b) { d.battery = { level: Math.round(b.level * 100), charging: b.charging }; }, function () {}); }, null));
     jobs.push(drm().then(function (x) { d.drm = x; }));
+    jobs.push(netInfo().then(function (x) { d.net = x; }));
+    d.pwa = { serviceWorker: 'serviceWorker' in n, installable: false, webShare: !!n.share, fileHandling: 'launchQueue' in window };
+    d.platform = safe(function () { return n.userAgentData ? n.userAgentData.platform : n.platform; }, n.platform);
+    d.chromium = (/Chrome\/([\d.]+)/.exec(ua) || [])[1] || null; d.silkVer = (/Silk\/([\d.]+)/.exec(ua) || [])[1] || null; d.androidVer = (/Android ([\d.]+)/.exec(ua) || [])[1] || null;
     jobs.push(storageInfo().then(function (x) { d.storage = x; }));
     jobs.push(safe(function () { return n.getInstalledRelatedApps ? n.getInstalledRelatedApps().then(function (a) { d.related = a.map(function (x) { return x.id || x.url || x.platform; }); }, function () { d.related = null; }) : (d.related = undefined, null); }, null));
     d.decode = {};
@@ -425,7 +449,9 @@
       jobs.push(decInfo(v, 1920, 1080).then(function (r) { d.decode[vkey(v[0], v[1])] = r; }));
       if (v[0] === 'hevc' || v[0] === 'av1' || v[0] === 'vp9') jobs.push(decInfo(v, 3840, 2160).then(function (r) { d.decode[vkey(v[0], v[1]) + '4k'] = r; }));
     });
-    return Promise.all(jobs.filter(Boolean)).then(function () { d.canPrompt = !!beforeInstall; state.hwInfo = d; drawHw(); log('Gerät: ' + (d.model || (d.android ? 'Android' : 'unbekannt')) + ' · ' + (d.cores || '?') + ' Kerne · ' + (d.gpu || 'GPU unbekannt')); });
+    return Promise.all(jobs.filter(Boolean)).then(function () { d.canPrompt = !!beforeInstall; d.pwa.installable = !!beforeInstall;
+      if (!d.model && d.silk) d.model = d.firetv ? 'Fire TV (Silk)' : 'Echo Show oder Fire-Tablet (Silk, gibt sein Modell nicht preis)';
+      state.hwInfo = d; drawHw(); log('Gerät: ' + (d.model || (d.android ? 'Android' : 'unbekannt')) + ' · ' + (d.cores || '?') + ' Kerne · ' + (d.gpu || 'GPU unbekannt')); });
   }
   function fmt(b) { return b == null ? '?' : b > 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.round(b / 1e3) + ' KB'; }
   function yn(x) { return x === undefined || x === null ? 'unbekannt' : x ? 'ja' : 'nein'; }
@@ -498,6 +524,16 @@
     }
     if (ex.audio) { sumRows('Ton pur und Surround', ex.audio.filter(function (r) { return /5\.1|7\.1|kHz/.test(r.n); })); }
     sumRows('Auflösung', ex.res); sumRows('Bildrate', ex.fps); sumRows('HDR', ex.hdr); sumRows('Farbformate', ex.chroma); sumRows('Eingebaute Untertitel', ex.subvid); sumRows('Untertitel-Dateien', ex.subs); sumRows('Standbilder', ex.image);
+    if (d) {
+      add('ok', 'System: ' + (d.model || 'unbekanntes Gerät') + ' · Betriebssystem laut Browser: ' + (d.android ? 'Android ' + (d.androidVer || '') : (d.platform || 'unbekannt') + ' (meldet sich nicht als Android; Echo Show/Fire OS tarnt sich oft so)') + ' · Browser: ' + (d.silkVer ? 'Silk ' + d.silkVer + ' auf ' : '') + 'Chromium ' + (d.chromium || '?') + ' · ' + (d.cores || '?') + ' Kerne · GPU ' + (d.gpu || '?'));
+      if (d.net) {
+        var nt = d.net, hs = Object.keys(nt.hosts || {}).map(function (h) { return h + ' ' + nt.hosts[h]; }).join(', ');
+        add(nt.server && nt.server.ok ? 'ok' : 'bad', 'Verbindung zum Media Center: ' + (nt.server && nt.server.ok ? 'Antwort in ' + nt.server.ms + ' ms' : 'keine Antwort') + ' über ' + nt.page + '. Das Gerät funkt über das Heimnetz (WLAN/LAN) – ' + (d.conn ? 'Netz meldet ' + d.conn.type + ', ca. ' + d.conn.down + ' Mbit/s' : 'Tempo nicht meldbar') + '.');
+        add(/nicht erreichbar/.test(hs) ? 'fix' : 'ok', 'Server im Internet (Erreichbarkeit vom Gerät aus): ' + hs + '. Ton-/Bilddaten holt das Gerät nur von deinem NAS; Internet brauchen nur Metadaten (TMDb) und Updates.');
+        add('ok', 'Direkte Verbindungsart (WebRTC): ' + (nt.ice || '?') + ' (host = Heimnetz-Adresse, srflx = von außen sichtbar über STUN-Server von Google)');
+      }
+      add('fix', 'Apps einbinden: Service-Worker ' + yn(d.pwa && d.pwa.serviceWorker) + ', „Zum Startbildschirm“-Angebot ' + yn(d.pwa && d.pwa.installable) + ', installierte verwandte Apps ' + (d.related === undefined ? 'nicht abfragbar' : (d.related || []).join(', ') || 'keine') + '. Eine Webseite kann keine APK installieren und nicht lesen, welche Apps (Netflix, Amazon, Player) vorhanden sind – das ginge nur über die TV-App.');
+    }
     var tip = [];
     if (d && !d.android) tip.push('Dieses Gerät meldet sich nicht als Android – Hardware-Angaben können abweichen.');
     if (d && d.silk) tip.push('Silk (Echo Show/Fire): der Browser selbst kann kein DTS/AC3/E-AC3 – Server-Umwandlung in AAC ist der Weg.');

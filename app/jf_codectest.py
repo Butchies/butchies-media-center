@@ -217,6 +217,31 @@ def share_head(body, dev):
                      time.strftime('%d.%m.%Y %H:%M:%S'), c.get('ok', '?'), c.get('fix', '?'), c.get('bad', '?'), '-' * 40))
 
 
+def share_rows(body):
+    # alle nicht-grünen Einzelzeilen mit Grund (damit man sieht, WAS genau rot war)
+    out = ['EINZELNE ROTE UND GERETTETE ZEILEN (Gruppe | Name | Ergebnis | Grund)']
+    def line(g, r):
+        if isinstance(r, dict) and r.get('s') in ('bad', 'fix'):
+            out.append('%s | %s | %s | %s' % (g, r.get('n', ''), 'ROT' if r['s'] == 'bad' else 'GERETTET', (str(r.get('t') or r.get('m') or ''))[:300]))
+    cells = body.get('cells') if isinstance(body.get('cells'), dict) else {}
+    for k, v in cells.items():
+        if isinstance(v, dict) and v.get('s') in ('bad', 'fix'):
+            out.append('Prüfclip | %s | %s | %s' % (k, 'ROT' if v['s'] == 'bad' else 'GERETTET', str(v.get('t') or v.get('m') or '')[:300]))
+    for r in body.get('mix') or []:
+        line('Mix', r)
+    for r in body.get('lib') or []:
+        line('Meine Filme', r)
+    extra = body.get('extra') if isinstance(body.get('extra'), dict) else {}
+    for g, rows in extra.items():
+        for r in rows if isinstance(rows, list) else []:
+            line(g, r)
+    rules = body.get('rules')
+    if isinstance(rules, list) and rules:
+        out.append('')
+        out.append('GELERNTE KI-REGELN: ' + json.dumps(rules, ensure_ascii=False)[:3000])
+    return '\n'.join(out) + '\n'
+
+
 def VERSION_TXT():
     return str(getattr(A, 'VERSION', '') or '')
 
@@ -231,7 +256,7 @@ def share_copy(body, dev):
         try:
             if os.path.isdir(d):
                 with open(os.path.join(d, name), 'w', encoding='utf-8') as fh:
-                    fh.write(share_head(body, dev) + txt + '\n\n' + json.dumps(body.get('hw') or {}, ensure_ascii=False, indent=1)[:20000] + '\n')
+                    fh.write(share_head(body, dev) + txt + '\n\n' + share_rows(body) + '\n' + json.dumps(body.get('hw') or {}, ensure_ascii=False, indent=1)[:20000] + '\n')
                 return d + '/' + name
         except OSError:
             continue

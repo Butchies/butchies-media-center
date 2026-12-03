@@ -3,6 +3,12 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.51.0: Codec-Test mit System-, Netz- und Detail-Angaben
+- Gerät wird erkannt (Echo Show/Fire über Silk), Betriebssystem, Chromium-/Silk-Version, GPU in der Auswertung.
+- **Netz:** Antwortzeit zum Media Center, Erreichbarkeit von Google, GitHub, TMDb, Cloudflare (vom Gerät aus, nur Anfrage – keine Daten gesendet), WebRTC-Verbindungsart (STUN von Google). Keine IP-Adressen werden gespeichert.
+- **Apps einbinden:** Service-Worker, „Zum Startbildschirm“, installierte verwandte Apps; Hinweis, was eine Webseite nicht kann.
+- Textdatei in der Freigabe enthält jetzt jede rote/gerettete Zeile mit Grund und die gelernten KI-Regeln.
+
 ## 03.12.2026 – Butchies Media Center 3.50.0: Auswertung als Textdatei in einer Freigabe
 - Der Codec-Test legt die Auswertung zusätzlich als `Codec-Test-<Gerät>.txt` in die Freigabe **TimeMachineBackup** (sonst Public), damit sie im Explorer ohne Zugriff auf den Datenordner abrufbar ist. Pfad wird nach dem Test angezeigt; fehlt die Freigabe, passiert nichts.
 
