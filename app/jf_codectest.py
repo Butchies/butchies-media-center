@@ -196,6 +196,26 @@ def pack_file(h, name):
     return h.send(200, data, PACK_MIME.get(f.suffix.lower(), 'application/octet-stream'), {'Cache-Control': 'private, max-age=3600', 'Accept-Ranges': 'none'})
 
 
+SHARE_DIRS = ['/mnt/HD/HD_a2/TimeMachineBackup', '/shares/TimeMachineBackup', '/mnt/HD/HD_a2/Public']
+
+
+def share_copy(body, dev):
+    # Textkopie der Auswertung in eine Freigabe, auf die der Nutzer im Explorer Zugriff hat
+    txt = str(body.get('eval') or '').strip()
+    if not txt:
+        return ''
+    name = 'Codec-Test-%s.txt' % re.sub(r'[^A-Za-z0-9_-]', '', str(dev))[:40]
+    for d in SHARE_DIRS:
+        try:
+            if os.path.isdir(d):
+                with open(os.path.join(d, name), 'w', encoding='utf-8') as fh:
+                    fh.write(txt + '\n\n' + json.dumps(body.get('hw') or {}, ensure_ascii=False, indent=1)[:20000] + '\n')
+                return d + '/' + name
+        except OSError:
+            continue
+    return ''
+
+
 def route(h, method, p, q, user):
     """None = nicht zuständig."""
     if not p.startswith('/bmc/codectest'):
@@ -222,5 +242,5 @@ def route(h, method, p, q, user):
                 return A.J(h, {'error': 'INVALID'}, 400)
             body['savedAt'] = int(time.time())
             f.write_text(json.dumps(body, ensure_ascii=False)[:MAX_REPORT], 'utf-8')
-            return A.J(h, {'ok': True})
+            return A.J(h, {'ok': True, 'copy': share_copy(body, _dev(q))})
     return A.J(h, {'error': 'NOT_FOUND'}, 404)

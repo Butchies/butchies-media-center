@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.50.0: Auswertung als Textdatei in einer Freigabe
+- Der Codec-Test legt die Auswertung zusätzlich als `Codec-Test-<Gerät>.txt` in die Freigabe **TimeMachineBackup** (sonst Public), damit sie im Explorer ohne Zugriff auf den Datenordner abrufbar ist. Pfad wird nach dem Test angezeigt; fehlt die Freigabe, passiert nichts.
+
 ## 03.12.2026 – Butchies Media Center 3.49.0: fertiges Test-Paket (Ton, Bild, Untertitel)
 - **Neu: Test-Paket in der App** (ca. 11 MB, 228 Dateien, `app/codectest/`): fertige Mini-Clips, ffmpeg auf dem Server ist dafür nicht nötig. Enthält 8 Video-Formate × 12 Tonformate, Mix mit mehreren Tonspuren (inkl. AAC-Ersatzspuren für die KI), reine Tondateien (Stereo, 5.1, 7.1, verschiedene Abtastraten), Auflösungen 480p bis 4K, Bildraten 24–60, HDR10/HLG, Farbformate 4:2:2/4:4:4, Untertitel (eingebaut und als Datei) und Standbilder (JPG, PNG, WebP, AVIF, GIF, BMP, ICO, SVG).
 - **Neue Phase „5 · Bild, Surround, HDR, Untertitel, Bilder“** im Codec-Test; die Auswertung fasst alles in einfacher Sprache zusammen.

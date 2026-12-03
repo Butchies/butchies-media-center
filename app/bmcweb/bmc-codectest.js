@@ -340,7 +340,7 @@
     for (k in state.cells) { var s = state.cells[k].s; if (s === 'ok') ok++; else if (s === 'bad') bad++; else if (s === 'fix') fix++; }
     (state.mixRes || []).concat(state.libRes || [], [].concat.apply([], Object.keys(state.extra || {}).map(function (k) { return state.extra[k]; }))).forEach(function (r) { if (r.s === 'ok') ok++; else if (r.s === 'bad') bad++; else if (r.s === 'fix') fix++; });
     var rep = { eval: state.evalText || '', hw: state.hwInfo, ua: navigator.userAgent, cap: state.cap, cells: state.cells, mix: state.mixRes || [], lib: state.libRes || [], extra: state.extra || {}, rules: state.rules, counts: { ok: ok, bad: bad, fix: fix } };
-    api('/bmc/codectest/report', rep).catch(function () {});
+    api('/bmc/codectest/report', rep).then(function (r) { if (r && r.copy) msg('Auswertung gespeichert: ' + r.copy, 'ok'); }).catch(function () {});
     try { localStorage.setItem('bmc-codec-rules', JSON.stringify(state.rules)); } catch (e) {}
     return { ok: ok, bad: bad, fix: fix };
   }
