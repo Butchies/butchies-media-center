@@ -11,7 +11,8 @@
   try { var qb = /[?&]silkband=(0|1)/.exec(location.search || ''); if (qb) { if (qb[1] === '1') localStorage.setItem('bmcSilkBand', '1'); else localStorage.removeItem('bmcSilkBand'); } } catch (e) {}   // ?silkband=1 = Banner auf der Startseite an, ?silkband=0 = aus (Standard)
   var ua = navigator.userAgent || '';
   var echt = /\bSilk\/|; AEO[A-Z]{1,3}[ ;)]/.test(ua) && !/\bAFT[A-Z]/.test(ua);
-  if (v === '0' || (v !== '1' && !echt)) return;
+  /* 3.63.0: Echo-Sonderansicht aus (Nutzerwunsch) – Standard-Browser-Ansicht. Nur noch per ?silk=1 testbar. */
+  if (v !== '1') return;
   window.BMC_SILK = true;
   document.documentElement.classList.add('bmc-silk');
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'bmc/bmc-silk.css';

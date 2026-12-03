@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.63.0: Echo Show – Standard-Ansicht
+- Auf Nutzerwunsch ist die Sonderansicht für Echo Show/Silk abgeschaltet: der Echo zeigt dieselbe Standard-Oberfläche wie jeder Browser (Test der alten Ansicht nur noch mit `?silk=1`).
+
 ## 03.12.2026 – Butchies Media Center 3.62.0: Echo – Ansicht von gestern wiederhergestellt
 - Kopfleiste, Schriftgröße und Seitenaufbau der Silk-Ansicht wieder wie in 3.57 (die Änderungen von 3.58–3.61 haben die Kopfleiste doppelt übereinander gelegt).
 - Behalten: Besetzungs-Fotos im Hochformat (2:3) und größere ‹ ⌂ ☰ oben links auf der Filmseite.
