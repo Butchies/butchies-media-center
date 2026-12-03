@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.52.0: alle Versionen eines Films unten sichtbar
+- „Über“ auf der Filmseite zeigt bei mehreren Versionen (z. B. 1080p und 4K) **jede Version mit eigener Karte** (Cover, Datei, Video, Ton, Untertitel); nur 1 Untertitel je Version. Die Liste verschwindet nicht, wenn oben eine andere Version gewählt wird.
+- Codec-Test: Ist das Bild schuld (z. B. H.265 10 Bit auf Echo Show), steht das jetzt so da – nicht mehr „keine Tonspur rettet es“.
+- Löschen von Versionen bewusst NICHT eingebaut (auf Nutzerwunsch zurückgestellt).
+
 ## 03.12.2026 – Butchies Media Center 3.51.0: Codec-Test mit System-, Netz- und Detail-Angaben
 - Gerät wird erkannt (Echo Show/Fire über Silk), Betriebssystem, Chromium-/Silk-Version, GPU in der Auswertung.
 - **Netz:** Antwortzeit zum Media Center, Erreichbarkeit von Google, GitHub, TMDb, Cloudflare (vom Gerät aus, nur Anfrage – keine Daten gesendet), WebRTC-Verbindungsart (STUN von Google). Keine IP-Adressen werden gespeichert.

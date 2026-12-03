@@ -8,6 +8,7 @@
     '.bmcAbout h2{margin:0 0 .8em;font-size:1.6em}' +
     '.bmcAbout .bmcRow{margin:0 0 1em}.bmcAbout .bmcRow b{display:block;margin-bottom:.15em}' +
     '.bmcAbout .bmcRow span,.bmcAbout .bmcRow a{opacity:.85;word-break:break-all}.bmcAbout .bmcRow a,.bmcAbout .bmcRow a:visited{margin-right:.8em;opacity:1;color:#fff!important;text-decoration:underline}.bmcAbout .bmcRow a:hover{opacity:.75}' +
+    '.bmcAbout .bmcVer{margin:0 0 2em}.bmcAbout .bmcVerHead{display:flex;align-items:center;gap:1em;margin:0 0 .8em}.bmcAbout .bmcVerHead img{height:7em;border-radius:.4em}.bmcAbout .bmcVerHead h2{margin:0;font-size:1.25em}' +
     '.bmcAbout .bmcCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(19em,1fr));gap:1em;margin-top:1.2em}' +
     '.bmcAbout .bmcCard{background:rgba(255,255,255,.06);border-radius:.6em;padding:.9em 1.1em}' +
     '.bmcAbout .bmcCard h3{margin:0 0 .6em;font-size:1.1em}' +
@@ -45,8 +46,7 @@
   }
 
   function build(it) {
-    var ms = (it.MediaSources || [])[0];
-    if (!ms) return null;
+    if (!(it.MediaSources || []).length) return null;
     var box = el('div', 'bmcAbout'); box.appendChild(el('h2', '', 'Über'));
     row(box, 'Datum der letzten Wiedergabe', when(it.UserData && it.UserData.LastPlayedDate));
     row(box, 'Genres', (it.Genres || []).join(', '));
@@ -56,16 +56,29 @@
     if (p.Imdb) lnk('IMDb', 'https://www.imdb.com/title/' + encodeURIComponent(p.Imdb) + '/');
     if (p.Tmdb) lnk('TheMovieDb', 'https://www.themoviedb.org/' + (tv ? 'tv/' : 'movie/') + encodeURIComponent(p.Tmdb));
     if (links.firstChild) row(box, 'Links', links);
+    var srcs = it.MediaSources || [], multi = srcs.length > 1, api0 = window.ApiClient;
+    srcs.forEach(function (ms, n) {
+    var wrap = el('div', 'bmcVer');
+    if (multi) {
+      var hd = el('div', 'bmcVerHead');
+      try {
+        var tag = it.ImageTags && it.ImageTags.Primary;
+        if (tag && api0 && api0.getScaledImageUrl) { var im = el('img'); im.src = api0.getScaledImageUrl(it.Id, { type: 'Primary', maxHeight: 150, tag: tag }); im.alt = ''; hd.appendChild(im); }
+      } catch (e) {}
+      hd.appendChild(el('h2', '', 'Version ' + (n + 1) + ' von ' + srcs.length + ': ' + (ms.Name || '')));
+      wrap.appendChild(hd);
+    }
     var info = el('span');
-    info.appendChild(document.createTextNode(it.Path || ms.Path || '')); info.appendChild(el('br'));
+    info.appendChild(document.createTextNode(ms.Path || (n === 0 ? it.Path : '') || '')); info.appendChild(el('br'));
     info.appendChild(document.createTextNode([(ms.Container || '').toUpperCase(), size(ms.Size),
       it.DateCreated ? 'Hinzugefügt ' + when(it.DateCreated) : ''].filter(Boolean).join('   ')));
-    row(box, 'Medieninformationen', info);
+    row(wrap, 'Medieninformationen', info);
 
-    var cards = el('div', 'bmcCards');
+    var cards = el('div', 'bmcCards'), subDone = false;
     (ms.MediaStreams || []).forEach(function (s) {
       var c = el('div', 'bmcCard'), t = s.Type;
       if (t !== 'Video' && t !== 'Audio' && t !== 'Subtitle') return;
+      if (t === 'Subtitle') { if (subDone) return; subDone = true; }   // nur 1 Untertitel je Version
       c.appendChild(el('h3', '', t === 'Video' ? 'Video' : t === 'Audio' ? 'Audio' : 'Untertitel'));
       kv(c, 'Titel', s.DisplayTitle);
       kv(c, 'Eingebetteter Titel', s.Title);
@@ -96,7 +109,8 @@
       }
       cards.appendChild(c);
     });
-    box.appendChild(cards);
+    wrap.appendChild(cards); box.appendChild(wrap);
+    });
     return box;
   }
 

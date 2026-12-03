@@ -27,6 +27,7 @@
   var MIX = ['aac', 'ac3', 'eac3', 'dts'];            // Mix-Clip: mehrere Tonspuren in einer Datei
 
   function vkey(c, b) { return c + b; }
+  function vidBad(c, b) { var x = state.cells[vkey(c, b) + '/aac']; return !!(x && x.s === 'bad'); }   // echter Prüfclip war schon mit AAC rot = das Bild ist schuld
   function capVideo(v) { var t = 'video/mp4; codecs="' + v[3] + '"'; return !!(v[0] === 'vp9' || v[0] === 'av1' ? (document.createElement('video').canPlayType(t) || window.MediaSource && MediaSource.isTypeSupported('video/webm; codecs="' + v[3] + '"')) : document.createElement('video').canPlayType(t)); }
   function capAudio(a) { var el = document.createElement('video'); return !!(el.canPlayType(a[2]) || (window.MediaSource && MediaSource.isTypeSupported(a[2]))); }
 
@@ -198,7 +199,7 @@
       if (!state.manifest && (!encOk('video', v[0]) || c.some(function (x) { return !encOk('audio', x); }))) { state.mixRes.push({ n: name, s: 'skip', m: '– nicht erzeugbar' }); draw(); return next(); }
       return play(main, 12000).then(function (r) {
         if (r.ok) { state.mixRes.push({ n: name, s: 'ok', m: '✓ Standard-Tonspur läuft' }); log('✓ Mix ' + name); draw(); return next(); }
-        if (!r.videoOk && state.cap['v' + vkey(v[0], v[1])] === false) {
+        if (!r.videoOk && (state.cap['v' + vkey(v[0], v[1])] === false || vidBad(v[0], v[1]))) {
           state.mixRes.push({ n: name, s: 'bad', m: '✗ Video ' + v[2] + ' geht nicht (Tonspur-Wechsel hilft nicht)' }); log('✗ Mix ' + name + ' – Video-Format nicht unterstützt'); draw(); return next();
         }
         log('Mix ' + name + ' rot (' + r.err + ') → KI prüft die anderen Tonspuren');
@@ -308,7 +309,7 @@
       var name = it.name + ' – ' + desc;
       return play(src(it), 14000).then(function (r) {
         if (r.ok) { state.libRes.push({ n: name, s: 'ok', m: '✓' }); log('✓ ' + it.name); draw(); return next(); }
-        if (!r.videoOk && !state.cap['v' + vkey(it.v.codec, it.v.bits >= 10 ? 10 : 8)]) { state.libRes.push({ n: name, s: 'bad', m: '✗ Video: ' + it.v.codec.toUpperCase() + ' ' + it.v.bits + ' Bit geht auf diesem Gerät nicht', t: 'Dagegen hilft nur ein anderes Gerät oder Umwandlung des Films' }); log('✗ ' + it.name + ' – Video wird nicht unterstützt'); draw(); return next(); }
+        if (!r.videoOk && (!state.cap['v' + vkey(it.v.codec, it.v.bits >= 10 ? 10 : 8)] || vidBad(it.v.codec, it.v.bits >= 10 ? 10 : 8))) { state.libRes.push({ n: name, s: 'bad', m: '✗ Video: ' + it.v.codec.toUpperCase() + ' ' + it.v.bits + ' Bit geht auf diesem Gerät nicht', t: 'Das Bild ist schuld (' + it.v.codec.toUpperCase() + ' ' + it.v.bits + ' Bit): der Server müsste das Bild in H.264 mit 8 Bit umwandeln' }); log('✗ ' + it.name + ' – Video wird nicht unterstützt'); draw(); return next(); }
         log('Film rot: ' + it.name + ' (' + r.err + ') → KI wählt eine andere Tonspur');
         // Regeln: gleiche Sprache wie Standard zuerst, bekannte Formate vor unbekannten, mehr Kanäle zuletzt; am Ende AAC-Umwandlung der Standardspur
         var def = it.audio.filter(function (a) { return a.default; })[0] || it.audio[0];
