@@ -1,0 +1,2354 @@
+{
+"version": 1,
+"seconds": 1.0,
+"items": [
+{
+"group": "av",
+"id": "h2648/aac",
+"label": "H.264 8 Bit + AAC",
+"file": "av-h2648-aac.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "aac"
+},
+{
+"group": "av",
+"id": "h2648/mp3",
+"label": "H.264 8 Bit + MP3",
+"file": "av-h2648-mp3.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "mp3"
+},
+{
+"group": "av",
+"id": "h2648/opus",
+"label": "H.264 8 Bit + Opus",
+"file": "av-h2648-opus.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "opus"
+},
+{
+"group": "av",
+"id": "h2648/vorbis",
+"label": "H.264 8 Bit + Vorbis",
+"file": "av-h2648-vorbis.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "vorbis"
+},
+{
+"group": "av",
+"id": "h2648/flac",
+"label": "H.264 8 Bit + FLAC",
+"file": "av-h2648-flac.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "flac"
+},
+{
+"group": "av",
+"id": "h2648/ac3",
+"label": "H.264 8 Bit + AC3",
+"file": "av-h2648-ac3.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "ac3"
+},
+{
+"group": "av",
+"id": "h2648/eac3",
+"label": "H.264 8 Bit + E-AC3",
+"file": "av-h2648-eac3.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "eac3"
+},
+{
+"group": "av",
+"id": "h2648/dts",
+"label": "H.264 8 Bit + DTS",
+"file": "av-h2648-dts.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "dts"
+},
+{
+"group": "av",
+"id": "h2648/truehd",
+"label": "H.264 8 Bit + TrueHD",
+"file": "av-h2648-truehd.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "truehd"
+},
+{
+"group": "av",
+"id": "h2648/pcm",
+"label": "H.264 8 Bit + PCM",
+"file": "av-h2648-pcm.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "pcm"
+},
+{
+"group": "av",
+"id": "h2648/alac",
+"label": "H.264 8 Bit + ALAC",
+"file": "av-h2648-alac.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "alac"
+},
+{
+"group": "av",
+"id": "h2648/mp2",
+"label": "H.264 8 Bit + MP2",
+"file": "av-h2648-mp2.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"a": "mp2"
+},
+{
+"group": "av",
+"id": "h26410/aac",
+"label": "H.264 10 Bit + AAC",
+"file": "av-h26410-aac.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "aac"
+},
+{
+"group": "av",
+"id": "h26410/mp3",
+"label": "H.264 10 Bit + MP3",
+"file": "av-h26410-mp3.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "mp3"
+},
+{
+"group": "av",
+"id": "h26410/opus",
+"label": "H.264 10 Bit + Opus",
+"file": "av-h26410-opus.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "opus"
+},
+{
+"group": "av",
+"id": "h26410/vorbis",
+"label": "H.264 10 Bit + Vorbis",
+"file": "av-h26410-vorbis.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "vorbis"
+},
+{
+"group": "av",
+"id": "h26410/flac",
+"label": "H.264 10 Bit + FLAC",
+"file": "av-h26410-flac.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "flac"
+},
+{
+"group": "av",
+"id": "h26410/ac3",
+"label": "H.264 10 Bit + AC3",
+"file": "av-h26410-ac3.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "ac3"
+},
+{
+"group": "av",
+"id": "h26410/eac3",
+"label": "H.264 10 Bit + E-AC3",
+"file": "av-h26410-eac3.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "eac3"
+},
+{
+"group": "av",
+"id": "h26410/dts",
+"label": "H.264 10 Bit + DTS",
+"file": "av-h26410-dts.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "dts"
+},
+{
+"group": "av",
+"id": "h26410/truehd",
+"label": "H.264 10 Bit + TrueHD",
+"file": "av-h26410-truehd.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "truehd"
+},
+{
+"group": "av",
+"id": "h26410/pcm",
+"label": "H.264 10 Bit + PCM",
+"file": "av-h26410-pcm.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "pcm"
+},
+{
+"group": "av",
+"id": "h26410/alac",
+"label": "H.264 10 Bit + ALAC",
+"file": "av-h26410-alac.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "alac"
+},
+{
+"group": "av",
+"id": "h26410/mp2",
+"label": "H.264 10 Bit + MP2",
+"file": "av-h26410-mp2.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"a": "mp2"
+},
+{
+"group": "av",
+"id": "hevc8/aac",
+"label": "H.265 8 Bit + AAC",
+"file": "av-hevc8-aac.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "aac"
+},
+{
+"group": "av",
+"id": "hevc8/mp3",
+"label": "H.265 8 Bit + MP3",
+"file": "av-hevc8-mp3.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "mp3"
+},
+{
+"group": "av",
+"id": "hevc8/opus",
+"label": "H.265 8 Bit + Opus",
+"file": "av-hevc8-opus.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "opus"
+},
+{
+"group": "av",
+"id": "hevc8/vorbis",
+"label": "H.265 8 Bit + Vorbis",
+"file": "av-hevc8-vorbis.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "vorbis"
+},
+{
+"group": "av",
+"id": "hevc8/flac",
+"label": "H.265 8 Bit + FLAC",
+"file": "av-hevc8-flac.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "flac"
+},
+{
+"group": "av",
+"id": "hevc8/ac3",
+"label": "H.265 8 Bit + AC3",
+"file": "av-hevc8-ac3.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "ac3"
+},
+{
+"group": "av",
+"id": "hevc8/eac3",
+"label": "H.265 8 Bit + E-AC3",
+"file": "av-hevc8-eac3.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "eac3"
+},
+{
+"group": "av",
+"id": "hevc8/dts",
+"label": "H.265 8 Bit + DTS",
+"file": "av-hevc8-dts.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "dts"
+},
+{
+"group": "av",
+"id": "hevc8/truehd",
+"label": "H.265 8 Bit + TrueHD",
+"file": "av-hevc8-truehd.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "truehd"
+},
+{
+"group": "av",
+"id": "hevc8/pcm",
+"label": "H.265 8 Bit + PCM",
+"file": "av-hevc8-pcm.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "pcm"
+},
+{
+"group": "av",
+"id": "hevc8/alac",
+"label": "H.265 8 Bit + ALAC",
+"file": "av-hevc8-alac.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "alac"
+},
+{
+"group": "av",
+"id": "hevc8/mp2",
+"label": "H.265 8 Bit + MP2",
+"file": "av-hevc8-mp2.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"a": "mp2"
+},
+{
+"group": "av",
+"id": "hevc10/aac",
+"label": "H.265 10 Bit + AAC",
+"file": "av-hevc10-aac.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "aac"
+},
+{
+"group": "av",
+"id": "hevc10/mp3",
+"label": "H.265 10 Bit + MP3",
+"file": "av-hevc10-mp3.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "mp3"
+},
+{
+"group": "av",
+"id": "hevc10/opus",
+"label": "H.265 10 Bit + Opus",
+"file": "av-hevc10-opus.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "opus"
+},
+{
+"group": "av",
+"id": "hevc10/vorbis",
+"label": "H.265 10 Bit + Vorbis",
+"file": "av-hevc10-vorbis.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "vorbis"
+},
+{
+"group": "av",
+"id": "hevc10/flac",
+"label": "H.265 10 Bit + FLAC",
+"file": "av-hevc10-flac.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "flac"
+},
+{
+"group": "av",
+"id": "hevc10/ac3",
+"label": "H.265 10 Bit + AC3",
+"file": "av-hevc10-ac3.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "ac3"
+},
+{
+"group": "av",
+"id": "hevc10/eac3",
+"label": "H.265 10 Bit + E-AC3",
+"file": "av-hevc10-eac3.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "eac3"
+},
+{
+"group": "av",
+"id": "hevc10/dts",
+"label": "H.265 10 Bit + DTS",
+"file": "av-hevc10-dts.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "dts"
+},
+{
+"group": "av",
+"id": "hevc10/truehd",
+"label": "H.265 10 Bit + TrueHD",
+"file": "av-hevc10-truehd.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "truehd"
+},
+{
+"group": "av",
+"id": "hevc10/pcm",
+"label": "H.265 10 Bit + PCM",
+"file": "av-hevc10-pcm.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "pcm"
+},
+{
+"group": "av",
+"id": "hevc10/alac",
+"label": "H.265 10 Bit + ALAC",
+"file": "av-hevc10-alac.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "alac"
+},
+{
+"group": "av",
+"id": "hevc10/mp2",
+"label": "H.265 10 Bit + MP2",
+"file": "av-hevc10-mp2.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"a": "mp2"
+},
+{
+"group": "av",
+"id": "vp98/aac",
+"label": "VP9 8 Bit + AAC",
+"file": "av-vp98-aac.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "aac"
+},
+{
+"group": "av",
+"id": "vp98/mp3",
+"label": "VP9 8 Bit + MP3",
+"file": "av-vp98-mp3.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "mp3"
+},
+{
+"group": "av",
+"id": "vp98/opus",
+"label": "VP9 8 Bit + Opus",
+"file": "av-vp98-opus.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "opus"
+},
+{
+"group": "av",
+"id": "vp98/vorbis",
+"label": "VP9 8 Bit + Vorbis",
+"file": "av-vp98-vorbis.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "vorbis"
+},
+{
+"group": "av",
+"id": "vp98/flac",
+"label": "VP9 8 Bit + FLAC",
+"file": "av-vp98-flac.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "flac"
+},
+{
+"group": "av",
+"id": "vp98/ac3",
+"label": "VP9 8 Bit + AC3",
+"file": "av-vp98-ac3.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "ac3"
+},
+{
+"group": "av",
+"id": "vp98/eac3",
+"label": "VP9 8 Bit + E-AC3",
+"file": "av-vp98-eac3.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "eac3"
+},
+{
+"group": "av",
+"id": "vp98/dts",
+"label": "VP9 8 Bit + DTS",
+"file": "av-vp98-dts.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "dts"
+},
+{
+"group": "av",
+"id": "vp98/truehd",
+"label": "VP9 8 Bit + TrueHD",
+"file": "av-vp98-truehd.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "truehd"
+},
+{
+"group": "av",
+"id": "vp98/pcm",
+"label": "VP9 8 Bit + PCM",
+"file": "av-vp98-pcm.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "pcm"
+},
+{
+"group": "av",
+"id": "vp98/alac",
+"label": "VP9 8 Bit + ALAC",
+"file": "av-vp98-alac.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "alac"
+},
+{
+"group": "av",
+"id": "vp98/mp2",
+"label": "VP9 8 Bit + MP2",
+"file": "av-vp98-mp2.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"a": "mp2"
+},
+{
+"group": "av",
+"id": "vp910/aac",
+"label": "VP9 10 Bit + AAC",
+"file": "av-vp910-aac.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "aac"
+},
+{
+"group": "av",
+"id": "vp910/mp3",
+"label": "VP9 10 Bit + MP3",
+"file": "av-vp910-mp3.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "mp3"
+},
+{
+"group": "av",
+"id": "vp910/opus",
+"label": "VP9 10 Bit + Opus",
+"file": "av-vp910-opus.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "opus"
+},
+{
+"group": "av",
+"id": "vp910/vorbis",
+"label": "VP9 10 Bit + Vorbis",
+"file": "av-vp910-vorbis.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "vorbis"
+},
+{
+"group": "av",
+"id": "vp910/flac",
+"label": "VP9 10 Bit + FLAC",
+"file": "av-vp910-flac.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "flac"
+},
+{
+"group": "av",
+"id": "vp910/ac3",
+"label": "VP9 10 Bit + AC3",
+"file": "av-vp910-ac3.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "ac3"
+},
+{
+"group": "av",
+"id": "vp910/eac3",
+"label": "VP9 10 Bit + E-AC3",
+"file": "av-vp910-eac3.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "eac3"
+},
+{
+"group": "av",
+"id": "vp910/dts",
+"label": "VP9 10 Bit + DTS",
+"file": "av-vp910-dts.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "dts"
+},
+{
+"group": "av",
+"id": "vp910/truehd",
+"label": "VP9 10 Bit + TrueHD",
+"file": "av-vp910-truehd.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "truehd"
+},
+{
+"group": "av",
+"id": "vp910/pcm",
+"label": "VP9 10 Bit + PCM",
+"file": "av-vp910-pcm.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "pcm"
+},
+{
+"group": "av",
+"id": "vp910/alac",
+"label": "VP9 10 Bit + ALAC",
+"file": "av-vp910-alac.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "alac"
+},
+{
+"group": "av",
+"id": "vp910/mp2",
+"label": "VP9 10 Bit + MP2",
+"file": "av-vp910-mp2.mkv",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"a": "mp2"
+},
+{
+"group": "av",
+"id": "av18/aac",
+"label": "AV1 8 Bit + AAC",
+"file": "av-av18-aac.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "aac"
+},
+{
+"group": "av",
+"id": "av18/mp3",
+"label": "AV1 8 Bit + MP3",
+"file": "av-av18-mp3.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "mp3"
+},
+{
+"group": "av",
+"id": "av18/opus",
+"label": "AV1 8 Bit + Opus",
+"file": "av-av18-opus.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "opus"
+},
+{
+"group": "av",
+"id": "av18/vorbis",
+"label": "AV1 8 Bit + Vorbis",
+"file": "av-av18-vorbis.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "vorbis"
+},
+{
+"group": "av",
+"id": "av18/flac",
+"label": "AV1 8 Bit + FLAC",
+"file": "av-av18-flac.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "flac"
+},
+{
+"group": "av",
+"id": "av18/ac3",
+"label": "AV1 8 Bit + AC3",
+"file": "av-av18-ac3.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "ac3"
+},
+{
+"group": "av",
+"id": "av18/eac3",
+"label": "AV1 8 Bit + E-AC3",
+"file": "av-av18-eac3.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "eac3"
+},
+{
+"group": "av",
+"id": "av18/dts",
+"label": "AV1 8 Bit + DTS",
+"file": "av-av18-dts.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "dts"
+},
+{
+"group": "av",
+"id": "av18/truehd",
+"label": "AV1 8 Bit + TrueHD",
+"file": "av-av18-truehd.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "truehd"
+},
+{
+"group": "av",
+"id": "av18/pcm",
+"label": "AV1 8 Bit + PCM",
+"file": "av-av18-pcm.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "pcm"
+},
+{
+"group": "av",
+"id": "av18/alac",
+"label": "AV1 8 Bit + ALAC",
+"file": "av-av18-alac.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "alac"
+},
+{
+"group": "av",
+"id": "av18/mp2",
+"label": "AV1 8 Bit + MP2",
+"file": "av-av18-mp2.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"a": "mp2"
+},
+{
+"group": "av",
+"id": "av110/aac",
+"label": "AV1 10 Bit + AAC",
+"file": "av-av110-aac.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "aac"
+},
+{
+"group": "av",
+"id": "av110/mp3",
+"label": "AV1 10 Bit + MP3",
+"file": "av-av110-mp3.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "mp3"
+},
+{
+"group": "av",
+"id": "av110/opus",
+"label": "AV1 10 Bit + Opus",
+"file": "av-av110-opus.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "opus"
+},
+{
+"group": "av",
+"id": "av110/vorbis",
+"label": "AV1 10 Bit + Vorbis",
+"file": "av-av110-vorbis.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "vorbis"
+},
+{
+"group": "av",
+"id": "av110/flac",
+"label": "AV1 10 Bit + FLAC",
+"file": "av-av110-flac.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "flac"
+},
+{
+"group": "av",
+"id": "av110/ac3",
+"label": "AV1 10 Bit + AC3",
+"file": "av-av110-ac3.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "ac3"
+},
+{
+"group": "av",
+"id": "av110/eac3",
+"label": "AV1 10 Bit + E-AC3",
+"file": "av-av110-eac3.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "eac3"
+},
+{
+"group": "av",
+"id": "av110/dts",
+"label": "AV1 10 Bit + DTS",
+"file": "av-av110-dts.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "dts"
+},
+{
+"group": "av",
+"id": "av110/truehd",
+"label": "AV1 10 Bit + TrueHD",
+"file": "av-av110-truehd.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "truehd"
+},
+{
+"group": "av",
+"id": "av110/pcm",
+"label": "AV1 10 Bit + PCM",
+"file": "av-av110-pcm.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "pcm"
+},
+{
+"group": "av",
+"id": "av110/alac",
+"label": "AV1 10 Bit + ALAC",
+"file": "av-av110-alac.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "alac"
+},
+{
+"group": "av",
+"id": "av110/mp2",
+"label": "AV1 10 Bit + MP2",
+"file": "av-av110-mp2.mkv",
+"kind": "video",
+"v": "av1",
+"bits": 10,
+"a": "mp2"
+},
+{
+"group": "mix",
+"id": "h2648/dts+ac3+aac",
+"label": "H.264 8 Bit + DTS / AC3 / AAC",
+"file": "mix-h2648-dts_ac3_aac.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"tracks": [
+"dts",
+"ac3",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "h2648/dts+ac3+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-h2648-dts_ac3_aac.track0.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/dts+ac3+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "h2648/dts+ac3+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-h2648-dts_ac3_aac.track1.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/dts+ac3+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "h2648/dts+ac3+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-h2648-dts_ac3_aac.track2.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/dts+ac3+aac",
+"track": 2
+},
+{
+"group": "mix",
+"id": "h2648/truehd+eac3+aac",
+"label": "H.264 8 Bit + TrueHD / E-AC3 / AAC",
+"file": "mix-h2648-truehd_eac3_aac.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"tracks": [
+"truehd",
+"eac3",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "h2648/truehd+eac3+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-h2648-truehd_eac3_aac.track0.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/truehd+eac3+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "h2648/truehd+eac3+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-h2648-truehd_eac3_aac.track1.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/truehd+eac3+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "h2648/truehd+eac3+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-h2648-truehd_eac3_aac.track2.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/truehd+eac3+aac",
+"track": 2
+},
+{
+"group": "mix",
+"id": "h2648/dts+eac3+flac+aac",
+"label": "H.264 8 Bit + DTS / E-AC3 / FLAC / AAC",
+"file": "mix-h2648-dts_eac3_flac_aac.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"tracks": [
+"dts",
+"eac3",
+"flac",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "h2648/dts+eac3+flac+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-h2648-dts_eac3_flac_aac.track0.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/dts+eac3+flac+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "h2648/dts+eac3+flac+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-h2648-dts_eac3_flac_aac.track1.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/dts+eac3+flac+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "h2648/dts+eac3+flac+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-h2648-dts_eac3_flac_aac.track2.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/dts+eac3+flac+aac",
+"track": 2
+},
+{
+"group": "mixfix",
+"id": "h2648/dts+eac3+flac+aac/3",
+"label": "Spur 4 als AAC",
+"file": "mix-h2648-dts_eac3_flac_aac.track3.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/dts+eac3+flac+aac",
+"track": 3
+},
+{
+"group": "mix",
+"id": "h2648/ac3+opus+mp3",
+"label": "H.264 8 Bit + AC3 / Opus / MP3",
+"file": "mix-h2648-ac3_opus_mp3.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"tracks": [
+"ac3",
+"opus",
+"mp3"
+]
+},
+{
+"group": "mixfix",
+"id": "h2648/ac3+opus+mp3/0",
+"label": "Spur 1 als AAC",
+"file": "mix-h2648-ac3_opus_mp3.track0.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/ac3+opus+mp3",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "h2648/ac3+opus+mp3/1",
+"label": "Spur 2 als AAC",
+"file": "mix-h2648-ac3_opus_mp3.track1.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/ac3+opus+mp3",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "h2648/ac3+opus+mp3/2",
+"label": "Spur 3 als AAC",
+"file": "mix-h2648-ac3_opus_mp3.track2.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"parent": "h2648/ac3+opus+mp3",
+"track": 2
+},
+{
+"group": "mix",
+"id": "hevc8/dts+ac3+aac",
+"label": "H.265 8 Bit + DTS / AC3 / AAC",
+"file": "mix-hevc8-dts_ac3_aac.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"tracks": [
+"dts",
+"ac3",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "hevc8/dts+ac3+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-hevc8-dts_ac3_aac.track0.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/dts+ac3+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "hevc8/dts+ac3+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-hevc8-dts_ac3_aac.track1.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/dts+ac3+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "hevc8/dts+ac3+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-hevc8-dts_ac3_aac.track2.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/dts+ac3+aac",
+"track": 2
+},
+{
+"group": "mix",
+"id": "hevc8/truehd+eac3+aac",
+"label": "H.265 8 Bit + TrueHD / E-AC3 / AAC",
+"file": "mix-hevc8-truehd_eac3_aac.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"tracks": [
+"truehd",
+"eac3",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "hevc8/truehd+eac3+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-hevc8-truehd_eac3_aac.track0.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/truehd+eac3+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "hevc8/truehd+eac3+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-hevc8-truehd_eac3_aac.track1.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/truehd+eac3+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "hevc8/truehd+eac3+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-hevc8-truehd_eac3_aac.track2.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/truehd+eac3+aac",
+"track": 2
+},
+{
+"group": "mix",
+"id": "hevc8/dts+eac3+flac+aac",
+"label": "H.265 8 Bit + DTS / E-AC3 / FLAC / AAC",
+"file": "mix-hevc8-dts_eac3_flac_aac.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"tracks": [
+"dts",
+"eac3",
+"flac",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "hevc8/dts+eac3+flac+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-hevc8-dts_eac3_flac_aac.track0.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/dts+eac3+flac+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "hevc8/dts+eac3+flac+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-hevc8-dts_eac3_flac_aac.track1.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/dts+eac3+flac+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "hevc8/dts+eac3+flac+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-hevc8-dts_eac3_flac_aac.track2.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/dts+eac3+flac+aac",
+"track": 2
+},
+{
+"group": "mixfix",
+"id": "hevc8/dts+eac3+flac+aac/3",
+"label": "Spur 4 als AAC",
+"file": "mix-hevc8-dts_eac3_flac_aac.track3.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/dts+eac3+flac+aac",
+"track": 3
+},
+{
+"group": "mix",
+"id": "hevc8/ac3+opus+mp3",
+"label": "H.265 8 Bit + AC3 / Opus / MP3",
+"file": "mix-hevc8-ac3_opus_mp3.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"tracks": [
+"ac3",
+"opus",
+"mp3"
+]
+},
+{
+"group": "mixfix",
+"id": "hevc8/ac3+opus+mp3/0",
+"label": "Spur 1 als AAC",
+"file": "mix-hevc8-ac3_opus_mp3.track0.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/ac3+opus+mp3",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "hevc8/ac3+opus+mp3/1",
+"label": "Spur 2 als AAC",
+"file": "mix-hevc8-ac3_opus_mp3.track1.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/ac3+opus+mp3",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "hevc8/ac3+opus+mp3/2",
+"label": "Spur 3 als AAC",
+"file": "mix-hevc8-ac3_opus_mp3.track2.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"parent": "hevc8/ac3+opus+mp3",
+"track": 2
+},
+{
+"group": "mix",
+"id": "h26410/dts+ac3+aac",
+"label": "H.264 10 Bit + DTS / AC3 / AAC",
+"file": "mix-h26410-dts_ac3_aac.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"tracks": [
+"dts",
+"ac3",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "h26410/dts+ac3+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-h26410-dts_ac3_aac.track0.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/dts+ac3+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "h26410/dts+ac3+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-h26410-dts_ac3_aac.track1.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/dts+ac3+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "h26410/dts+ac3+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-h26410-dts_ac3_aac.track2.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/dts+ac3+aac",
+"track": 2
+},
+{
+"group": "mix",
+"id": "h26410/truehd+eac3+aac",
+"label": "H.264 10 Bit + TrueHD / E-AC3 / AAC",
+"file": "mix-h26410-truehd_eac3_aac.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"tracks": [
+"truehd",
+"eac3",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "h26410/truehd+eac3+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-h26410-truehd_eac3_aac.track0.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/truehd+eac3+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "h26410/truehd+eac3+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-h26410-truehd_eac3_aac.track1.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/truehd+eac3+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "h26410/truehd+eac3+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-h26410-truehd_eac3_aac.track2.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/truehd+eac3+aac",
+"track": 2
+},
+{
+"group": "mix",
+"id": "h26410/dts+eac3+flac+aac",
+"label": "H.264 10 Bit + DTS / E-AC3 / FLAC / AAC",
+"file": "mix-h26410-dts_eac3_flac_aac.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"tracks": [
+"dts",
+"eac3",
+"flac",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "h26410/dts+eac3+flac+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-h26410-dts_eac3_flac_aac.track0.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/dts+eac3+flac+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "h26410/dts+eac3+flac+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-h26410-dts_eac3_flac_aac.track1.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/dts+eac3+flac+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "h26410/dts+eac3+flac+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-h26410-dts_eac3_flac_aac.track2.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/dts+eac3+flac+aac",
+"track": 2
+},
+{
+"group": "mixfix",
+"id": "h26410/dts+eac3+flac+aac/3",
+"label": "Spur 4 als AAC",
+"file": "mix-h26410-dts_eac3_flac_aac.track3.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/dts+eac3+flac+aac",
+"track": 3
+},
+{
+"group": "mix",
+"id": "h26410/ac3+opus+mp3",
+"label": "H.264 10 Bit + AC3 / Opus / MP3",
+"file": "mix-h26410-ac3_opus_mp3.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"tracks": [
+"ac3",
+"opus",
+"mp3"
+]
+},
+{
+"group": "mixfix",
+"id": "h26410/ac3+opus+mp3/0",
+"label": "Spur 1 als AAC",
+"file": "mix-h26410-ac3_opus_mp3.track0.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/ac3+opus+mp3",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "h26410/ac3+opus+mp3/1",
+"label": "Spur 2 als AAC",
+"file": "mix-h26410-ac3_opus_mp3.track1.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/ac3+opus+mp3",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "h26410/ac3+opus+mp3/2",
+"label": "Spur 3 als AAC",
+"file": "mix-h26410-ac3_opus_mp3.track2.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10,
+"parent": "h26410/ac3+opus+mp3",
+"track": 2
+},
+{
+"group": "mix",
+"id": "hevc10/dts+ac3+aac",
+"label": "H.265 10 Bit + DTS / AC3 / AAC",
+"file": "mix-hevc10-dts_ac3_aac.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"tracks": [
+"dts",
+"ac3",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "hevc10/dts+ac3+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-hevc10-dts_ac3_aac.track0.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/dts+ac3+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "hevc10/dts+ac3+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-hevc10-dts_ac3_aac.track1.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/dts+ac3+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "hevc10/dts+ac3+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-hevc10-dts_ac3_aac.track2.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/dts+ac3+aac",
+"track": 2
+},
+{
+"group": "mix",
+"id": "hevc10/truehd+eac3+aac",
+"label": "H.265 10 Bit + TrueHD / E-AC3 / AAC",
+"file": "mix-hevc10-truehd_eac3_aac.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"tracks": [
+"truehd",
+"eac3",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "hevc10/truehd+eac3+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-hevc10-truehd_eac3_aac.track0.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/truehd+eac3+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "hevc10/truehd+eac3+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-hevc10-truehd_eac3_aac.track1.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/truehd+eac3+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "hevc10/truehd+eac3+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-hevc10-truehd_eac3_aac.track2.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/truehd+eac3+aac",
+"track": 2
+},
+{
+"group": "mix",
+"id": "hevc10/dts+eac3+flac+aac",
+"label": "H.265 10 Bit + DTS / E-AC3 / FLAC / AAC",
+"file": "mix-hevc10-dts_eac3_flac_aac.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"tracks": [
+"dts",
+"eac3",
+"flac",
+"aac"
+]
+},
+{
+"group": "mixfix",
+"id": "hevc10/dts+eac3+flac+aac/0",
+"label": "Spur 1 als AAC",
+"file": "mix-hevc10-dts_eac3_flac_aac.track0.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/dts+eac3+flac+aac",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "hevc10/dts+eac3+flac+aac/1",
+"label": "Spur 2 als AAC",
+"file": "mix-hevc10-dts_eac3_flac_aac.track1.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/dts+eac3+flac+aac",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "hevc10/dts+eac3+flac+aac/2",
+"label": "Spur 3 als AAC",
+"file": "mix-hevc10-dts_eac3_flac_aac.track2.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/dts+eac3+flac+aac",
+"track": 2
+},
+{
+"group": "mixfix",
+"id": "hevc10/dts+eac3+flac+aac/3",
+"label": "Spur 4 als AAC",
+"file": "mix-hevc10-dts_eac3_flac_aac.track3.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/dts+eac3+flac+aac",
+"track": 3
+},
+{
+"group": "mix",
+"id": "hevc10/ac3+opus+mp3",
+"label": "H.265 10 Bit + AC3 / Opus / MP3",
+"file": "mix-hevc10-ac3_opus_mp3.mkv",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"tracks": [
+"ac3",
+"opus",
+"mp3"
+]
+},
+{
+"group": "mixfix",
+"id": "hevc10/ac3+opus+mp3/0",
+"label": "Spur 1 als AAC",
+"file": "mix-hevc10-ac3_opus_mp3.track0.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/ac3+opus+mp3",
+"track": 0
+},
+{
+"group": "mixfix",
+"id": "hevc10/ac3+opus+mp3/1",
+"label": "Spur 2 als AAC",
+"file": "mix-hevc10-ac3_opus_mp3.track1.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/ac3+opus+mp3",
+"track": 1
+},
+{
+"group": "mixfix",
+"id": "hevc10/ac3+opus+mp3/2",
+"label": "Spur 3 als AAC",
+"file": "mix-hevc10-ac3_opus_mp3.track2.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"parent": "hevc10/ac3+opus+mp3",
+"track": 2
+},
+{
+"group": "audio",
+"id": "aac/2",
+"label": "AAC Stereo",
+"file": "ao-aac-2ch.m4a",
+"kind": "audio",
+"a": "aac",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "mp3/2",
+"label": "MP3 Stereo",
+"file": "ao-mp3-2ch.mp3",
+"kind": "audio",
+"a": "mp3",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "opus/2",
+"label": "Opus Stereo",
+"file": "ao-opus-2ch.mka",
+"kind": "audio",
+"a": "opus",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "vorbis/2",
+"label": "Vorbis Stereo",
+"file": "ao-vorbis-2ch.mka",
+"kind": "audio",
+"a": "vorbis",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "flac/2",
+"label": "FLAC Stereo",
+"file": "ao-flac-2ch.flac",
+"kind": "audio",
+"a": "flac",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "ac3/2",
+"label": "AC3 Stereo",
+"file": "ao-ac3-2ch.mka",
+"kind": "audio",
+"a": "ac3",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "eac3/2",
+"label": "E-AC3 Stereo",
+"file": "ao-eac3-2ch.mka",
+"kind": "audio",
+"a": "eac3",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "dts/2",
+"label": "DTS Stereo",
+"file": "ao-dts-2ch.mka",
+"kind": "audio",
+"a": "dts",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "truehd/2",
+"label": "TrueHD Stereo",
+"file": "ao-truehd-2ch.mka",
+"kind": "audio",
+"a": "truehd",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "pcm/2",
+"label": "PCM Stereo",
+"file": "ao-pcm-2ch.wav",
+"kind": "audio",
+"a": "pcm",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "alac/2",
+"label": "ALAC Stereo",
+"file": "ao-alac-2ch.m4a",
+"kind": "audio",
+"a": "alac",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "mp2/2",
+"label": "MP2 Stereo",
+"file": "ao-mp2-2ch.mka",
+"kind": "audio",
+"a": "mp2",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "aac/6",
+"label": "AAC 5.1",
+"file": "ao-aac-6ch.m4a",
+"kind": "audio",
+"a": "aac",
+"ch": 6
+},
+{
+"group": "audio",
+"id": "ac3/6",
+"label": "AC3 5.1",
+"file": "ao-ac3-6ch.mka",
+"kind": "audio",
+"a": "ac3",
+"ch": 6
+},
+{
+"group": "audio",
+"id": "eac3/6",
+"label": "E-AC3 5.1",
+"file": "ao-eac3-6ch.mka",
+"kind": "audio",
+"a": "eac3",
+"ch": 6
+},
+{
+"group": "audio",
+"id": "dts/6",
+"label": "DTS 5.1",
+"file": "ao-dts-6ch.mka",
+"kind": "audio",
+"a": "dts",
+"ch": 6
+},
+{
+"group": "audio",
+"id": "truehd/6",
+"label": "TrueHD 5.1",
+"file": "ao-truehd-6ch.mka",
+"kind": "audio",
+"a": "truehd",
+"ch": 6
+},
+{
+"group": "audio",
+"id": "flac/6",
+"label": "FLAC 5.1",
+"file": "ao-flac-6ch.flac",
+"kind": "audio",
+"a": "flac",
+"ch": 6
+},
+{
+"group": "audio",
+"id": "opus/6",
+"label": "Opus 5.1",
+"file": "ao-opus-6ch.mka",
+"kind": "audio",
+"a": "opus",
+"ch": 6
+},
+{
+"group": "audio",
+"id": "pcm/6",
+"label": "PCM 5.1",
+"file": "ao-pcm-6ch.wav",
+"kind": "audio",
+"a": "pcm",
+"ch": 6
+},
+{
+"group": "audio",
+"id": "flac/8",
+"label": "FLAC 7.1",
+"file": "ao-flac-8ch.flac",
+"kind": "audio",
+"a": "flac",
+"ch": 8
+},
+{
+"group": "audio",
+"id": "pcm/8",
+"label": "PCM 7.1",
+"file": "ao-pcm-8ch.wav",
+"kind": "audio",
+"a": "pcm",
+"ch": 8
+},
+{
+"group": "audio",
+"id": "flac96",
+"label": "FLAC 24 Bit / 96 kHz",
+"file": "ao-flac96.flac",
+"kind": "audio",
+"a": "flac",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "pcm96",
+"label": "PCM 24 Bit / 96 kHz",
+"file": "ao-pcm96.wav",
+"kind": "audio",
+"a": "pcm",
+"ch": 2
+},
+{
+"group": "audio",
+"id": "mp3_32",
+"label": "MP3 32 kHz",
+"file": "ao-mp3_32.mp3",
+"kind": "audio",
+"a": "mp",
+"ch": 2
+},
+{
+"group": "res",
+"id": "h2648/480p",
+"label": "H.264 8 Bit · 480P (854x480)",
+"file": "pic-h2648-480p.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"res": "480p",
+"w": 854
+},
+{
+"group": "res",
+"id": "h2648/720p",
+"label": "H.264 8 Bit · 720P (1280x720)",
+"file": "pic-h2648-720p.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"res": "720p",
+"w": 1280
+},
+{
+"group": "res",
+"id": "h2648/1080p",
+"label": "H.264 8 Bit · 1080P (1920x1080)",
+"file": "pic-h2648-1080p.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"res": "1080p",
+"w": 1920
+},
+{
+"group": "res",
+"id": "h2648/4k",
+"label": "H.264 8 Bit · 4K (3840x2160)",
+"file": "pic-h2648-4k.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"res": "4k",
+"w": 3840
+},
+{
+"group": "res",
+"id": "hevc8/1080p",
+"label": "H.265 8 Bit · 1080P (1920x1080)",
+"file": "pic-hevc8-1080p.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8,
+"res": "1080p",
+"w": 1920
+},
+{
+"group": "res",
+"id": "hevc10/480p",
+"label": "H.265 10 Bit · 480P (854x480)",
+"file": "pic-hevc10-480p.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"res": "480p",
+"w": 854
+},
+{
+"group": "res",
+"id": "hevc10/720p",
+"label": "H.265 10 Bit · 720P (1280x720)",
+"file": "pic-hevc10-720p.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"res": "720p",
+"w": 1280
+},
+{
+"group": "res",
+"id": "hevc10/1080p",
+"label": "H.265 10 Bit · 1080P (1920x1080)",
+"file": "pic-hevc10-1080p.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"res": "1080p",
+"w": 1920
+},
+{
+"group": "res",
+"id": "hevc10/4k",
+"label": "H.265 10 Bit · 4K (3840x2160)",
+"file": "pic-hevc10-4k.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"res": "4k",
+"w": 3840
+},
+{
+"group": "res",
+"id": "vp98/1080p",
+"label": "VP9 8 Bit · 1080P (1920x1080)",
+"file": "pic-vp98-1080p.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"res": "1080p",
+"w": 1920
+},
+{
+"group": "res",
+"id": "vp98/4k",
+"label": "VP9 8 Bit · 4K (3840x2160)",
+"file": "pic-vp98-4k.mp4",
+"kind": "video",
+"v": "vp9",
+"bits": 8,
+"res": "4k",
+"w": 3840
+},
+{
+"group": "res",
+"id": "av18/1080p",
+"label": "AV1 8 Bit · 1080P (1920x1080)",
+"file": "pic-av18-1080p.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"res": "1080p",
+"w": 1920
+},
+{
+"group": "res",
+"id": "av18/4k",
+"label": "AV1 8 Bit · 4K (3840x2160)",
+"file": "pic-av18-4k.mp4",
+"kind": "video",
+"v": "av1",
+"bits": 8,
+"res": "4k",
+"w": 3840
+},
+{
+"group": "fps",
+"id": "24",
+"label": "H.264 · 24 Bilder/s",
+"file": "pic-h264-24fps.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"fps": 24
+},
+{
+"group": "fps",
+"id": "25",
+"label": "H.264 · 25 Bilder/s",
+"file": "pic-h264-25fps.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"fps": 25
+},
+{
+"group": "fps",
+"id": "30",
+"label": "H.264 · 30 Bilder/s",
+"file": "pic-h264-30fps.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"fps": 30
+},
+{
+"group": "fps",
+"id": "50",
+"label": "H.264 · 50 Bilder/s",
+"file": "pic-h264-50fps.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"fps": 50
+},
+{
+"group": "fps",
+"id": "60",
+"label": "H.264 · 60 Bilder/s",
+"file": "pic-h264-60fps.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8,
+"fps": 60
+},
+{
+"group": "hdr",
+"id": "hdr10",
+"label": "H.265 10 Bit · HDR10 (PQ, BT.2020)",
+"file": "pic-hevc10-hdr10.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"hdr": "hdr10"
+},
+{
+"group": "hdr",
+"id": "hlg",
+"label": "H.265 10 Bit · HLG (BT.2020)",
+"file": "pic-hevc10-hlg.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10,
+"hdr": "hlg"
+},
+{
+"group": "hdr",
+"id": "vp9hdr",
+"label": "VP9 10 Bit · HDR10 (PQ, BT.2020)",
+"file": "pic-vp9-hdr10.webm",
+"kind": "video",
+"v": "vp9",
+"bits": 10,
+"hdr": "hdr10"
+},
+{
+"group": "chroma",
+"id": "h264-422-10",
+"label": "H.264 · 4:2:2 · 10 Bit",
+"file": "pic-h264-422-10.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 10
+},
+{
+"group": "chroma",
+"id": "h264-444",
+"label": "H.264 · 4:4:4 · 8 Bit",
+"file": "pic-h264-444.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8
+},
+{
+"group": "chroma",
+"id": "hevc-422-10",
+"label": "H.265 · 4:2:2 · 10 Bit",
+"file": "pic-hevc-422-10.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 10
+},
+{
+"group": "chroma",
+"id": "hevc-444",
+"label": "H.265 · 4:4:4 · 8 Bit",
+"file": "pic-hevc-444.mp4",
+"kind": "video",
+"v": "hevc",
+"bits": 8
+},
+{
+"group": "subs",
+"id": "vtt",
+"label": "Untertitel-Datei WebVTT (.vtt)",
+"file": "sub-test.vtt",
+"kind": "text"
+},
+{
+"group": "subs",
+"id": "srt",
+"label": "Untertitel-Datei SubRip (.srt)",
+"file": "sub-test.srt",
+"kind": "text"
+},
+{
+"group": "subs",
+"id": "ass",
+"label": "Untertitel-Datei ASS (.ass)",
+"file": "sub-test.ass",
+"kind": "text"
+},
+{
+"group": "subvid",
+"id": "sub-mkv-srt",
+"label": "Film mit eingebautem SRT (MKV)",
+"file": "sub-mkv-srt.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8
+},
+{
+"group": "subvid",
+"id": "sub-mkv-ass",
+"label": "Film mit eingebautem ASS (MKV)",
+"file": "sub-mkv-ass.mkv",
+"kind": "video",
+"v": "h264",
+"bits": 8
+},
+{
+"group": "subvid",
+"id": "sub-mp4-movtext",
+"label": "Film mit eingebautem mov_text (MP4)",
+"file": "sub-mp4-movtext.mp4",
+"kind": "video",
+"v": "h264",
+"bits": 8
+},
+{
+"group": "image",
+"id": "jpg",
+"label": "JPEG",
+"file": "img-test.jpg",
+"kind": "image"
+},
+{
+"group": "image",
+"id": "png",
+"label": "PNG",
+"file": "img-test.png",
+"kind": "image"
+},
+{
+"group": "image",
+"id": "webp",
+"label": "WebP",
+"file": "img-test.webp",
+"kind": "image"
+},
+{
+"group": "image",
+"id": "avif",
+"label": "AVIF",
+"file": "img-test.avif",
+"kind": "image"
+},
+{
+"group": "image",
+"id": "gif",
+"label": "GIF (animiert)",
+"file": "img-test.gif",
+"kind": "image"
+},
+{
+"group": "image",
+"id": "bmp",
+"label": "BMP",
+"file": "img-test.bmp",
+"kind": "image"
+},
+{
+"group": "image",
+"id": "ico",
+"label": "ICO",
+"file": "img-test.ico",
+"kind": "image"
+},
+{
+"group": "image",
+"id": "svg",
+"label": "SVG",
+"file": "img-test.svg",
+"kind": "image"
+}
+]
+}

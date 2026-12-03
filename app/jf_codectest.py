@@ -163,6 +163,39 @@ def _dev(q):
     return d or 'unbekannt'
 
 
+PACK_MIME = {'.mp4': 'video/mp4', '.mkv': 'video/x-matroska', '.mka': 'audio/x-matroska', '.webm': 'video/webm', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg',
+             '.flac': 'audio/flac', '.wav': 'audio/wav', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif',
+             '.gif': 'image/gif', '.bmp': 'image/bmp', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.vtt': 'text/vtt; charset=utf-8',
+             '.srt': 'text/plain; charset=utf-8', '.ass': 'text/plain; charset=utf-8', '.json': 'application/json; charset=utf-8'}
+
+
+def pack_dir():
+    return A.S.ROOT / 'codectest'
+
+
+def pack_info():
+    """Fertiges Prüfpaket (app/codectest/, wird mit dem Media Center ausgeliefert) – läuft ohne ffmpeg auf dem NAS."""
+    try:
+        m = json.loads((pack_dir() / 'manifest.json').read_text('utf-8'))
+        return {'available': True, 'items': len(m.get('items', []))}
+    except (OSError, ValueError):
+        return {'available': False, 'items': 0}
+
+
+def pack_file(h, name):
+    """GET /bmc/codectest/pack/<datei> – nur Dateinamen aus dem Paketordner (kein Pfad)."""
+    if not re.fullmatch(r'[A-Za-z0-9_.+\-]{1,90}', name or '') or name.startswith('.'):
+        return A.J(h, {'error': 'NOT_FOUND'}, 404)
+    f = pack_dir() / name
+    try:
+        if not f.is_file() or f.resolve().parent != pack_dir().resolve():
+            return A.J(h, {'error': 'NOT_FOUND'}, 404)
+        data = f.read_bytes()
+    except OSError:
+        return A.J(h, {'error': 'NOT_FOUND'}, 404)
+    return h.send(200, data, PACK_MIME.get(f.suffix.lower(), 'application/octet-stream'), {'Cache-Control': 'private, max-age=3600', 'Accept-Ranges': 'none'})
+
+
 def route(h, method, p, q, user):
     """None = nicht zuständig."""
     if not p.startswith('/bmc/codectest'):
@@ -171,7 +204,9 @@ def route(h, method, p, q, user):
         return h.send(403, b'', 'text/plain', {}) or True
     sub = p[len('/bmc/codectest'):].strip('/')
     if sub == 'plan' and method == 'GET':
-        return A.J(h, plan(A.catalog()))
+        return A.J(h, dict(plan(A.catalog()), pack=pack_info()))
+    if sub.startswith('pack/') and method == 'GET':
+        return pack_file(h, sub[5:])
     if sub == 'clip' and method == 'GET':
         return clip(h, q)
     if sub == 'report':

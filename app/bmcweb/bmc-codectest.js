@@ -67,7 +67,7 @@
       'Wird ein Feld rot, versucht die Regel-KI eine andere Tonspur bzw. die Umwandlung des Tons in AAC durch den Server und merkt sich, was geholfen hat. ' +
       'Das ist eine feste Regel-Logik, kein Sprachmodell. Der Test läuft stumm.</p>' +
       '<div class="row"><button id="ctHw">0 · Gerät &amp; Hardware auslesen</button><button id="ctFast">1 · Schnelltest (Gerät fragen)</button><button id="ctClips">2 · Prüfclips abspielen</button><button id="ctMix">3 · Mix aus allen Formaten</button>' +
-      '<button id="ctLib">4 · Meine Filme</button><button id="ctAll">Alles</button><button id="ctStop" disabled>Stopp</button></div>' +
+      '<button id="ctLib">4 · Meine Filme</button><button id="ctMore">5 · Bild, Surround, HDR, Untertitel, Bilder</button><button id="ctAll">Alles</button><button id="ctStop" disabled>Stopp</button></div>' +
       '<div class="bar"><i id="ctBar"></i></div><div class="bmc-msg" id="ctMsg" role="status"></div><div id="ctEval"></div><div class="box" id="ctGrid"></div><div class="box" id="ctHwOut"></div>' +
       '<h3>Regeln, die die KI für dieses Gerät gelernt hat</h3><div id="ctRules" class="bmc-hint">Noch keine.</div><h3>Ablauf</h3><div class="log" id="ctLog"></div>';
     host.appendChild(box);
@@ -77,7 +77,8 @@
     box.querySelector('#ctClips').onclick = function () { run(['hw', 'fast', 'clips']); };
     box.querySelector('#ctMix').onclick = function () { run(['hw', 'fast', 'clips', 'mix']); };
     box.querySelector('#ctLib').onclick = function () { run(['hw', 'fast', 'clips', 'lib']); };
-    box.querySelector('#ctAll').onclick = function () { run(['hw', 'fast', 'clips', 'mix', 'lib']); };
+    box.querySelector('#ctMore').onclick = function () { run(['hw', 'fast', 'more']); };
+    box.querySelector('#ctAll').onclick = function () { run(['hw', 'fast', 'clips', 'mix', 'lib', 'more']); };
     box.querySelector('#ctStop').onclick = function () { state.stop = true; };
     api('/bmc/codectest/report').then(function (r) { if (r && r.rules) { state.rules = r.rules; drawRules(); } }).catch(function () {});
     draw();
@@ -101,6 +102,10 @@
     h += '</table><div class="cap">✓ läuft · ✗ rot (geht nicht) · KI = durch die KI gerettet (Ton gewechselt/AAC) · – nicht testbar (Encoder fehlt) · · noch nicht getestet</div>';
     if (state.mixRes && state.mixRes.length) h += '<table><tr><th class="l">Mix (mehrere Tonspuren in einer Datei)</th><th>Ergebnis</th></tr>' + state.mixRes.map(function (r) { return '<tr><td class="l">' + r.n + '</td><td class="' + r.s + '">' + r.m + '</td></tr>'; }).join('') + '</table>';
     if (state.libRes && state.libRes.length) h += '<table><tr><th class="l">Meine Filme (je Kombination ein Film)</th><th>Ergebnis</th></tr>' + state.libRes.map(function (r) { return '<tr><td class="l">' + r.n + '</td><td class="' + r.s + '" title="' + (r.t || '') + '">' + r.m + '</td></tr>'; }).join('') + '</table>';
+    GROUPS.forEach(function (gr) {
+      var rows = state.extra && state.extra[gr[0]]; if (!rows || !rows.length) return;
+      h += '<table><tr><th class="l">' + gr[1] + '</th><th>Ergebnis</th></tr>' + rows.map(function (r) { return '<tr><td class="l">' + r.n + '</td><td class="' + r.s + '" title="' + (r.t || '').replace(/"/g, '') + '">' + r.m + '</td></tr>'; }).join('') + '</table>';
+    });
     g.innerHTML = h;
   }
   function drawRules() { var r = $('ctRules'); if (!r) return; r.innerHTML = state.rules.length ? state.rules.map(function (x) { return '• ' + x.text; }).join('<br>') : 'Noch keine.'; }
@@ -120,26 +125,41 @@
   }
   function encOk(kind, name) { var e = state.plan && state.plan.encoders; return !!(e && e[kind] && e[kind][name]); }
 
-  // Ein Prüfclip mit der KI-Hilfe: rot → Ton als AAC vom Server umwandeln lassen
-  function testClip(v, a, mixTracks) {
-    var q = 'v=' + v[0] + '&b=' + v[1] + '&a=' + a[0];
-    return play(clipUrl(q), 10000).then(function (r) {
+  // ---- Prüfpaket (fertige Dateien aus dem Media Center; läuft ohne ffmpeg auf dem NAS)
+  function packUrl(f) { return BASE + '/bmc/codectest/pack/' + encodeURIComponent(f) + '?api_key=' + encodeURIComponent(tok()); }
+  function pk(group, id) { var m = state.manifest; return m && m.idx[group + '|' + id] || null; }
+  function loadManifest() {
+    return fetch(packUrl('manifest.json')).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      if (!m || !m.items) { state.manifest = null; return; }
+      m.idx = {}; m.items.forEach(function (i) { m.idx[i.group + '|' + i.id] = i; }); state.manifest = m;
+      log('Prüfpaket geladen: ' + m.items.length + ' fertige Prüfdateien (kein ffmpeg nötig).');
+    }, function () { state.manifest = null; });
+  }
+  // Datei-/Clip-Adresse: erst aus dem Paket, sonst vom Server erzeugt (braucht ffmpeg)
+  function clipSrc(v, a, fix) {
+    if (state.manifest) { var it = pk('av', v[0] + v[1] + '/' + (fix ? 'aac' : a[0])); return it ? packUrl(it.file) : null; }
+    return clipUrl('v=' + v[0] + '&b=' + v[1] + '&a=' + a[0] + (fix ? '&track=0' : ''));
+  }
+
+  // Ein Prüfclip mit der KI-Hilfe: rot → Ton als AAC (Paket: fertige AAC-Variante, sonst vom Server umgewandelt) und neu testen
+  function testClip(v, a) {
+    return play(clipSrc(v, a, false), 10000).then(function (r) {
       if (r.ok) return { s: 'ok', m: '✓', t: 'läuft (' + r.ms + ' ms)' };
       if (!r.videoOk && r.err === 'kein Bild' || /Fehler 4/.test(r.err) && !state.cap['v' + vkey(v[0], v[1])]) {
         return { s: 'bad', m: '✗', t: 'Video-Format wird vom Gerät nicht dargestellt (' + r.err + ')' };
       }
-      // Ton ist das Problem → KI: Ton vom Server in AAC umwandeln und neu testen
-      log('  KI: ' + v[2] + ' + ' + a[1] + ' rot (' + r.err + ') → versuche AAC-Umwandlung durch den Server');
-      return play(clipUrl(q + '&track=0'), 10000).then(function (r2) {
-        if (r2.ok) { learn('aud-' + a[0], a[1] + '-Ton läuft hier nicht → vom Server in AAC umwandeln lassen (Umwandlung getestet: ok).'); return { s: 'fix', m: 'KI', t: 'Ton ' + a[1] + ' geht nicht, aber mit AAC-Umwandlung läuft es' }; }
-        return { s: 'bad', m: '✗', t: 'auch mit AAC-Umwandlung rot (' + r2.err + ')' };
+      log('  KI: ' + v[2] + ' + ' + a[1] + ' rot (' + r.err + ') → versuche AAC-Ton');
+      var fx = clipSrc(v, a, true); if (!fx) return { s: 'bad', m: '✗', t: 'keine AAC-Variante zum Testen' };
+      return play(fx, 10000).then(function (r2) {
+        if (r2.ok) { learn('aud-' + a[0], a[1] + '-Ton läuft hier nicht → Ton in AAC umwandeln lassen (AAC-Variante getestet: ok).'); return { s: 'fix', m: 'KI', t: 'Ton ' + a[1] + ' geht nicht, mit AAC-Ton läuft es' + (state.manifest ? ' (Umwandlung am Server wird bei „Meine Filme“ echt geprüft)' : '') }; }
+        return { s: 'bad', m: '✗', t: 'auch mit AAC-Ton rot (' + r2.err + ')' };
       });
     });
   }
 
   function clips(full) {
     var pl = state.plan; if (!pl) return Promise.resolve();
-    if (!pl.ffmpeg) { log('Prüfclips nicht möglich: auf dem Server ist kein ffmpeg. (Tipp: „4 · Meine Filme“ geht ohne.)'); return Promise.resolve(); }
+    if (!state.manifest && !pl.ffmpeg) { log('Prüfdateien fehlen und der Server hat kein ffmpeg – „Meine Filme“ geht trotzdem.'); return Promise.resolve(); }
     var jobs = [], aac = AUD[0], h264 = VID[0];
     VID.forEach(function (v) { jobs.push([v, aac]); });
     AUD.forEach(function (a) { if (a !== aac) jobs.push([h264, a]); });
@@ -148,7 +168,8 @@
     function next() {
       if (state.stop || i >= jobs.length) return Promise.resolve();
       var j = jobs[i++], v = j[0], a = j[1]; bar(i / jobs.length);
-      if (!encOk('video', v[0]) || !encOk('audio', a[0])) { setCell(v, a, 'skip', '–', 'Der Server kann diesen Clip nicht erzeugen (Encoder fehlt)'); return next(); }
+      if (!state.manifest && (!encOk('video', v[0]) || !encOk('audio', a[0]))) { setCell(v, a, 'skip', '–', 'Der Server kann diesen Clip nicht erzeugen (Encoder fehlt)'); return next(); }
+      if (state.manifest && !clipSrc(v, a, false)) { setCell(v, a, 'skip', '–', 'Datei fehlt im Prüfpaket'); return next(); }
       setCell(v, a, 'run', '…');
       return testClip(v, a).then(function (res) { setCell(v, a, res.s, res.m, res.t); log((res.s === 'ok' ? '✓ ' : res.s === 'fix' ? 'KI ' : '✗ ') + v[2] + ' + ' + a[1] + (res.t ? ' – ' + res.t : '')); return next(); });
     }
@@ -156,35 +177,41 @@
     return next();
   }
 
-  // Mix: eine Datei mit mehreren Tonspuren → erst die erste Spur; rot → KI wechselt auf die nächste brauchbare Spur
+  // Mix: eine Datei mit mehreren Tonspuren → erst die Standard-Spur; rot → KI wechselt auf die nächste brauchbare Spur
   function mix() {
-    var pl = state.plan; if (!pl || !pl.ffmpeg) { log('Mix-Clips brauchen ffmpeg auf dem Server – übersprungen.'); return Promise.resolve(); }
-    state.mixRes = []; var list = [], vs = [VID[0], VID[2]].concat(VID.filter(function (v) { return v[1] === 10 && (v[0] === 'h264' || v[0] === 'hevc'); }));
-    var combos = [['dts', 'ac3', 'aac'], ['truehd', 'eac3', 'aac'], ['dts', 'eac3', 'flac', 'aac'], ['ac3', 'opus', 'mp3']];
-    vs.forEach(function (v) { combos.forEach(function (c) { list.push([v, c]); }); });
+    var pl = state.plan; if (!pl) return Promise.resolve();
+    if (!state.manifest && !pl.ffmpeg) { log('Mix-Clips brauchen das Prüfpaket oder ffmpeg auf dem Server – übersprungen.'); return Promise.resolve(); }
+    state.mixRes = []; var list = [];
+    if (state.manifest) {
+      state.manifest.items.filter(function (x) { return x.group === 'mix'; }).forEach(function (x) { list.push({ v: VID.filter(function (q) { return q[0] === x.v && q[1] === x.bits; })[0], c: x.tracks, it: x }); });
+    } else {
+      var vs = [VID[0], VID[2]].concat(VID.filter(function (q) { return q[1] === 10 && (q[0] === 'h264' || q[0] === 'hevc'); }));
+      var combos = [['dts', 'ac3', 'aac'], ['truehd', 'eac3', 'aac'], ['dts', 'eac3', 'flac', 'aac'], ['ac3', 'opus', 'mp3']];
+      vs.forEach(function (v) { combos.forEach(function (c) { list.push({ v: v, c: c }); }); });
+    }
     var i = 0;
     function next() {
       if (state.stop || i >= list.length) return Promise.resolve();
-      var v = list[i][0], c = list[i][1]; i++; bar(i / list.length);
+      var e = list[i++], v = e.v, c = e.c; bar(i / list.length);
       var name = v[2] + ' + ' + c.map(function (x) { return x.toUpperCase(); }).join(' / ');
-      if (!encOk('video', v[0]) || c.some(function (x) { return !encOk('audio', x); })) { state.mixRes.push({ n: name, s: 'skip', m: '– nicht erzeugbar' }); draw(); return next(); }
-      var q = 'v=' + v[0] + '&b=' + v[1] + '&mix=' + c.join(',');
-      return play(clipUrl(q), 12000).then(function (r) {
+      var q = 'v=' + v[0] + '&b=' + v[1] + '&mix=' + c.join(','), main = e.it ? packUrl(e.it.file) : clipUrl(q);
+      if (!state.manifest && (!encOk('video', v[0]) || c.some(function (x) { return !encOk('audio', x); }))) { state.mixRes.push({ n: name, s: 'skip', m: '– nicht erzeugbar' }); draw(); return next(); }
+      return play(main, 12000).then(function (r) {
         if (r.ok) { state.mixRes.push({ n: name, s: 'ok', m: '✓ Standard-Tonspur läuft' }); log('✓ Mix ' + name); draw(); return next(); }
-        if (!r.videoOk && state.cap['v' + vkey(v[0], v[1])] === false) {   // Bild fehlt, weil das Video-Format fehlt – andere Tonspur hilft dann nicht
+        if (!r.videoOk && state.cap['v' + vkey(v[0], v[1])] === false) {
           state.mixRes.push({ n: name, s: 'bad', m: '✗ Video ' + v[2] + ' geht nicht (Tonspur-Wechsel hilft nicht)' }); log('✗ Mix ' + name + ' – Video-Format nicht unterstützt'); draw(); return next();
         }
         log('Mix ' + name + ' rot (' + r.err + ') → KI prüft die anderen Tonspuren');
-        // KI-Regel: zuerst Spuren, deren Format das Gerät kennt (nach Schnelltest), zuletzt AAC-Umwandlung der ersten Spur
         var order = c.map(function (x, k) { return { k: k, x: x, known: !!state.cap['a' + x] }; }).sort(function (p, q2) { return (q2.known - p.known) || (p.k - q2.k); });
         var t = 0;
         function tryTrack() {
           if (t >= order.length || state.stop) { state.mixRes.push({ n: name, s: 'bad', m: '✗ keine Tonspur rettet es' }); log('  ✗ keine Spur geholfen'); draw(); return next(); }
-          var o = order[t++];
-          return play(clipUrl(q + '&track=' + o.k), 12000).then(function (r2) {
+          var o = order[t++], fx = state.manifest ? pk('mixfix', e.it.id + '/' + o.k) : null, url = state.manifest ? (fx ? packUrl(fx.file) : null) : clipUrl(q + '&track=' + o.k);
+          if (!url) return tryTrack();
+          return play(url, 12000).then(function (r2) {
             if (r2.ok) {
               state.mixRes.push({ n: name, s: 'fix', m: 'KI: Spur ' + (o.k + 1) + ' (' + o.x.toUpperCase() + '→AAC) gewählt' });
-              learn('mix-' + c[0], 'Wenn der erste Ton ' + c[0].toUpperCase() + ' ist und rot wird → andere Spur wählen bzw. Server wandelt in AAC (Spur ' + (o.k + 1) + ' getestet: ok).');
+              learn('mix-' + c[0], 'Wenn der erste Ton ' + c[0].toUpperCase() + ' ist und rot wird → andere Spur wählen bzw. in AAC umwandeln (Spur ' + (o.k + 1) + ' getestet: ok).');
               log('  KI: Spur ' + (o.k + 1) + ' (' + o.x + ') → läuft'); draw(); return next();
             }
             return tryTrack();
@@ -194,6 +221,75 @@
       });
     }
     log('Mix: ' + list.length + ' Dateien mit mehreren Tonspuren …');
+    return next();
+  }
+
+  // ---- Weitere Prüfungen aus dem Paket: Ton-Formate pur, Surround, Auflösung bis 4K, Bildrate, HDR, Farbformate, Untertitel, Standbilder
+  var GROUPS = [['audio', 'Ton pur: Formate, Surround 5.1 / 7.1, hohe Abtastraten'], ['res', 'Auflösung (bis 4K)'], ['fps', 'Bildrate'], ['hdr', 'HDR'], ['chroma', 'Farbformate (4:2:2 / 4:4:4)'],
+    ['subvid', 'Filme mit eingebauten Untertiteln'], ['subs', 'Untertitel-Dateien'], ['image', 'Standbilder (Cover / Hintergründe)']];
+  function playAudio(url) {
+    return new Promise(function (res) {
+      var a = document.createElement('video'), done = false, t0 = Date.now(), iv, to; a.muted = true; a.preload = 'auto'; a.style.cssText = 'position:fixed;left:-9999px;width:2px;height:2px'; document.body.appendChild(a);
+      function fin(r) { if (done) return; done = true; clearInterval(iv); clearTimeout(to); try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} a.remove(); r.ms = Date.now() - t0; res(r); }
+      a.onerror = function () { fin({ ok: false, err: 'Fehler ' + (a.error ? a.error.code : '?') }); };
+      to = setTimeout(function () { fin({ ok: false, err: 'Zeit abgelaufen' }); }, 8000);
+      iv = setInterval(function () { if (a.readyState >= 2 && a.currentTime > 0.25) { var b = a.webkitAudioDecodedByteCount; fin({ ok: !(b === 0), err: b === 0 ? 'kein Ton' : '' }); } }, 100);
+      a.src = url; var p = a.play(); if (p && p.catch) p.catch(function () {});
+    });
+  }
+  function loadImage(url) {
+    return new Promise(function (res) { var i = new Image(), to = setTimeout(function () { res({ ok: false, err: 'Zeit abgelaufen' }); }, 6000); i.onload = function () { clearTimeout(to); res({ ok: i.naturalWidth > 0, err: i.naturalWidth > 0 ? '' : 'leer' }); }; i.onerror = function () { clearTimeout(to); res({ ok: false, err: 'nicht lesbar' }); }; i.src = url; });
+  }
+  function loadVtt(url) {
+    return new Promise(function (res) {
+      var v = document.createElement('video'), tr = document.createElement('track'), n = 0, iv, to; v.style.cssText = 'position:fixed;left:-9999px;width:2px;height:2px'; tr.kind = 'subtitles'; tr.src = url; tr.default = true; v.appendChild(tr); document.body.appendChild(v);
+      function fin(r) { clearInterval(iv); clearTimeout(to); v.remove(); res(r); }
+      to = setTimeout(function () { fin({ ok: false, err: 'keine Untertitel gelesen' }); }, 5000);
+      iv = setInterval(function () { var t = v.textTracks && v.textTracks[0]; if (t) { t.mode = 'hidden'; if (t.cues && t.cues.length >= 2) fin({ ok: true, err: '' }); } }, 120);
+    });
+  }
+  // Rückfall für die KI: was probiert sie, wenn ein Eintrag rot ist (Gruppe, Rückfall-Eintrag, Satz bei Erfolg)
+  function fallbackOf(it) {
+    var m = state.manifest;
+    if (it.group === 'audio' && it.ch > 2) return { id: pk('audio', it.a + '/2'), say: 'Mehrkanal geht nicht, Stereo geht → Server mischt auf Stereo herunter' };
+    if (it.group === 'res' && it.res === '4k') return { id: pk('res', it.v + it.bits + '/1080p') || pk('res', 'h2648/1080p'), say: '4K geht nicht, 1080p geht → Server verkleinert auf 1080p' };
+    if (it.group === 'hdr') return { id: pk('res', 'hevc10/720p'), say: 'HDR-Angabe wird nicht dargestellt, 10 Bit ohne HDR geht → Farben vom Server umrechnen (Tone-Mapping)' };
+    if (it.group === 'fps' && it.fps > 30) return { id: pk('fps', '30'), say: 'Bildrate über 30 geht nicht, 30 geht → Server senkt die Bildrate' };
+    if (it.group === 'chroma') return { id: pk('av', 'h2648/aac'), say: 'Das Farbformat geht nicht, normales 4:2:0 geht → Server wandelt um' };
+    return null;
+  }
+  function testItem(it) {
+    var u = packUrl(it.file);
+    if (it.kind === 'audio') return playAudio(u);
+    if (it.kind === 'image') return loadImage(u);
+    if (it.kind === 'text') return it.id === 'vtt' ? loadVtt(u) : fetch(u).then(function (r) { return { ok: r.ok, info: true, err: '' }; }, function () { return { ok: false, err: 'nicht ladbar' }; });
+    return play(u, it.group === 'res' && it.res === '4k' ? 14000 : 10000);
+  }
+  function more() {
+    if (!state.manifest) { log('Weitere Prüfungen brauchen das Prüfpaket (nicht gefunden).'); return Promise.resolve(); }
+    state.extra = {}; var list = [];
+    GROUPS.forEach(function (g) { state.manifest.items.filter(function (x) { return x.group === g[0]; }).forEach(function (x) { list.push(x); }); });
+    var i = 0;
+    function put(it, s, m, t) { (state.extra[it.group] = state.extra[it.group] || []).push({ n: it.label, s: s, m: m, t: t || '' }); draw(); }
+    function next() {
+      if (state.stop || i >= list.length) return Promise.resolve();
+      var it = list[i++]; bar(i / list.length);
+      return testItem(it).then(function (r) {
+        if (r.ok && r.info) { put(it, 'skip', 'Datei lesbar (Server wandelt um)', 'Der Browser spielt .srt/.ass nicht selbst; das Media Center wandelt sie in WebVTT um'); return next(); }
+        if (r.ok) { put(it, 'ok', '✓'); return next(); }
+        var fb = fallbackOf(it);
+        if (fb && fb.id) {
+          log('  KI: ' + it.label + ' rot (' + r.err + ') → Ausweichen auf ' + fb.id.label);
+          return testItem(fb.id).then(function (r2) {
+            if (r2.ok) { put(it, 'fix', 'KI: ' + fb.say, 'Erst rot (' + r.err + '), Ausweich-Datei läuft'); learn('x-' + it.group + '-' + it.id, it.label + ' geht hier nicht → ' + fb.say + '.'); }
+            else put(it, 'bad', '✗ ' + r.err, 'Auch die Ausweich-Variante ging nicht');
+            return next();
+          });
+        }
+        put(it, 'bad', '✗ ' + (r.err || 'rot')); return next();
+      });
+    }
+    log('Weitere Prüfungen: ' + list.length + ' Dateien …');
     return next();
   }
 
@@ -242,8 +338,8 @@
   function report() {
     var ok = 0, bad = 0, fix = 0, k;
     for (k in state.cells) { var s = state.cells[k].s; if (s === 'ok') ok++; else if (s === 'bad') bad++; else if (s === 'fix') fix++; }
-    (state.mixRes || []).concat(state.libRes || []).forEach(function (r) { if (r.s === 'ok') ok++; else if (r.s === 'bad') bad++; else if (r.s === 'fix') fix++; });
-    var rep = { eval: state.evalText || '', hw: state.hwInfo, ua: navigator.userAgent, cap: state.cap, cells: state.cells, mix: state.mixRes || [], lib: state.libRes || [], rules: state.rules, counts: { ok: ok, bad: bad, fix: fix } };
+    (state.mixRes || []).concat(state.libRes || [], [].concat.apply([], Object.keys(state.extra || {}).map(function (k) { return state.extra[k]; }))).forEach(function (r) { if (r.s === 'ok') ok++; else if (r.s === 'bad') bad++; else if (r.s === 'fix') fix++; });
+    var rep = { eval: state.evalText || '', hw: state.hwInfo, ua: navigator.userAgent, cap: state.cap, cells: state.cells, mix: state.mixRes || [], lib: state.libRes || [], extra: state.extra || {}, rules: state.rules, counts: { ok: ok, bad: bad, fix: fix } };
     api('/bmc/codectest/report', rep).catch(function () {});
     try { localStorage.setItem('bmc-codec-rules', JSON.stringify(state.rules)); } catch (e) {}
     return { ok: ok, bad: bad, fix: fix };
@@ -252,9 +348,11 @@
   function run(phases) {
     if (state.busy) return;
     state.busy = true; state.stop = false; state.log = []; msg('Test läuft …', ''); bar(0);
-    ['ctHw', 'ctFast', 'ctClips', 'ctMix', 'ctLib', 'ctAll'].forEach(function (id) { $(id).disabled = true; }); $('ctStop').disabled = false;
+    ['ctHw', 'ctFast', 'ctClips', 'ctMix', 'ctLib', 'ctMore', 'ctAll'].forEach(function (id) { $(id).disabled = true; }); $('ctStop').disabled = false;
     api('/bmc/codectest/plan').then(function (p) {
       state.plan = p && p.video ? p : null;
+      return loadManifest();
+    }).then(function () {
       if (!state.plan) log('Testplan konnte nicht geladen werden (nicht angemeldet?).');
       var chain = Promise.resolve();
       if (phases.indexOf('hw') >= 0) chain = chain.then(hw);
@@ -262,12 +360,13 @@
       if (phases.indexOf('clips') >= 0) chain = chain.then(function () { return clips(phases.indexOf('mix') >= 0); });
       if (phases.indexOf('mix') >= 0) chain = chain.then(mix);
       if (phases.indexOf('lib') >= 0) chain = chain.then(lib);
+      if (phases.indexOf('more') >= 0) chain = chain.then(more);
       return chain;
     }).then(function () {
       evaluate(); var r = report(); bar(1);
       msg((state.stop ? 'Gestoppt. ' : 'Fertig. ') + r.ok + ' grün, ' + r.fix + ' durch die KI gerettet, ' + r.bad + ' rot.', r.bad ? 'bad' : 'ok');
     }).catch(function (e) { msg('Fehler im Test: ' + e, 'bad'); log(String(e && e.stack || e)); }).then(function () {
-      state.busy = false; ['ctHw', 'ctFast', 'ctClips', 'ctMix', 'ctLib', 'ctAll'].forEach(function (id) { $(id).disabled = false; }); $('ctStop').disabled = true;
+      state.busy = false; ['ctHw', 'ctFast', 'ctClips', 'ctMix', 'ctLib', 'ctMore', 'ctAll'].forEach(function (id) { $(id).disabled = false; }); $('ctStop').disabled = true;
     });
   }
 
@@ -391,6 +490,14 @@
     if (mx.length) add(mb ? 'bad' : (mfx || mv ? 'fix' : 'ok'), 'Mix mit mehreren Tonspuren: ' + mg + ' direkt ok, ' + mfx + ' durch Tonspur-Wechsel gerettet, ' + mb + ' rot wegen Ton, ' + mv + ' rot wegen Video-Format.');
     var lb = state.libRes || [], lg = lb.filter(function (r) { return r.s === 'ok'; }).length, lfx = lb.filter(function (r) { return r.s === 'fix'; }).length, lbd = lb.filter(function (r) { return r.s === 'bad'; });
     if (lb.length) add(lbd.length ? 'bad' : (lfx ? 'fix' : 'ok'), 'Deine Filme (' + lb.length + ' Kombinationen): ' + lg + ' ok, ' + lfx + ' mit Tonspur-Wechsel gerettet, ' + lbd.length + ' rot.');
+    var ex = state.extra || {};
+    function sumRows(title, rows) {
+      if (!rows || !rows.length) return;
+      var ok = rows.filter(function (r) { return r.s === 'ok' || r.s === 'skip'; }).length, fx = rows.filter(function (r) { return r.s === 'fix'; }), bd = rows.filter(function (r) { return r.s === 'bad'; });
+      add(bd.length ? 'bad' : (fx.length ? 'fix' : 'ok'), title + ': ' + ok + ' ok' + (fx.length ? ', ' + fx.length + ' durch die KI gerettet (' + fx.map(function (r) { return r.n; }).join('; ') + ')' : '') + (bd.length ? ', rot: ' + bd.map(function (r) { return r.n; }).join('; ') : '') + '.');
+    }
+    if (ex.audio) { sumRows('Ton pur und Surround', ex.audio.filter(function (r) { return /5\.1|7\.1|kHz/.test(r.n); })); }
+    sumRows('Auflösung', ex.res); sumRows('Bildrate', ex.fps); sumRows('HDR', ex.hdr); sumRows('Farbformate', ex.chroma); sumRows('Eingebaute Untertitel', ex.subvid); sumRows('Untertitel-Dateien', ex.subs); sumRows('Standbilder', ex.image);
     var tip = [];
     if (d && !d.android) tip.push('Dieses Gerät meldet sich nicht als Android – Hardware-Angaben können abweichen.');
     if (d && d.silk) tip.push('Silk (Echo Show/Fire): der Browser selbst kann kein DTS/AC3/E-AC3 – Server-Umwandlung in AAC ist der Weg.');
