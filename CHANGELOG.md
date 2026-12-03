@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.71.0: Vorschläge wie bei Emby
+- Reiter „Vorschläge“ der Film-Bibliothek zeigt jetzt Empfehlungen aus dem, was angeschaut wurde: „Weil du X gesehen hast“, „Mit <Schauspieler>“, „Regie <Name>“ (nur ungesehene Filme der gleichen Bibliothek, ähnlich nach Genre, Schauspielern, Studios, Schlagwörtern). Ohne Seh-Verlauf bleibt der Bereich leer.
+
 ## 04.12.2026 – Butchies Media Center 3.70.0: Fehler „m.map is not a function“ im Reiter Vorschläge behoben
 - Der Reiter „Vorschläge“ der Film-Bibliothek (Klick auf „Kürzlich hinzugefügt in Movie“) stürzte ab, weil der Server bei den Film-Empfehlungen ein Objekt statt einer Liste schickte. Jetzt kommt eine (leere) Liste, die Seite lädt.
 

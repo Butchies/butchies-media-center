@@ -1197,6 +1197,52 @@ def page(h, cat, pool, q, state, sid):
     return J(h, {'Items': [dto(cat, o, state, sid) for o in chunk], 'TotalRecordCount': total, 'StartIndex': start})
 
 
+def recommendations(cat, state, q, sid):
+    """Reiter „Vorschläge“ der Film-Bibliothek wie bei Emby/Jellyfin: „Weil du X gesehen hast“, „Mit <Schauspieler>“, „Regie <Name>“."""
+    try:
+        ncat = max(1, min(int(q.get('categorylimit') or 6), 12)); nitem = max(1, min(int(q.get('itemlimit') or 8), 24))
+    except ValueError:
+        ncat, nitem = 6, 8
+    prog = state[0]
+    pid = norm_id(q.get('parentid', ''))
+    lib = cat['items'].get(pid, {}).get('lib') if cat['items'].get(pid, {}).get('type') == 'CollectionFolder' else None
+    def movie(m):
+        return m and m.get('type') == 'Movie' and not m.get('dup_of') and (lib is None or m.get('lib') == lib)
+    seen_ids = set()
+    for mid, (pos, dur, upd, done) in prog.items():
+        o = cat['items'].get(media_of(mid))
+        if o:
+            seen_ids.add(o.get('dup_of') or o['jid'])
+    recent = []
+    for mid, (pos, dur, upd, done) in sorted(prog.items(), key=lambda kv: -kv[1][2]):
+        o = cat['items'].get(media_of(mid))
+        if o and o.get('dup_of') in cat['items']:
+            o = cat['items'][o['dup_of']]
+        if movie(o) and o not in recent and (done or pos > 0):
+            recent.append(o)
+    pool = [m for m in cat['items'].values() if movie(m) and m['jid'] not in seen_ids]
+    out, used = [], set()
+    def add(rtype, base, items):
+        items = [m for m in items if m['jid'] != base['jid']][:nitem]
+        if len(items) >= 2 and len(out) < ncat:
+            out.append({'Items': [dto(cat, m, state, sid) for m in items], 'RecommendationType': rtype, 'BaselineItemName': base.get('name') or '',
+                        'CategoryId': int(hashlib.md5((rtype + base['jid']).encode()).hexdigest()[:8], 16)})
+    def sim_score(o, x):
+        g = set(o.get('genres') or []); pe = {y['Id'] for y in o.get('people') or []}
+        sc = 3 * len(g & set(x.get('genres') or [])) + 2 * len(pe & {y['Id'] for y in x.get('people') or []})
+        sc += len(set(o.get('studios') or []) & set(x.get('studios') or [])) + len(set(o.get('tags') or []) & set(x.get('tags') or []))
+        return sc
+    for b in recent[:3]:
+        sim = sorted([m for m in pool if sim_score(b, m) > 0], key=lambda m: -sim_score(b, m))
+        add('SimilarToRecentlyPlayed', b, sim)
+        for typ, rtype in (('Actor', 'HasActorFromRecentlyPlayed'), ('Director', 'HasDirectorFromRecentlyPlayed')):
+            pe = next((y for y in b.get('people') or [] if y.get('Type') == typ), None)
+            if pe:
+                nm = pe.get('Name') or ''
+                add(rtype, dict(b, name=nm), [m for m in pool if any(y.get('Id') == pe.get('Id') for y in m.get('people') or [])])
+    return out
+
+
 def resume_list(cat, state, q):
     prog = state[0]
     out = []
@@ -1917,7 +1963,7 @@ def route(h, method, path, p):
     if p in ('/items/latest',) or (len(lp) == 4 and lp[0] == 'users' and lp[2] == 'items' and lp[3] == 'latest'):
         return latest(h, cat, state, q, sid)
     if p == '/movies/recommendations':   # Jellyfin erwartet hier eine LISTE (sonst „m.map is not a function“ im Reiter Vorschläge)
-        return J(h, [])
+        return J(h, recommendations(cat, state, q, sid))
     if p == '/shows/nextup':
         return page(h, cat, next_up(cat, state, q), q, state, sid)
     if p == '/shows/upcoming':
