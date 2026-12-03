@@ -199,6 +199,28 @@ def pack_file(h, name):
 SHARE_DIRS = ['/mnt/HD/HD_a2/TimeMachineBackup', '/shares/TimeMachineBackup', '/mnt/HD/HD_a2/Public']
 
 
+def share_head(body, dev):
+    hw = body.get('hw') if isinstance(body.get('hw'), dict) else {}
+    model = hw.get('model') or hw.get('Modell') or hw.get('device') or ''
+    c = body.get('counts') or {}
+    return (
+        'BUTCHIES MEDIA CENTER %s – CODEC-TEST\n'
+        'Gerät: %s (Kennung %s)\n'
+        'Browser/App: %s\n'
+        'Zeit: %s\n'
+        'Ergebnis: %s grün, %s durch die KI gerettet, %s rot\n'
+        'So wird ausgewertet: Jede Datei des Test-Pakets wird auf diesem Gerät stumm abgespielt. '
+        'Läuft Bild und Ton = [OK]. Geht etwas nicht, probiert die Regel-KI (feste Regeln, kein Sprachmodell) '
+        'andere Tonspuren und dann einen AAC-Ton = [!] gerettet. Hilft nichts = [ROT]. '
+        'Dazu kommen Abfragen der Gerätefähigkeiten (Decoder, HDR, Ton-Kanäle, Kopierschutz).\n'
+        '%s\n\n' % (VERSION_TXT(), model or 'unbekannt', dev, str(body.get('ua') or '')[:200],
+                     time.strftime('%d.%m.%Y %H:%M:%S'), c.get('ok', '?'), c.get('fix', '?'), c.get('bad', '?'), '-' * 40))
+
+
+def VERSION_TXT():
+    return str(getattr(A, 'VERSION', '') or '')
+
+
 def share_copy(body, dev):
     # Textkopie der Auswertung in eine Freigabe, auf die der Nutzer im Explorer Zugriff hat
     txt = str(body.get('eval') or '').strip()
@@ -209,7 +231,7 @@ def share_copy(body, dev):
         try:
             if os.path.isdir(d):
                 with open(os.path.join(d, name), 'w', encoding='utf-8') as fh:
-                    fh.write(txt + '\n\n' + json.dumps(body.get('hw') or {}, ensure_ascii=False, indent=1)[:20000] + '\n')
+                    fh.write(share_head(body, dev) + txt + '\n\n' + json.dumps(body.get('hw') or {}, ensure_ascii=False, indent=1)[:20000] + '\n')
                 return d + '/' + name
         except OSError:
             continue
