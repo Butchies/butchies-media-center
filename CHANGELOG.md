@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.58.0: Echo-Show-Ansicht (Silk) größer und mit Banner
+- Symbole ‹ ⌂ ☰ oben links auf der Filmseite deutlich größer (72 px), Kopfzeile der Startseite mit größeren Tasten, Schrift und Profilbild.
+- Besetzung & Mitwirkende / Ähnliches auf der Filmseite: Fotos nicht mehr riesig (ca. 6 nebeneinander).
+- Das große Spotlight-Banner der Startseite (wie am PC) wird auf dem Echo wieder angezeigt (war seit 3.44.0 für Silk abgeschaltet).
+
 ## 03.12.2026 – Butchies Media Center 3.57.0: Titelmusik automatisch
 - Serien bekommen ihre Titelmusik automatisch aus dem Titelmusik-Archiv von Plex (tvthemes.plexapp.com/<TVDB>.mp3, wie die Emby-Plugins). Gespeichert nur in `data/meta/themes/` – Medienordner bleiben unverändert; eigene theme.mp3 hat Vorrang. Nicht gefundene erst nach 30 Tagen erneut.
 - Neuer Schalter „Titelmusik laden“ (Standard an, `theme_dl`). Plex kann das Archiv jederzeit abschalten.

@@ -4,15 +4,21 @@ html.bmc-silk { font-size: clamp(15px, 2.3vh, 22px) !important; }
 /* schnell auf schwacher Hardware: kein Weichzeichnen, keine Übergänge, kein Laufband */
 html.bmc-silk *, html.bmc-silk *::before, html.bmc-silk *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 html.bmc-silk .card *, html.bmc-silk .mainAnimatedPage { transition: none !important; animation-duration: .01ms !important; }
-html.bmc-silk .featurediframe { display: none !important; }
+/* Spotlight-Banner (wie am PC) bleibt auf dem Echo sichtbar */
 html.bmc-silk body { background: #0b0f14 !important; }
 
 /* Kopfleiste: feste dunkle Leiste, große Tasten */
 html.bmc-silk.bmc-silk[data-theme] header.MuiPaper-root.MuiAppBar-root { background: #0b0f14 !important; }
-html.bmc-silk .MuiAppBar-root .MuiButton-root { font-size: 1.05rem !important; min-height: 52px; padding: 0 18px !important; border-radius: 999px !important; }
-html.bmc-silk .MuiAppBar-root .MuiButton-startIcon svg { font-size: 26px !important; }
-html.bmc-silk .MuiAppBar-root .MuiIconButton-root { width: 54px; height: 54px; }
-html.bmc-silk .MuiAppBar-root .MuiIconButton-root > svg { font-size: 30px !important; }
+html.bmc-silk .MuiAppBar-root .MuiButton-root { font-size: 1.35rem !important; min-height: 66px; padding: 0 24px !important; border-radius: 999px !important; }
+html.bmc-silk .MuiAppBar-root .MuiAvatar-root { width: 56px !important; height: 56px !important; }
+html.bmc-silk .MuiAppBar-root .MuiToolbar-root { min-height: 80px !important; }
+html.bmc-silk .MuiAppBar-root .MuiButton-startIcon svg { font-size: 34px !important; }
+html.bmc-silk .MuiAppBar-root .MuiIconButton-root { width: 68px; height: 68px; }
+html.bmc-silk .MuiAppBar-root .MuiIconButton-root > svg { font-size: 40px !important; }
+/* ‹ ⌂ ☰ oben links auf der Filmseite: groß genug zum Antippen */
+html.bmc-silk .bmcNav button { width: 72px; height: 72px; }
+html.bmc-silk .bmcNav svg { width: 50px; height: 50px; }
+html.bmc-silk .bmcNav { gap: 8px; }
 html.bmc-silk .skinHeader .headerButton { font-size: 1.35rem !important; min-width: 54px; min-height: 54px; }
 
 /* Überschriften und Kartentexte */
@@ -61,6 +67,9 @@ html.bmc-silk .cardOverlayButton { transform: scale(1.15); }
   html.bmc-silk #itemDetailPage .detailPagePrimaryContent { padding: 0 3vw 0 30vw !important; min-height: calc(36vw - 16vh); }
   html.bmc-silk #itemDetailPage .detailPagePrimaryContent .detailSection { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; }
   html.bmc-silk #itemDetailPage .trackSelections { max-width: 100% !important; }
+  /* Besetzung & Ähnliches: Fotos nicht riesig, etwa 6 nebeneinander */
+  html.bmc-silk #itemDetailPage .card.overflowPortraitCard, html.bmc-silk #itemDetailPage .personCard, html.bmc-silk #itemDetailPage #castContent .card { width: 15vw !important; max-width: 15vw !important; }
+  html.bmc-silk #itemDetailPage .card.overflowBackdropCard, html.bmc-silk #itemDetailPage .card.overflowSquareCard { width: 22vw !important; }
   html.bmc-silk #itemDetailPage .detailTrackSelect { min-height: 44px; font-size: 1.05rem; }
 }
 
