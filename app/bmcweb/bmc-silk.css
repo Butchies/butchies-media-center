@@ -1,29 +1,22 @@
 /* Butchies Media Center – Ansicht für Silk (Echo Show). Eigener Code; wirkt nur mit <html class="bmc-silk">. */
-html.bmc-silk { font-size: var(--bmc-fs, clamp(15px, 2.3vh, 26px)) !important; }
+html.bmc-silk { font-size: clamp(15px, 2.3vh, 22px) !important; }
 
 /* schnell auf schwacher Hardware: kein Weichzeichnen, keine Übergänge, kein Laufband */
 html.bmc-silk *, html.bmc-silk *::before, html.bmc-silk *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 html.bmc-silk .card *, html.bmc-silk .mainAnimatedPage { transition: none !important; animation-duration: .01ms !important; }
-/* Spotlight-Banner (wie am PC) bleibt auf dem Echo sichtbar */
+html.bmc-silk .featurediframe { display: none !important; }
 html.bmc-silk body { background: #0b0f14 !important; }
 
 /* Kopfleiste: feste dunkle Leiste, große Tasten */
 html.bmc-silk.bmc-silk[data-theme] header.MuiPaper-root.MuiAppBar-root { background: #0b0f14 !important; }
-html.bmc-silk .MuiAppBar-root .MuiButton-root { font-size: 1.15rem !important; white-space: nowrap !important; min-height: 2.55rem; padding: 0 16px !important; border-radius: 999px !important; }
-html.bmc-silk .MuiAppBar-root .MuiAvatar-root { width: 2.15rem !important; height: 2.15rem !important; }
-html.bmc-silk .MuiAppBar-root .MuiToolbar-root { min-height: 3.1rem !important; }
-html.bmc-silk .MuiAppBar-root .MuiButton-startIcon svg { font-size: 1.3rem !important; }
-html.bmc-silk .MuiAppBar-root .MuiIconButton-root { width: 2.6rem; height: 2.6rem; }
-html.bmc-silk .MuiAppBar-root .MuiIconButton-root > svg { font-size: 1.55rem !important; }
-/* ‹ ⌂ ☰ oben links auf der Filmseite: groß genug zum Antippen */
-html.bmc-silk .bmcNav button { width: 2.8rem; height: 2.8rem; }
-html.bmc-silk .bmcNav svg { width: 1.95rem; height: 1.95rem; }
-html.bmc-silk .bmcNav { gap: .3rem; }
+html.bmc-silk .MuiAppBar-root .MuiButton-root { font-size: 1.05rem !important; min-height: 52px; padding: 0 18px !important; border-radius: 999px !important; }
+html.bmc-silk .MuiAppBar-root .MuiButton-startIcon svg { font-size: 26px !important; }
+html.bmc-silk .MuiAppBar-root .MuiIconButton-root { width: 54px; height: 54px; }
+html.bmc-silk .MuiAppBar-root .MuiIconButton-root > svg { font-size: 30px !important; }
 html.bmc-silk .skinHeader .headerButton { font-size: 1.35rem !important; min-width: 54px; min-height: 54px; }
 
 /* Überschriften und Kartentexte */
-html.bmc-silk .sectionTitle { font-size: 1.5rem !important; white-space: nowrap; }
-html.bmc-silk .sectionTitleContainer, html.bmc-silk .sectionTitleContainer-margin { flex-wrap: nowrap !important; align-items: center; }
+html.bmc-silk .sectionTitle { font-size: 1.5rem !important; }
 html.bmc-silk .cardText-first { font-size: 1.05rem !important; font-weight: 700; }
 html.bmc-silk .cardText-secondary { font-size: .92rem !important; }
 html.bmc-silk .cardOverlayButton { transform: scale(1.15); }
@@ -68,9 +61,8 @@ html.bmc-silk .cardOverlayButton { transform: scale(1.15); }
   html.bmc-silk #itemDetailPage .detailPagePrimaryContent { padding: 0 3vw 0 30vw !important; min-height: calc(36vw - 16vh); }
   html.bmc-silk #itemDetailPage .detailPagePrimaryContent .detailSection { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; }
   html.bmc-silk #itemDetailPage .trackSelections { max-width: 100% !important; }
-  /* Besetzung & Ähnliches: Fotos nicht riesig, etwa 6 nebeneinander */
+  /* Besetzung & Ähnliches: Abyss macht die Fotos im Handy-Modus 35vw quadratisch → hier 15vw breit, Hochformat 2:3 */
   html.bmc-silk #itemDetailPage .card.overflowPortraitCard, html.bmc-silk #itemDetailPage .personCard, html.bmc-silk #itemDetailPage #castContent .card { width: 15vw !important; max-width: 15vw !important; }
-  /* Abyss setzt die Foto-Größe im Handy-Modus auf 35vw quadratisch – hier 15vw, Hochformat 2:3 */
   html.bmc-silk #itemDetailPage #castContent .cardScalable, html.bmc-silk #itemDetailPage #guestCastContent .cardScalable { width: calc(15vw - .6em) !important; height: calc(22vw - .6em) !important; }
   html.bmc-silk #itemDetailPage .card.overflowBackdropCard, html.bmc-silk #itemDetailPage .card.overflowSquareCard { width: 22vw !important; }
   html.bmc-silk #itemDetailPage .detailTrackSelect { min-height: 44px; font-size: 1.05rem; }
@@ -82,13 +74,7 @@ html.bmc-silk .videoOsdBottom .btnPause { font-size: 2.3rem !important; }
 html.bmc-silk .videoOsdBottom .osdTextContainer { font-size: 1.1rem; }
 html.bmc-silk .videoOsdBottom .mdl-slider::-webkit-slider-thumb { transform: scale(1.7); }
 
-/* Hochformat (Gerät gedreht): Spalten schmaler, Cover größer */
-html.bmc-silk.bmc-portrait .card.overflowPortraitCard { width: 28vw !important; }
-html.bmc-silk.bmc-portrait .card.overflowBackdropCard, html.bmc-silk.bmc-portrait .card.overflowSmallBackdropCard { width: 46vw !important; }
-html.bmc-silk.bmc-portrait #itemDetailPage .card.overflowPortraitCard, html.bmc-silk.bmc-portrait #itemDetailPage .personCard { width: 26vw !important; max-width: 26vw !important; }
-html.bmc-silk.bmc-portrait #itemDetailPage #castContent .cardScalable, html.bmc-silk.bmc-portrait #itemDetailPage #guestCastContent .cardScalable { width: calc(26vw - .6em) !important; height: calc(38vw - .6em) !important; }
-
-/* nie seitlich verschiebbar (die Seite rutschte nach links, Anfang abgeschnitten) */
-html.bmc-silk, html.bmc-silk body { overflow-x: hidden !important; max-width: 100vw !important; }
-html.bmc-silk .MuiTabs-flexContainer, html.bmc-silk .MuiAppBar-root .MuiToolbar-root { flex-wrap: nowrap !important; }
-html.bmc-silk .MuiAppBar-root .MuiButton-root { min-width: 0 !important; flex-shrink: 1; }
+/* ‹ ⌂ ☰ oben links auf der Filmseite: größer zum Antippen */
+html.bmc-silk .bmcNav button { width: 64px; height: 64px; }
+html.bmc-silk .bmcNav svg { width: 44px; height: 44px; }
+html.bmc-silk .bmcNav { gap: 6px; }

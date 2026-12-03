@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.62.0: Echo – Ansicht von gestern wiederhergestellt
+- Kopfleiste, Schriftgröße und Seitenaufbau der Silk-Ansicht wieder wie in 3.57 (die Änderungen von 3.58–3.61 haben die Kopfleiste doppelt übereinander gelegt).
+- Behalten: Besetzungs-Fotos im Hochformat (2:3) und größere ‹ ⌂ ☰ oben links auf der Filmseite.
+- Banner auf der Startseite ist auf dem Echo standardmäßig aus; an mit `?silkband=1`, aus mit `?silkband=0`. Original-Ansicht jederzeit mit `?silk=0`.
+
 ## 03.12.2026 – Butchies Media Center 3.61.0: Echo – Seite nicht mehr seitlich verschiebbar
 - Silk-Ansicht: kein seitliches Verschieben mehr (Seitenanfang rutschte nach links raus), Kopfleiste darf schrumpfen statt umzubrechen. Zurück zur Original-Ansicht jederzeit mit `?silk=0` an der Adresse.
 
