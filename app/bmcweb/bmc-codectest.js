@@ -528,7 +528,7 @@
       add('ok', 'System: ' + (d.model || 'unbekanntes Gerät') + ' · Betriebssystem laut Browser: ' + (d.android ? 'Android ' + (d.androidVer || '') : (d.platform || 'unbekannt') + ' (meldet sich nicht als Android; Echo Show/Fire OS tarnt sich oft so)') + ' · Browser: ' + (d.silkVer ? 'Silk ' + d.silkVer + ' auf ' : '') + 'Chromium ' + (d.chromium || '?') + ' · ' + (d.cores || '?') + ' Kerne · GPU ' + (d.gpu || '?'));
       if (d.net) {
         var nt = d.net, hs = Object.keys(nt.hosts || {}).map(function (h) { return h + ' ' + nt.hosts[h]; }).join(', ');
-        add(nt.server && nt.server.ok ? 'ok' : 'bad', 'Verbindung zum Media Center: ' + (nt.server && nt.server.ok ? 'Antwort in ' + nt.server.ms + ' ms' : 'keine Antwort') + ' über ' + nt.page + '. Das Gerät funkt über das Heimnetz (WLAN/LAN) – ' + (d.conn ? 'Netz meldet ' + d.conn.type + ', ca. ' + d.conn.down + ' Mbit/s' : 'Tempo nicht meldbar') + '.');
+        add(nt.server && nt.server.ok ? 'ok' : 'bad', 'Verbindung zum Media Center: ' + (nt.server && nt.server.ok ? 'Antwort in ' + nt.server.ms + ' ms' : 'keine Antwort') + ' über ' + nt.page + '. Das Gerät funkt ' + (/Heimnetz-IP/.test(nt.page) ? 'über das Heimnetz (WLAN/LAN)' : 'über das Internet (Fernzugriff)') + ' – ' + (d.conn ? 'Netz meldet ' + d.conn.type + ', ca. ' + d.conn.down + ' Mbit/s' : 'Tempo nicht meldbar') + '.');
         add(/nicht erreichbar/.test(hs) ? 'fix' : 'ok', 'Server im Internet (Erreichbarkeit vom Gerät aus): ' + hs + '. Ton-/Bilddaten holt das Gerät nur von deinem NAS; Internet brauchen nur Metadaten (TMDb) und Updates.');
         add('ok', 'Direkte Verbindungsart (WebRTC): ' + (nt.ice || '?') + ' (host = Heimnetz-Adresse, srflx = von außen sichtbar über STUN-Server von Google)');
       }
