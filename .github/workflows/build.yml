@@ -19,6 +19,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: .bin bauen
         id: b
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           OUT=$(sh build.sh | tail -n1)
           VER=$(sed -n 's/^Version:[[:space:]]*//p' app/apkg.rc)

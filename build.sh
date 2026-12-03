@@ -30,8 +30,8 @@ fi
 if [ -f "$APPDIR/jf_api.py" ]; then
   FFT=${FF_TARBALL:-${TMPDIR:-/tmp}/ffmpeg-armhf-static-64k.tar.xz}
   if [ ! -s "$FFT" ]; then
-    URL=$(curl -fsSL "https://api.github.com/repos/Butchies/jellyfin/releases?per_page=30" | grep -o '"browser_download_url": *"[^"]*ffmpeg-[^"]*armhf-static-64k\.tar\.xz"' | head -n1 | sed 's/.*"\(https[^"]*\)"/\1/')
-    curl -fsSL -o "$FFT" "$URL"
+    URL=$(curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} "https://api.github.com/repos/Butchies/jellyfin/releases?per_page=30" | grep -o '"browser_download_url": *"[^"]*ffmpeg-[^"]*armhf-static-64k\.tar\.xz"' | head -n1 | sed 's/.*"\(https[^"]*\)"/\1/')
+    curl -fsSL --retry 5 --retry-delay 5 -o "$FFT" "$URL"
   fi
   mkdir -p "$W/butchiesmediacenter/bin" && tar -xJf "$FFT" -C "$W/butchiesmediacenter/bin" ./ffmpeg ./ffprobe ./COPYING.LGPLv2.1 2>/dev/null || tar -xJf "$FFT" -C "$W/butchiesmediacenter/bin"
   chmod +x "$W/butchiesmediacenter/bin/ffmpeg" "$W/butchiesmediacenter/bin/ffprobe"
