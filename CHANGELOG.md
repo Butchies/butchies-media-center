@@ -3,6 +3,14 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.48.0: Codec-Test in den Einstellungen
+- **Neu: Einstellungen → Startseite → „Butchies“ → Codec-Test.** Prüft auf dem Gerät, auf dem du gerade bist: H.264 / H.265 (zusätzlich VP9, AV1) mit 8 und 10 Bit, 12 Tonformate (AAC, MP3, Opus, Vorbis, FLAC, AC3, E-AC3, DTS, TrueHD, PCM, ALAC, MP2) und einen Mix aus mehreren Tonspuren. Ergebnis als Farb-Tabelle (grün / rot / „KI“ = gerettet).
+- **Regel-KI** (feste Regeln, kein Sprachmodell): wird etwas rot, probiert sie andere Tonspuren (gleiche Sprache, bekannte Formate zuerst) und dann die Umwandlung des Tons in AAC durch den Server. Was geholfen hat, wird als Regel pro Gerät gespeichert (`data/codectest/`).
+- **Gerät & Hardware:** Modell/Android-Version (soweit der Browser sie meldet), Kerne, Arbeitsspeicher (Näherung), Grafik, HDR, Ton-Kanäle, Netz, Akku, Hardware-Decoder je Format (inkl. 4K), Kopierschutz Widevine L1/L3 / PlayReady (so prüfen Netflix/Amazon), Speicher und was die Seite gespeichert hat.
+- **Auswertung** in einfacher Sprache mit „Kopieren“-Knopf. Prüfclips erzeugt der Server mit ffmpeg, falls vorhanden; „Meine Filme“ geht auch ohne ffmpeg (echte Dateien, je Kombination ein Film).
+- **Einschränkungen (ehrlich):** Eine Webseite darf nicht lesen, welche Apps installiert sind (Netflix, Amazon, andere Player), und kann keine APK still installieren – nur laden, dann bestätigst du selbst. Das Lesen installierter Apps ginge nur über die TV-App mit neuer APK. Tonspur-Wechsel/AAC-Umwandlung brauchen ffmpeg auf dem Server.
+- Technik: `app/jf_codectest.py` (`/bmc/codectest/plan|clip|report`), `app/bmcweb/bmc-codectest.js`; im Test mit Chrome (Desktop) alle 96 Prüfclips + 16 Mix + 5 Beispielfilme.
+
 ## 01.12.2026 – Butchies Media Center 3.47.1
 - Handy: Filmseite ohne doppelte Kopfzeile (Symbole ‹ ⌂ ☰ sitzen in der Leiste), Player nur eine Leiste mit Logo, Player-Knöpfe kleiner.
 ## 01.12.2026 – Butchies Media Center 3.47.0 und TV-App 5.0.0: Fernseher neu
