@@ -26,7 +26,8 @@
     }
     html.classList.toggle('bmc-abyss', on && active === 'abyss');
     var noBand = false; try { noBand = window.BMC_TV && localStorage.getItem('bmcTvBand') === '0'; } catch (e) { /* mit Laufband */ }
-    if (active === 'abyss' && !spotlight && !window.BMC_SILK && !noBand) {   // Silk (Echo Show): ohne Laufband, schneller   // Abyss-Spotlight (Laufband auf der Startseite) erst laden, wenn Abyss gewählt ist
+    var silkNoBand = false; try { silkNoBand = window.BMC_SILK && localStorage.getItem('bmcSilkBand') === '0'; } catch (e) { /* mit Laufband */ }
+    if (active === 'abyss' && !spotlight && !silkNoBand && !noBand) {   // Silk (Echo Show): Laufband an, abschaltbar mit ?silkband=0   // Abyss-Spotlight (Laufband auf der Startseite) erst laden, wenn Abyss gewählt ist
       spotlight = document.createElement('script');
       spotlight.src = 'ui/spotlight-loader.js';
       (document.body || html).appendChild(spotlight);

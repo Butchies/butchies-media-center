@@ -8,6 +8,7 @@
     if (q) { if (q[1] === 'auto') localStorage.removeItem('bmcSilk'); else localStorage.setItem('bmcSilk', q[1]); }
     v = localStorage.getItem('bmcSilk');
   } catch (e) { v = q ? q[1] : null; }
+  try { var qb = /[?&]silkband=(0|1)/.exec(location.search || ''); if (qb) { if (qb[1] === '0') localStorage.setItem('bmcSilkBand', '0'); else localStorage.removeItem('bmcSilkBand'); } } catch (e) {}   // ?silkband=0 schaltet das Banner auf der Startseite ab, ?silkband=1 wieder an
   var ua = navigator.userAgent || '';
   var echt = /\bSilk\/|; AEO[A-Z]{1,3}[ ;)]/.test(ua) && !/\bAFT[A-Z]/.test(ua);
   if (v === '0' || (v !== '1' && !echt)) return;

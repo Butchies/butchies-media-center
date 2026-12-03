@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.60.0: Echo-Ansicht – Banner, Fotos, Kopfleiste
+- **Banner (Spotlight) der Startseite läuft jetzt auch auf dem Echo Show** (`bmc-themes.js` lud es für Silk bewusst nicht). Abschalten: Adresse mit `?silkband=0` öffnen, wieder an mit `?silkband=1`.
+- Besetzungs-Fotos (Handy-Modus von Abyss: 35 vw quadratisch, dadurch abgeschnittene Gesichter) jetzt 15 vw breit im Hochformat 2:3 (Hochformat des Geräts: 26 vw).
+- Kopfleiste: Tab-Namen brechen nicht mehr um („Butchies Media Center“ stand dreizeilig), Abschnittstitel mit Pfeil bleiben in einer Zeile.
+
 ## 03.12.2026 – Butchies Media Center 3.59.0: Echo-Ansicht passt sich der Bildschirmgröße an
 - Silk-Ansicht rechnet die Größe jetzt aus dem Fenster (gemessen am Echo Show: 1920×1200, Faktor 1 → Grundschrift 26 px) und rechnet beim Drehen/Ändern neu. Symbole, Tasten und Kopfzeile wachsen mit (rem statt feste Pixel). Hochformat wird erkannt (`bmc-portrait`).
 - Feinabstimmung: Adresse mit `?silkscale=1.2` öffnen (0,8 bis 1,6), `?silkscale=auto` setzt zurück.
