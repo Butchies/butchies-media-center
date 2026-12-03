@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.52.1: Ordnerstruktur wieder sichtbar
+- „Über“ zeigt je Version wieder den Ordnerweg (Zeile „Ordner“: Medienordner › Unterordner …) und darunter den Dateinamen. Ursache: 3.52.0 nahm den kurzen Pfad der Version (nur Dateiname). Neu: `BmcPath` in jeder Version.
+
 ## 03.12.2026 – Butchies Media Center 3.52.0: alle Versionen eines Films unten sichtbar
 - „Über“ auf der Filmseite zeigt bei mehreren Versionen (z. B. 1080p und 4K) **jede Version mit eigener Karte** (Cover, Datei, Video, Ton, Untertitel); nur 1 Untertitel je Version. Die Liste verschwindet nicht, wenn oben eine andere Version gewählt wird.
 - Codec-Test: Ist das Bild schuld (z. B. H.265 10 Bit auf Echo Show), steht das jetzt so da – nicht mehr „keine Tonspur rettet es“.

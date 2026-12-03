@@ -749,7 +749,10 @@ def dto(cat, o, state, sid, full=False):
             d['MediaSources'] += [media_source(a, state) for a in o['alts']]
             for src, oo in zip(d['MediaSources'], [o] + o['alts']):
                 src['Name'] = version_label(oo)
+                src['BmcPath'] = show_path(oo['path'])
         d['Path'] = show_path(o['path'])
+        if d['MediaSources']:
+            d['MediaSources'][0].setdefault('BmcPath', d['Path'])
         d['RemoteTrailers'] = [{'Url': 'https://www.youtube.com/watch?v=' + o['trailer'], 'Name': 'Trailer'}] if o.get('trailer') else []
         d['ExternalUrls'] = []
         d['MediaStreams'] = d['MediaSources'][0]['MediaStreams']

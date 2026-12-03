@@ -69,7 +69,9 @@
       wrap.appendChild(hd);
     }
     var info = el('span');
-    info.appendChild(document.createTextNode(ms.Path || (n === 0 ? it.Path : '') || '')); info.appendChild(el('br'));
+    var full = ms.BmcPath || (n === 0 ? it.Path : '') || ms.Path || '', parts = full.split(/[\\/]+/).filter(Boolean);
+    if (parts.length > 1) { row(wrap, 'Ordner', parts.slice(0, -1).join('  ›  ')); }
+    info.appendChild(document.createTextNode(parts.length ? parts[parts.length - 1] : '')); info.appendChild(el('br'));
     info.appendChild(document.createTextNode([(ms.Container || '').toUpperCase(), size(ms.Size),
       it.DateCreated ? 'Hinzugefügt ' + when(it.DateCreated) : ''].filter(Boolean).join('   ')));
     row(wrap, 'Medieninformationen', info);
