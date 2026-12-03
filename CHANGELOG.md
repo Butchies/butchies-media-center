@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.64.0: Echo Show – Layout wie am PC
+- Der Echo (Silk) nutzt die normale PC-Oberfläche; Größe nur nach der Bildschirmauflösung, keine Gerätesonderlösung mehr.
+
 ## 03.12.2026 – Butchies Media Center 3.63.0: Echo Show – Standard-Ansicht
 - Auf Nutzerwunsch ist die Sonderansicht für Echo Show/Silk abgeschaltet: der Echo zeigt dieselbe Standard-Oberfläche wie jeder Browser (Test der alten Ansicht nur noch mit `?silk=1`).
 
