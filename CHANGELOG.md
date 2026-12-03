@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.54.0: Film-Sammlungen automatisch
+- Filme einer Reihe (z. B. „Hotel Transsilvanien“ 1–3) erscheinen automatisch zusammen unter „Sammlungen“ – sortiert nach Jahr, mit Name, Beschreibung und Poster von TMDb. Ab 2 vorhandenen Filmen.
+- Neuer Schalter auf der TMDb-Seite: „Film-Sammlungen automatisch anlegen“ (Standard an). Eigene Sammlungen bleiben unverändert, automatische lassen sich nicht löschen.
+- Technik: `app/jf_collections.py` (Hintergrund-Abfrage je Film einmal, Speicher `data/meta/collections.json`, Poster `data/meta/coll/`).
+
 ## 03.12.2026 – Butchies Media Center 3.53.0: Schauspieler-Infos
 - Darsteller-Seiten zeigen jetzt Lebenslauf, Geburtstag, Geburtsort (und ggf. Todestag) von TMDb – vorher wurden diese Infos gar nicht geladen.
 - Neue Option (TMDb-Seite, Standard an): „Schauspieler-Infos auf Englisch, wenn es keine deutschen gibt“. Zwischenspeicher 30 Tage in `data/meta/people/<id>.json` (`jf_meta.person_info`).

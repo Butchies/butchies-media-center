@@ -28,6 +28,10 @@
           <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbOn" /><span>Daten aus dem Internet laden</span></label>
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
+          <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbColl" /><span>Film-Sammlungen automatisch anlegen</span></label>
+          <div class="fieldDescription checkboxFieldDescription">Filme einer Reihe (z. B. „Hotel Transsilvanien“) erscheinen zusammen unter „Sammlungen“, sobald mindestens 2 davon da sind. Deine eigenen Sammlungen bleiben unverändert.</div>
+        </div>
+        <div class="checkboxContainer checkboxContainer-withDescription">
           <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbPeopleEn" /><span>Schauspieler-Infos auf Englisch, wenn es keine deutschen gibt</span></label>
           <div class="fieldDescription checkboxFieldDescription">Lebenslauf, Geburtstag und Geburtsort der Darsteller. Viele Darsteller haben bei TMDb nur einen englischen Text.</div>
         </div>
@@ -65,6 +69,7 @@
         $('#bmcTmdbSave').checked = !!c.SaveLocal;
         $('#bmcTmdbFallback').checked = c.Fallback !== false;
         $('#bmcTmdbPeopleEn').checked = c.PeopleEn !== false;
+        $('#bmcTmdbColl').checked = c.AutoCollections !== false;
         showOverview(c.Overview || {}, c.HasKey, c.Enabled !== false);
         var st = c.Status || {}, t = '';
         if (st.running) t = 'Läuft gerade: ' + st.done + ' von ' + st.total + ' geprüft.';
@@ -130,7 +135,7 @@
     $('#bmcTmdbForm').addEventListener('submit', function (e) {
       e.preventDefault();
       ApiClient.updatePluginConfiguration(ID, { ApiKey: $('#bmcTmdbKey').value.trim(), Language: $('#bmcTmdbLang').value,
-        Enabled: $('#bmcTmdbOn').checked, Country: $('#bmcTmdbLang').value.slice(3), SaveLocal: $('#bmcTmdbSave').checked, Fallback: $('#bmcTmdbFallback').checked, PeopleEn: $('#bmcTmdbPeopleEn').checked })
+        Enabled: $('#bmcTmdbOn').checked, Country: $('#bmcTmdbLang').value.slice(3), SaveLocal: $('#bmcTmdbSave').checked, Fallback: $('#bmcTmdbFallback').checked, PeopleEn: $('#bmcTmdbPeopleEn').checked, AutoCollections: $('#bmcTmdbColl').checked })
         .then(function () { msg('Gespeichert. Die Daten werden jetzt im Hintergrund geladen – das kann je nach Menge eine Weile dauern.'); load(); },
               function () { msg('Speichern fehlgeschlagen – der Schlüssel ist unvollständig oder falsch (mindestens 16 Zeichen). Seite neu laden: dann steht der gespeicherte Schlüssel wieder als Punkte im Feld und bleibt unverändert. Oder den ganzen Schlüssel von themoviedb.org neu einfügen.'); });
       return false;

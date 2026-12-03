@@ -65,7 +65,8 @@ def settings():
     return {'ApiKey': cfg.get('ApiKey', ''), 'Language': cfg.get('Language') or 'de-DE',
             'Enabled': bool(cfg.get('Enabled', True)), 'Country': cfg.get('Country') or 'DE',
             'SaveLocal': bool(cfg.get('SaveLocal', False)), 'Fallback': bool(cfg.get('Fallback', True)),
-            'PeopleEn': bool(cfg.get('PeopleEn', True))}
+            'PeopleEn': bool(cfg.get('PeopleEn', True)),
+            'AutoCollections': bool(cfg.get('AutoCollections', True))}
 
 
 def tmdb_on():
@@ -742,6 +743,10 @@ def _loop():
             changed = _run_once()
             if changed:
                 A.invalidate()
+                try:
+                    import jf_collections; jf_collections.wake()
+                except Exception:
+                    pass
         except Exception as e:  # nie abstürzen
             _state['last_error'] = '%s: %s' % (type(e).__name__, str(e)[:160])
             print('JF Metadaten:', _state['last_error'], flush=True)

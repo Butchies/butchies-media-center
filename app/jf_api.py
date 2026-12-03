@@ -51,6 +51,8 @@ def setup(server_module):
             c.execute('DELETE FROM jf_probe')  # einmal genau neu einlesen (Bildrate, HDR, Kapitel, Kanäle)
     threading.Thread(target=_probe_loop, daemon=True).start()
     jf_meta.setup(server_module, _sys.modules[__name__])
+    import jf_collections
+    jf_collections.setup(server_module, _sys.modules[__name__], jf_meta)
     jf_images.setup(server_module, _sys.modules[__name__], jf_meta)
     jf_sessions.setup(server_module, _sys.modules[__name__])
     jf_playlists.setup(server_module, _sys.modules[__name__])
@@ -739,7 +741,7 @@ def dto(cat, o, state, sid, full=False):
         d['ChildCount'] = len(o['children']); d['RecursiveItemCount'] = len(leaf_ids(cat, o)); d['Status'] = o.get('status') or 'Ended'
         d['AirDays'] = []
     if t in ('Playlist', 'BoxSet'):
-        d.update(ChildCount=len(o['children']), CanDelete=True)
+        d.update(ChildCount=len(o['children']), CanDelete=not o.get('auto'))
         if t == 'Playlist':
             d['MediaType'] = o.get('media_type') or 'Video'
     if t == 'MusicAlbum':
@@ -1597,10 +1599,12 @@ def plugin_route(h, method, p):
                 cfg.update(ApiKey=key, Enabled=bool(d.get('Enabled', True)), SaveLocal=bool(d.get('SaveLocal', cfg.get('SaveLocal', False))),
                            Fallback=bool(d.get('Fallback', cfg.get('Fallback', True))),
                            PeopleEn=bool(d.get('PeopleEn', cfg.get('PeopleEn', True))),
+                           AutoCollections=bool(d.get('AutoCollections', cfg.get('AutoCollections', True))),
                            Language=str(d.get('Language') or 'de-DE')[:8], Country=str(d.get('Country') or 'DE')[:2].upper())
                 save_setting('tmdb', cfg)
                 jf_meta._ctx = None
                 jf_meta.wake()
+                import jf_collections; jf_collections.wake()
                 return none(h)
             cfg = dict(jf_meta.settings())
             cfg['ApiKey'] = ('•' * 8 + cfg['ApiKey'][-4:]) if cfg['ApiKey'] else ''

@@ -36,8 +36,6 @@ def with_playlists(cat, user):
                         'ORDER BY name COLLATE NOCASE', (user[0],)).fetchall()
         rows = c.execute("SELECT i.playlist_id,i.entry_id,i.item_id FROM jf_playlist_items i JOIN jf_playlists p ON p.id=i.playlist_id "
                          "WHERE (p.kind='playlist' AND p.user_id=?) OR p.kind='boxset' ORDER BY i.playlist_id,i.pos", (user[0],)).fetchall()
-    if not pls:
-        return cat
     items = dict(cat['items'])
     entries = {}
     for pid, eid, iid in rows:
@@ -61,6 +59,13 @@ def with_playlists(cat, user):
                 break
         items[pid] = o
         view['children'].append(pid)
+    try:
+        import jf_collections
+        jf_collections.add(cat, items, views['boxset'])
+    except Exception as e:
+        print('BMC Sammlungen:', e, flush=True)
+    if not any(v['children'] for v in views.values()):
+        return cat
     libs = list(cat['libs'])
     for v in views.values():
         if v['children']:
