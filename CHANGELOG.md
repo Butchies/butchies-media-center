@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.57.0: Titelmusik automatisch
+- Serien bekommen ihre Titelmusik automatisch aus dem Titelmusik-Archiv von Plex (tvthemes.plexapp.com/<TVDB>.mp3, wie die Emby-Plugins). Gespeichert nur in `data/meta/themes/` – Medienordner bleiben unverändert; eigene theme.mp3 hat Vorrang. Nicht gefundene erst nach 30 Tagen erneut.
+- Neuer Schalter „Titelmusik laden“ (Standard an, `theme_dl`). Plex kann das Archiv jederzeit abschalten.
+- Technik: `app/jf_themes.py`.
+
 ## 03.12.2026 – Butchies Media Center 3.56.0: Titelmusik
 - Serien- und Filmseiten spielen die Titelmusik, wenn im Ordner `theme.mp3` (oder .m4a/.flac/.ogg/.opus/.wav) bzw. ein Unterordner `theme-music` liegt (Filme nur mit eigenem Ordner). Dateien werden nur gelesen.
 - Schalter unter Einstellungen → Erweiterungen: „Titelmusik“ (Standard an, `theme_on`). Am Gerät zusätzlich Einstellungen → Anzeige → „Titelmusik abspielen“.

@@ -745,6 +745,7 @@ def _loop():
                 A.invalidate()
                 try:
                     import jf_collections; jf_collections.wake()
+                    import jf_themes; jf_themes.wake()
                 except Exception:
                     pass
         except Exception as e:  # nie abstürzen

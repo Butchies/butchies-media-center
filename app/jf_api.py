@@ -53,6 +53,8 @@ def setup(server_module):
     jf_meta.setup(server_module, _sys.modules[__name__])
     import jf_collections
     jf_collections.setup(server_module, _sys.modules[__name__], jf_meta)
+    import jf_themes
+    jf_themes.setup(server_module, _sys.modules[__name__])
     jf_images.setup(server_module, _sys.modules[__name__], jf_meta)
     jf_sessions.setup(server_module, _sys.modules[__name__])
     jf_playlists.setup(server_module, _sys.modules[__name__])
@@ -1576,14 +1578,25 @@ def plugins_list():
             {'Name': 'Titelmusik', 'Version': '1.0.0', 'ConfigurationFileName': None,
              'Description': 'Spielt auf Serien- und Filmseiten leise die Titelmusik (theme.mp3 im Ordner). Ein/aus über „Einstellungen“.',
              'Id': THEME_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
-             'Status': 'Active' if jf_settings().get('theme_on', True) else 'Disabled'}]
+             'Status': 'Active' if jf_settings().get('theme_on', True) else 'Disabled'},
+            {'Name': 'Titelmusik laden', 'Version': '1.0.0', 'ConfigurationFileName': None,
+             'Description': 'Holt die Titelmusik für Serien automatisch aus dem Titelmusik-Archiv von Plex. Ein/aus über „Einstellungen“.',
+             'Id': THEMEDL_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
+             'Status': 'Active' if jf_settings().get('theme_dl', True) else 'Disabled'}]
 
 
 SPLASH_PLUGIN_ID = 'd4e5f6a7b8c94d1e8f2a3b4c5d6e7f80'
 MERGE_PLUGIN_ID = 'e5f6a7b8c9d04e2f9a3b4c5d6e7f8091'
 RESUME_PLUGIN_ID = 'f6a7b8c9d0e14f3a8b4c5d6e7f809102'
 THEME_PLUGIN_ID = 'a7b8c9d0e1f24a3b9c5d6e7f80910213'
-SWITCH_DEFAULTS = {'splash_on': True, 'merge_dups': True, 'resume_one': True, 'theme_on': True}
+THEMEDL_PLUGIN_ID = 'b8c9d0e1f2a34b4c8d6e7f8091021324'
+SWITCH_DEFAULTS = {'splash_on': True, 'merge_dups': True, 'resume_one': True, 'theme_on': True, 'theme_dl': True}
+
+
+def _switch_wake(key):
+    if key in ('theme_dl', 'theme_on'):
+        import jf_themes
+        jf_themes.wake()
 
 
 def switch_pages():
@@ -1607,6 +1620,12 @@ def switch_pages():
                           '„theme.mp3“ (oder theme.m4a/.flac/.ogg) bzw. ein Unterordner „theme-music“ liegt. Zusätzlich muss auf dem '
                           'Gerät unter Einstellungen → Anzeige „Titelmusik abspielen“ an sein.',
                           'Titelmusik anbieten', 'Gilt sofort; Seite neu laden.'),
+        THEMEDL_PLUGIN_ID: ('Titelmusik laden', 'theme_dl', 'Butchies-Titelmusik-laden',
+                            'Holt für jede Serie die Titelmusik automatisch aus dem Titelmusik-Archiv von Plex '
+                            '(tvthemes.plexapp.com, über die TVDB-Nummer von TMDb). Die Musik wird nur im Datenordner des '
+                            'Media Centers gespeichert – deine Serienordner bleiben unverändert. Eine eigene theme.mp3 im '
+                            'Serienordner hat immer Vorrang. Hinweis: Plex kann dieses Archiv jederzeit abschalten.',
+                            'Titelmusik automatisch holen', 'Startet etwa 1,5 Minuten nach dem Einschalten bzw. Neustart.'),
     }
 
 
@@ -1656,12 +1675,12 @@ def plugin_route(h, method, p):
         key = switch_pages()[norm_id(m.group(1))][1]
         act = m.group(3) or (m.group(2) if m.group(2) in ('enable', 'disable', 'configuration') else '')
         if act in ('enable', 'disable') and method == 'POST':
-            save_setting(key, act == 'enable'); return none(h)
+            save_setting(key, act == 'enable'); _switch_wake(key); return none(h)
         if act == '' and method == 'DELETE':
             save_setting(key, False); return none(h)
         if act == 'configuration':
             if method == 'POST':
-                save_setting(key, bool(body_json(h).get('Enabled'))); return none(h)
+                save_setting(key, bool(body_json(h).get('Enabled'))); _switch_wake(key); return none(h)
             return J(h, {'Enabled': bool(jf_settings().get(key, SWITCH_DEFAULTS.get(key, False)))})
         return h.send(404, b'', 'text/plain', {})
     return None
@@ -2506,7 +2525,7 @@ def latest(h, cat, state, q, sid):
 THEME_NAMES = ('theme.mp3', 'theme.m4a', 'theme.aac', 'theme.flac', 'theme.ogg', 'theme.opus', 'theme.wav')
 
 
-def theme_file(cat, o):
+def theme_file(cat, o, local_only=False):
     """Titelmusik neben der Serie/dem Film: theme.mp3 (o. ä.) oder theme-music/<Datei> im eigenen Ordner."""
     t = o.get('type')
     if t in ('Season', 'Episode'):
@@ -2535,6 +2554,11 @@ def theme_file(cat, o):
                     return o, f
     except OSError:
         pass
+    if not local_only and t == 'Series':   # automatisch geholte Titelmusik (Datenordner)
+        import jf_themes
+        f = jf_themes.path_for((o.get('ids') or {}).get('tvdb'))
+        if f:
+            return o, f
     return None, None
 
 
