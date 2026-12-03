@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.69.0: Serienseite – Staffel und Folgen wirklich unter dem Cover
+- Staffel-Auswahl und Folgen-Leiste rücken auf der Serienseite ganz nach links (8 px), volle Breite, und starten immer unterhalb des Covers (keine Überlagerung), auch bei kleineren Fenstern. In 3.68.0 fehlte das, weil die Folgen-Leiste im Textblock rechts neben dem Cover sitzt.
+
 ## 03.12.2026 – Butchies Media Center 3.68.0: Serienseite nach Nutzer-Anordnung
 - Staffel-Auswahl und Folgen-Leiste stehen ganz links (8 px) unter dem Cover und laufen über die volle Breite; Besetzung und weitere Abschnitte danach bei 55 px.
 
