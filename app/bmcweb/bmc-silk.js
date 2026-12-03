@@ -13,7 +13,7 @@
   var echt = /\bSilk\/|; AEO[A-Z]{1,3}[ ;)]/.test(ua) && !/\bAFT[A-Z]/.test(ua);
   /* 3.63.0: Echo-Sonderansicht aus (Nutzerwunsch) – Standard-Browser-Ansicht. Nur noch per ?silk=1 testbar. */
   /* Echo/Silk meldet sich sonst als Handy (zu große Fotos): Layout „normal wie am PC“, Größe richtet sich nur nach der Auflösung. */
-  try { if (echt && v !== '1' && (!localStorage.getItem('layout') || localStorage.getItem('layout') === 'auto')) localStorage.setItem('layout', 'desktop'); } catch (e) {}
+  try { if (echt && v !== '1') localStorage.setItem('layout', 'desktop'); } catch (e) {}
   if (v !== '1') return;
   window.BMC_SILK = true;
   document.documentElement.classList.add('bmc-silk');

@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.65.0: Echo Show – immer PC-Oberfläche
+- Der Echo (Silk) bekommt jetzt immer die PC-Oberfläche (Kopfleiste, Banner, Karten wie am PC), auch wenn früher etwas anderes gespeichert war.
+
 ## 03.12.2026 – Butchies Media Center 3.64.0: Echo Show – Layout wie am PC
 - Der Echo (Silk) nutzt die normale PC-Oberfläche; Größe nur nach der Bildschirmauflösung, keine Gerätesonderlösung mehr.
 
