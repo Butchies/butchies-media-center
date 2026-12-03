@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.66.0: Sammlungen erst ab 3 Filmen
+- Eine Sammlung erscheint erst, wenn mindestens 3 Filme dazu vorhanden sind (vorher 2).
+
 ## 03.12.2026 – Butchies Media Center 3.65.0: Echo Show – immer PC-Oberfläche
 - Der Echo (Silk) bekommt jetzt immer die PC-Oberfläche (Kopfleiste, Banner, Karten wie am PC), auch wenn früher etwas anderes gespeichert war.
 

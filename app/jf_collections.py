@@ -1,7 +1,7 @@
 """Automatische Film-Sammlungen (z. B. „Hotel Transsilvanien“) aus den TMDb-Sammlungsdaten.
 
 Ein Hintergrund-Thread fragt für jeden Film mit TMDb-Nummer einmal nach, zu welcher Sammlung er gehört
-(merkt sich das in data/meta/collections.json). Sammlungen mit mindestens 2 vorhandenen Filmen erscheinen
+(merkt sich das in data/meta/collections.json). Sammlungen mit mindestens 3 vorhandenen Filmen erscheinen
 im Bereich „Sammlungen“ neben den selbst angelegten. Es werden keine Medienordner angefasst.
 """
 import hashlib
@@ -15,7 +15,7 @@ M = None     # jf_meta
 _lock = threading.Lock()
 _mem = {'at': 0, 'data': None}
 _wake = threading.Event()
-MIN_MOVIES = 2
+MIN_MOVIES = 3
 
 
 def setup(server_module, api_module, meta_module):
