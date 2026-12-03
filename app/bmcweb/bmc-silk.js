@@ -14,6 +14,7 @@
   /* 3.63.0: Echo-Sonderansicht aus (Nutzerwunsch) – Standard-Browser-Ansicht. Nur noch per ?silk=1 testbar. */
   /* Echo/Silk meldet sich sonst als Handy (zu große Fotos): Layout „normal wie am PC“, Größe richtet sich nur nach der Auflösung. */
   try { if (echt && v !== '1') localStorage.setItem('layout', 'desktop'); } catch (e) {}
+  if (echt && v !== '1') { try { var st = document.createElement('style'); st.textContent = 'html,body{overflow-x:hidden !important;max-width:100% !important;}'; (document.head || document.documentElement).appendChild(st); var fix = function () { if (window.scrollX) window.scrollTo(0, window.scrollY); }; window.addEventListener('scroll', fix, { passive: true }); } catch (e) {} }   // Seite darf nicht seitlich wegrutschen
   if (v !== '1') return;
   window.BMC_SILK = true;
   document.documentElement.classList.add('bmc-silk');

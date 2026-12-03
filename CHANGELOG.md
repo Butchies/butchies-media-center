@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.67.0: Echo – Seite rutscht nicht mehr nach links
+- Auf dem Echo kann die Seite nicht mehr seitlich verschoben werden (Poster und Überschriften waren links abgeschnitten).
+
 ## 03.12.2026 – Butchies Media Center 3.66.0: Sammlungen erst ab 3 Filmen
 - Eine Sammlung erscheint erst, wenn mindestens 3 Filme dazu vorhanden sind (vorher 2).
 
