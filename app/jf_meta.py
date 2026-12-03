@@ -64,7 +64,8 @@ def settings():
     cfg = A.jf_settings().get('tmdb') or {}
     return {'ApiKey': cfg.get('ApiKey', ''), 'Language': cfg.get('Language') or 'de-DE',
             'Enabled': bool(cfg.get('Enabled', True)), 'Country': cfg.get('Country') or 'DE',
-            'SaveLocal': bool(cfg.get('SaveLocal', False)), 'Fallback': bool(cfg.get('Fallback', True))}
+            'SaveLocal': bool(cfg.get('SaveLocal', False)), 'Fallback': bool(cfg.get('Fallback', True)),
+            'PeopleEn': bool(cfg.get('PeopleEn', True))}
 
 
 def tmdb_on():
@@ -513,6 +514,45 @@ def person_image(tmdb_id, profile):
     if not tmdb_on() or not profile:
         return None
     return download(profile, 'w185', target)
+
+
+_PI_LOCK = threading.Lock()
+
+
+def person_info(tmdb_id):
+    """Lebenslauf, Geburt, Tod und Ort eines Darstellers (Zwischenspeicher 30 Tage).
+    Fehlt der Text in der eigenen Sprache und ist „Englisch als Ersatz“ an, kommt der englische."""
+    try:
+        tid = int(tmdb_id)
+    except (TypeError, ValueError):
+        return {}
+    s = settings()
+    f = S.DATA / 'meta' / 'people' / ('%d.json' % tid)
+    try:
+        c = json.loads(f.read_text('utf-8'))
+        fresh = time.time() - c.get('at', 0) < 30 * 86400
+        if fresh and c.get('lang') == s['Language'] and c.get('en') == s['PeopleEn']:
+            return c
+    except (OSError, ValueError):
+        c = {}
+    if not tmdb_on():
+        return c
+    with _PI_LOCK:
+        try:
+            d = tmdb('/person/%d' % tid, language=s['Language']) or {}
+            bio, src = (d.get('biography') or '').strip(), s['Language'][:2]
+            if not bio and s['PeopleEn'] and not s['Language'].startswith('en'):
+                bio, src = ((tmdb('/person/%d' % tid, language='en-US') or {}).get('biography') or '').strip(), 'en'
+        except TmdbError:
+            return c
+        c = {'bio': bio[:6000], 'src': src if bio else '', 'birth': d.get('birthday') or '', 'death': d.get('deathday') or '',
+             'place': d.get('place_of_birth') or '', 'lang': s['Language'], 'en': s['PeopleEn'], 'at': time.time()}
+        try:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps(c, ensure_ascii=False), 'utf-8')
+        except OSError:
+            pass
+    return c
 
 
 # ------------------------------------------------------------ Speicher

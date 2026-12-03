@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 03.12.2026 – Butchies Media Center 3.53.0: Schauspieler-Infos
+- Darsteller-Seiten zeigen jetzt Lebenslauf, Geburtstag, Geburtsort (und ggf. Todestag) von TMDb – vorher wurden diese Infos gar nicht geladen.
+- Neue Option (TMDb-Seite, Standard an): „Schauspieler-Infos auf Englisch, wenn es keine deutschen gibt“. Zwischenspeicher 30 Tage in `data/meta/people/<id>.json` (`jf_meta.person_info`).
+
 ## 03.12.2026 – Butchies Media Center 3.52.1: Ordnerstruktur wieder sichtbar
 - „Über“ zeigt je Version wieder den Ordnerweg (Zeile „Ordner“: Medienordner › Unterordner …) und darunter den Dateinamen. Ursache: 3.52.0 nahm den kurzen Pfad der Version (nur Dateiname). Neu: `BmcPath` in jeder Version.
 

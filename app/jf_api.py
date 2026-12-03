@@ -668,6 +668,16 @@ def dto(cat, o, state, sid, full=False):
         if full:
             d.update(People=[], Studios=[], Genres=[], GenreItems=[], Taglines=[], ProviderIds={'Tmdb': str(o['tmdb'])} if o.get('tmdb') else {},
                      ExternalUrls=[], LockedFields=[], LockData=False, Tags=[], RemoteTrailers=[])
+            if o.get('tmdb'):
+                pi = jf_meta.person_info(o['tmdb'])
+                if pi.get('bio'):
+                    d['Overview'] = pi['bio']
+                if pi.get('birth'):
+                    d['PremiereDate'] = pi['birth'] + 'T00:00:00.0000000Z'
+                if pi.get('death'):
+                    d['EndDate'] = pi['death'] + 'T00:00:00.0000000Z'
+                if pi.get('place'):
+                    d['ProductionLocations'] = [pi['place']]
         return d
     if o.get('logo_tag'):
         d['ImageTags']['Logo'] = o['logo_tag']
@@ -1586,6 +1596,7 @@ def plugin_route(h, method, p):
                     return J(h, {'error': 'Schlüssel sieht nicht richtig aus.'}, 400)
                 cfg.update(ApiKey=key, Enabled=bool(d.get('Enabled', True)), SaveLocal=bool(d.get('SaveLocal', cfg.get('SaveLocal', False))),
                            Fallback=bool(d.get('Fallback', cfg.get('Fallback', True))),
+                           PeopleEn=bool(d.get('PeopleEn', cfg.get('PeopleEn', True))),
                            Language=str(d.get('Language') or 'de-DE')[:8], Country=str(d.get('Country') or 'DE')[:2].upper())
                 save_setting('tmdb', cfg)
                 jf_meta._ctx = None
