@@ -86,3 +86,15 @@
   new MutationObserver(function () { scan(); }).observe(document.documentElement, { childList: true, subtree: true });
   scan();
 })();
+
+/* „Kürzlich hinzugefügt in …“ (Startseite): der Pfeil öffnet die Liste der Filme/Serien (Reiter 1) statt „Vorschläge“. Eigener Code. */
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('.homePage a[href*="collectionType="][href*="tab=1"]') : null;
+    if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (!/#\/(movies|tv)\?/.test(h)) return;
+    e.preventDefault(); e.stopPropagation();
+    location.hash = h.replace(/([?&])tab=1\b/, '$1tab=0');
+  }, true);
+})();

@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.72.0: „Kürzlich hinzugefügt“ öffnet die Liste
+- Der Pfeil neben „Kürzlich hinzugefügt in Filme/Serien“ auf der Startseite öffnet jetzt die Liste der Filme/Serien (Reiter 1) statt „Vorschläge“.
+
 ## 04.12.2026 – Butchies Media Center 3.71.0: Vorschläge wie bei Emby
 - Reiter „Vorschläge“ der Film-Bibliothek zeigt jetzt Empfehlungen aus dem, was angeschaut wurde: „Weil du X gesehen hast“, „Mit <Schauspieler>“, „Regie <Name>“ (nur ungesehene Filme der gleichen Bibliothek, ähnlich nach Genre, Schauspielern, Studios, Schlagwörtern). Ohne Seh-Verlauf bleibt der Bereich leer.
 
