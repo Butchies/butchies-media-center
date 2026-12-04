@@ -488,7 +488,7 @@ def _build_catalog():
         jid = lib_of(l['id'])
         ctype = {'movies': 'movies', 'series': 'tvshows', 'music': 'music'}.get(l['category'], 'movies')
         items[jid] = {'jid': jid, 'type': 'CollectionFolder', 'folder': True, 'lib': l['id'], 'parent': None,
-                      'name': l['name'], 'collection': ctype, 'date': 0, 'cover': None, 'cover_tag': None}
+                      'name': LIB_DE.get((l['name'] or '').strip().lower(), l['name']), 'collection': ctype, 'date': 0, 'cover': None, 'cover_tag': None}
     # Bibliotheks-Kachel: Bild des neuesten Eintrags mit Cover
     for l in libs:
         lj = lib_of(l['id'])
@@ -2837,6 +2837,8 @@ def notify_userdata(cat, user_id, jids):
 
 # Startseite wie von Abyss empfohlen: Weiterschauen, Als Nächstes, Meine Medien, Zuletzt hinzugefügt.
 # Voreinstellung für alle, die die Startseite noch nicht selbst eingestellt haben (Einstellungen → Startseite).
+# Englische Standardnamen von Bibliotheken auf Deutsch anzeigen (Filme/Serien/Musik)
+LIB_DE = {'movie': 'Filme', 'movies': 'Filme', 'series': 'Serien', 'tv shows': 'Serien', 'tv show': 'Serien', 'tv': 'Serien', 'music': 'Musik'}
 HOME_SECTIONS = dict([('homesection0', 'resume'), ('homesection1', 'nextup'), ('homesection2', 'smalllibrarytiles'),
                       ('homesection3', 'latestmedia')] + [('homesection%d' % i, 'none') for i in range(4, 10)])
 

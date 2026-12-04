@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.79.0: Bibliotheken heißen deutsch
+- Englische Standardnamen von Bibliotheken werden überall deutsch angezeigt: „Movie/Movies“ → „Filme“, „Series/TV Shows“ → „Serien“, „Music“ → „Musik“ (Menü, Reiter, Startseite, „Kürzlich hinzugefügt in …“). Eigene Namen bleiben unverändert.
+
 ## 04.12.2026 – Butchies Media Center 3.78.0: „Kürzlich hinzugefügt in …“ einzeln, Folgenliste scrollt für sich
 - **Startseite:** „Neueste Medien“ wird wie bei Emby je Bibliothek zu eigenen Bereichen („Kürzlich hinzugefügt in Serien“ usw.) – jeder lässt sich im Startseiten-Editor löschen, verschieben, bearbeiten; neuer Typ „Neueste Medien einer Bibliothek“. Überschrift mit Pfeil öffnet die Bibliothek.
 - **Staffel-/Serienseite (PC):** nur die Liste scrollt, Cover und Titel bleiben stehen (am Handy unverändert).

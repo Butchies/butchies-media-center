@@ -175,14 +175,17 @@
   var FILTERS = [['', 'Alle'], ['IsFavorite', 'Favoriten'], ['IsUnplayed', 'Ungesehen'], ['IsPlayed', 'Gesehen']];
   var SIZE_OPTS = [['', 'Wie Gerät'], ['3', 'Extra klein'], ['2', 'Kleiner'], ['1', 'Klein'], ['-1', 'Groß'], ['-2', 'Größer'], ['-3', 'Extragroß']];
   function nameOf(e) {
+    if (e.mode === 'latest' && e.title) return e.title.replace(/^(Kürzlich hinzugefügt in )(.+)$/, function (m, a, b) { return a + (LIBDE[b.trim().toLowerCase()] || b); });
     if (e.k !== 'bmcDyn') { for (var i = 0; i < BUILTIN.length; i++) if (BUILTIN[i][0] === e.k) return BUILTIN[i][1]; return e.k; }
     return e.title || 'Dynamische Medien';
   }
-  function latestTitle(name) { return 'Kürzlich hinzugefügt in ' + name; }
+  var LIBDE = { movie: 'Filme', movies: 'Filme', series: 'Serien', 'tv shows': 'Serien', tv: 'Serien', music: 'Musik' };
+  function latestTitle(name) { return 'Kürzlich hinzugefügt in ' + (LIBDE[String(name).trim().toLowerCase()] || name); }
   function dynDef(e) {
     var q = { Recursive: true };
     if (e.mode === 'latest') {
       var lk = LIBKIND[e.ctype] || ['Movie', 'movies'];
+      e.title = (e.title || '').replace(/^(Kürzlich hinzugefügt in )(.+)$/, function (m, a, b) { return a + (LIBDE[b.trim().toLowerCase()] || b); });
       q.IncludeItemTypes = lk[0]; q.ParentId = e.parent; q.SortBy = 'DateCreated,SortName'; q.SortOrder = 'Descending';
       return { label: e.title, q: q, limit: 16, cardOffset: e.size === '' || e.size == null ? null : parseInt(e.size, 10),
                href: '#/' + (lk[1] === 'tvshows' ? 'tv' : lk[1]) + '?topParentId=' + e.parent + '&collectionType=' + lk[1] };
