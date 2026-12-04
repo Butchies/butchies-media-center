@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.78.0: „Kürzlich hinzugefügt in …“ einzeln, Folgenliste scrollt für sich
+- **Startseite:** „Neueste Medien“ wird wie bei Emby je Bibliothek zu eigenen Bereichen („Kürzlich hinzugefügt in Serien“ usw.) – jeder lässt sich im Startseiten-Editor löschen, verschieben, bearbeiten; neuer Typ „Neueste Medien einer Bibliothek“. Überschrift mit Pfeil öffnet die Bibliothek.
+- **Staffel-/Serienseite (PC):** nur die Liste scrollt, Cover und Titel bleiben stehen (am Handy unverändert).
+
 ## 04.12.2026 – Butchies Media Center 3.77.0: Startseitenbereiche und Bildgröße wie bei Emby (ohne TV)
 - **Einstellungen → Startseite:** neuer Editor – Bereiche hinzufügen, per Griff ziehen, bearbeiten, löschen (bis 10, Grenze von Jellyfin). Typen: Meine Medien (auch klein), Weiterschauen, Musik/Bücher weiter, Nächste Folge, Neueste Medien und „Dynamische Medien“ (Medienart, Bibliothek, Genre, Filter, Sortierung, Anzahl, Inhalt einer Sammlung/Wiedergabeliste, eigene Bildgröße je Bereich). TV/Live-TV-Bereiche entfernt.
 - **Bildgröße** (Einstellungen → Anzeige) nach Emby-Prinzip: Extra klein, Kleiner, Klein, Standard, Groß, Größer, Extragroß (Karten pro Reihe ±3, Mindestzahl wie bei Emby). Alte Einstellungen werden umgestellt.

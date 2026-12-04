@@ -1,0 +1,10 @@
+/* 3.78.0: Staffel-/Serienseite am Desktop – nur die Liste (Folgen/Staffeln) scrollt, Cover und Titel bleiben stehen */
+@media (min-width: 1025px) and (hover: hover) {
+  html:not(.bmc-nosize) .itemDetailPage.bmcListScroll .detailPageWrapperContainer { min-height: 0; }
+  html:not(.bmc-nosize) .itemDetailPage.bmcListScroll #listChildrenCollapsible {
+    max-height: calc(100vh - var(--bmc-ls-top, 300px) - 24px);
+    max-height: calc(100dvh - var(--bmc-ls-top, 300px) - 24px);
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}

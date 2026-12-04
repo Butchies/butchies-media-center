@@ -100,6 +100,7 @@
       if (/PremiereDate/.test(def.q.SortBy || '')) q.MaxPremiereDate = new Date().toISOString().slice(0, 10);   // „kürzlich veröffentlicht“: nichts aus der Zukunft
       req = api.getItems(api.getCurrentUserId(), q).then(function (r) { return r.Items || []; });
     }
+    if (def.href) def.moreHref = def.href;
     if (def.more != null) {
       var rq = req;
       req = api.getJSON(api.getUrl('Users/' + api.getCurrentUserId() + '/Views')).then(function (v) {
@@ -110,7 +111,7 @@
     req.then(function (items) {
       if (!items.length) { host.innerHTML = ''; return; }   // leer: nichts anzeigen
       var head = '<h2 class="sectionTitle sectionTitle-cards">' + esc(def.label) + '</h2>';
-      if (def.more != null && def.moreHref) {   // Überschrift mit Pfeil wie bei „Kürzlich hinzugefügt in …“ → öffnet die ganze Liste
+      if ((def.more != null || def.href) && def.moreHref) {   // Überschrift mit Pfeil wie bei „Kürzlich hinzugefügt in …“ → öffnet die ganze Liste
         head = '<a is="emby-linkbutton" href="' + esc(def.moreHref) + '" class="more button-flat button-flat-mini sectionTitleTextButton">' + head +
           '<span class="material-icons chevron_right" aria-hidden="true"></span></a>';
       }
@@ -166,8 +167,9 @@
   }
   var BUILTIN = [
     ['smalllibrarytiles', 'Meine Medien'], ['librarybuttons', 'Meine Medien (klein)'], ['resume', 'Weiterschauen'],
-    ['resumeaudio', 'Musik weiterhören'], ['resumebook', 'Bücher weiterlesen'], ['nextup', 'Nächste Folge'], ['latestmedia', 'Neueste Medien']
+    ['resumeaudio', 'Musik weiterhören'], ['resumebook', 'Bücher weiterlesen'], ['nextup', 'Nächste Folge']
   ];
+  var LIBKIND = { movies: ['Movie', 'movies'], tvshows: ['Series', 'tvshows'], music: ['MusicAlbum', 'music'], boxsets: ['BoxSet', 'boxsets'] };
   var KINDS = [['Movie', 'Filme'], ['Series', 'Serien'], ['Episode', 'Folgen'], ['MusicAlbum', 'Musikalben'], ['BoxSet', 'Sammlungen'], ['Playlist', 'Wiedergabelisten']];
   var SORTS = [['DateCreated', 'Hinzugefügt am'], ['PremiereDate', 'Erscheinungsdatum'], ['SortName', 'Name'], ['CommunityRating', 'Bewertung'], ['Random', 'Zufällig']];
   var FILTERS = [['', 'Alle'], ['IsFavorite', 'Favoriten'], ['IsUnplayed', 'Ungesehen'], ['IsPlayed', 'Gesehen']];
@@ -176,8 +178,15 @@
     if (e.k !== 'bmcDyn') { for (var i = 0; i < BUILTIN.length; i++) if (BUILTIN[i][0] === e.k) return BUILTIN[i][1]; return e.k; }
     return e.title || 'Dynamische Medien';
   }
+  function latestTitle(name) { return 'Kürzlich hinzugefügt in ' + name; }
   function dynDef(e) {
     var q = { Recursive: true };
+    if (e.mode === 'latest') {
+      var lk = LIBKIND[e.ctype] || ['Movie', 'movies'];
+      q.IncludeItemTypes = lk[0]; q.ParentId = e.parent; q.SortBy = 'DateCreated,SortName'; q.SortOrder = 'Descending';
+      return { label: e.title, q: q, limit: 16, cardOffset: e.size === '' || e.size == null ? null : parseInt(e.size, 10),
+               href: '#/' + (lk[1] === 'tvshows' ? 'tv' : lk[1]) + '?topParentId=' + e.parent + '&collectionType=' + lk[1] };
+    }
     if (e.mode === 'container') { q.ParentId = e.container; delete q.Recursive; }
     else {
       q.IncludeItemTypes = e.itemType || 'Movie';
@@ -220,8 +229,12 @@
         if (!v || v === 'none') continue;
         if (v === 'bmcDyn') { if (cfg[i]) list.push(cfg[i]); }
         else if (TYPES[v]) list.push({ k: 'bmcDyn', mode: 'items', title: TYPES[v].label, itemType: v === 'bmcRecentEpisodes' ? 'Episode' : v === 'bmcCollections' ? 'BoxSet' : v === 'bmcPlaylists' ? 'Playlist' : 'Movie', sortBy: v === 'bmcCollections' || v === 'bmcPlaylists' ? 'SortName' : 'PremiereDate', limit: v === 'bmcCollections' ? 10 : 24 });
+        else if (v === 'latestmedia') {   // wie bei Emby: je Bibliothek ein eigener Bereich „Kürzlich hinzugefügt in …“
+          libs.forEach(function (l) { if (LIBKIND[l.CollectionType] && l.CollectionType !== 'boxsets') list.push({ k: 'bmcDyn', mode: 'latest', parent: l.Id, ctype: l.CollectionType, title: latestTitle(l.Name) }); });
+        }
         else if (v !== 'activerecordings' && v !== 'livetv') list.push({ k: v });
       }
+      list = list.slice(0, 10);
       EDIT = null;
       function sync() {   // Jellyfins verborgene Auswahllisten passend setzen (die speichert Jellyfin beim „Speichern“)
         for (var n = 1; n <= 10; n++) {
@@ -254,8 +267,10 @@
             '<label class="f">Typ<select id="hx-k">' + opt(BUILTIN.concat([['bmcDyn', 'Dynamische Medien']]), e.k) + '</select></label>';
           if (e.k === 'bmcDyn') {
             h += '<label class="f">Titel<input id="hx-t" value="' + esc(e.title || '') + '"></label>' +
-              '<label class="f">Quelle<select id="hx-m">' + opt([['items', 'Filme, Serien, Folgen …'], ['container', 'Inhalt einer Sammlung / Wiedergabeliste']], e.mode || 'items') + '</select></label>';
-            if (e.mode === 'container') {
+              '<label class="f">Quelle<select id="hx-m">' + opt([['items', 'Filme, Serien, Folgen …'], ['latest', 'Neueste Medien einer Bibliothek'], ['container', 'Inhalt einer Sammlung / Wiedergabeliste']], e.mode || 'items') + '</select></label>';
+            if (e.mode === 'latest') {
+              h += '<label class="f">Bibliothek<select id="hx-p">' + opt(libs.filter(function (l) { return LIBKIND[l.CollectionType] && l.CollectionType !== 'boxsets'; }).map(function (l) { return [l.Id, l.Name]; }), e.parent) + '</select></label>';
+            } else if (e.mode === 'container') {
               h += '<label class="f">Sammlung oder Wiedergabeliste<select id="hx-c">' + opt(conts.map(function (c) { return [c.Id, c.Name]; }), e.container) + '</select></label>';
             } else {
               h += '<label class="f">Medienart<select id="hx-i">' + opt(KINDS, e.itemType || 'Movie') + '</select></label>' +
@@ -278,6 +293,7 @@
           ['t:title', 'm:mode', 'c:container', 'i:itemType', 'p:parent', 'g:genre', 'f:filter', 's:sortBy', 'z:size'].forEach(function (pair) {
             var a = pair.split(':'), v = g('hx-' + a[0]); if (v !== undefined) e[a[1]] = v; });
           var l = g('hx-l'); if (l) e.limit = parseInt(l, 10);
+          if (e.mode === 'latest') { var lb = libs.filter(function (x) { return x.Id === e.parent; })[0] || libs.filter(function (x) { return LIBKIND[x.CollectionType] && x.CollectionType !== 'boxsets'; })[0]; if (lb) { e.parent = lb.Id; e.ctype = lb.CollectionType; if (!e.title || /^Kürzlich hinzugefügt in /.test(e.title)) e.title = latestTitle(lb.Name); } }
         }
       }
       body.addEventListener('change', function (ev) { if (EDIT && /^hx-/.test(ev.target.id)) { read(); if (/hx-(k|m)/.test(ev.target.id)) draw(); } });
