@@ -8,6 +8,7 @@ import hashlib
 import json
 import threading
 import time
+from pathlib import Path
 
 S = None     # server-Modul
 A = None     # jf_api
@@ -84,7 +85,7 @@ def add(cat, items, view):
         movies.sort(key=lambda o: (o.get('year') or 9999, o.get('name') or ''))
         jid = '93' + hashlib.md5(('coll' + cid).encode()).hexdigest()[:30]
         first = next((x for x in movies if x.get('cover')), {})
-        cover = info.get('poster') or first.get('cover')
+        cover = info.get('poster') if info.get('poster') and Path(info['poster']).is_file() else first.get('cover')
         o = {'jid': jid, 'type': 'BoxSet', 'folder': True, 'lib': None, 'parent': view['jid'], 'auto': True,
              'name': info['name'], 'date': max(x.get('date') or 0 for x in movies),
              'children': [x['jid'] for x in movies], 'entries': [(x['jid'], x['jid']) for x in movies],
@@ -113,6 +114,32 @@ def _loop():
         _wake.wait(6 * 3600)
 
 
+def _poster(cid, lang, pp=None):
+    """Eigenes Sammlungs-Plakat von TMDb holen: erst in deiner Sprache, dann Englisch, dann das beste aus der Bilderliste
+    (viele Sammlungen haben in „de-DE“ kein eigenes Plakat – deshalb blieb früher nur das Cover eines einzelnen Films)."""
+    cands = [pp] if pp else []
+    if not cands:
+        for lg in (lang, 'en-US'):
+            try:
+                c = M.tmdb('/collection/%s' % cid, language=lg) or {}
+            except M.TmdbError:
+                c = {}
+            if c.get('poster_path'):
+                cands.append(c['poster_path']); break
+    if not cands:
+        try:
+            im = M.tmdb('/collection/%s/images' % cid) or {}
+        except M.TmdbError:
+            im = {}
+        ps = sorted(im.get('posters') or [], key=lambda x: ((x.get('iso_639_1') or '') in (lang[:2], ''), x.get('vote_average') or 0), reverse=True)
+        cands = [x['file_path'] for x in ps[:1] if x.get('file_path')]
+    for path in cands:
+        got = M.download(path, 'w500', S.DATA / 'meta' / 'coll' / ('%s%s' % (cid, path[path.rfind('.'):] if '.' in path else '.jpg')))
+        if got:
+            return got
+    return None
+
+
 def _run_once():
     cat = A.catalog()
     with _lock:
@@ -138,16 +165,24 @@ def _run_once():
             for cut in (' - Filmreihe', ' – Filmreihe', ' Filmreihe', ' Collection', ' Sammlung'):
                 if name.endswith(cut) and len(name) > len(cut) + 1:
                     name = name[:-len(cut)].strip(' -–')
-            pp = c.get('poster_path') or bc.get('poster_path')
-            poster = None
-            if pp:
-                poster = M.download(pp, 'w500', S.DATA / 'meta' / 'coll' / ('%s%s' % (cid, pp[pp.rfind('.'):] if '.' in pp else '.jpg')))
-            d['c'][cid] = {'name': name, 'overview': c.get('overview') or '', 'poster': poster}
+            poster = _poster(cid, lang, c.get('poster_path') or bc.get('poster_path'))
+            d['c'][cid] = {'name': name, 'overview': c.get('overview') or '', 'poster': poster, 'ptry': time.time()}
             new += 1
         if i % 25 == 24:
             with _lock:
                 _store(d)
         time.sleep(0.3)
+    # Sammlungen ohne Plakat (früher fehlgeschlagen oder Datei gelöscht): höchstens einmal am Tag neu versuchen
+    again = 0
+    for cid, info in d['c'].items():
+        have = info.get('poster') and Path(info['poster']).is_file()
+        if have or time.time() - info.get('ptry', 0) < 86400:
+            continue
+        info['ptry'] = time.time()
+        got = _poster(cid, lang)
+        if got:
+            info['poster'] = got; again += 1
+        time.sleep(0.3)
     with _lock:
         _store(d)
-    return bool(todo)
+    return bool(todo) or bool(again)

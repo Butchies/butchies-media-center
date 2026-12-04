@@ -1234,6 +1234,26 @@ def page(h, cat, pool, q, state, sid):
     return J(h, {'Items': [dto(cat, o, state, sid) for o in chunk], 'TotalRecordCount': total, 'StartIndex': start})
 
 
+def cat_for_credits():
+    return catalog()
+
+
+def person_credits(h, cat, pid):
+    """Filme/Serien eines Darstellers aus TMDb, die NICHT in der Bibliothek liegen (für die Darsteller-Seite)."""
+    o = (cat.get('people') or {}).get(pid)
+    if not o or not o.get('tmdb') or not jf_meta.tmdb_on():
+        return J(h, {'Items': [], 'Enabled': bool(jf_meta.tmdb_on())})
+    have = {'movie': set(), 'tv': set()}
+    for x in cat['items'].values():
+        tid = str((x.get('ids') or {}).get('tmdb') or '')
+        if tid and x.get('type') == 'Movie':
+            have['movie'].add(tid)
+        elif tid and x.get('type') == 'Series':
+            have['tv'].add(tid)
+    out = [c for c in jf_meta.person_credits(o['tmdb']) if str(c['id']) not in have[c['type']]]
+    return J(h, {'Items': out, 'Enabled': True})
+
+
 def recommendations(cat, state, q, sid):
     """Reiter „Vorschläge“ der Film-Bibliothek wie bei Emby/Jellyfin: „Weil du X gesehen hast“, „Mit <Schauspieler>“, „Regie <Name>“."""
     try:
@@ -1414,7 +1434,7 @@ def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
-    return (links + '<script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script>'
+    return (links + '<script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script>'
                     '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script><script defer src="bmc/bmc-options.js"></script><script defer src="bmc/bmc-codectest.js"></script>'
                     '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
@@ -1963,6 +1983,9 @@ def route(h, method, path, p):
         r = jf_codectest.route(h, method, p, q, user)
         if r is not None:
             return True
+    m = re.fullmatch(r'/bmc/person/([0-9a-f-]{32,36})/credits', p)
+    if m and user:
+        return person_credits(h, cat_for_credits(), norm_id(m.group(1)))
     img_user = user
     if not user and re.match(r'/items/9[23][0-9a-f]{30}/images/', p):
         img_user = (0, '', 'user')   # Cover von Sammlungen: Bilder werden ohne Anmeldung geladen, die Sammlungen müssen trotzdem bekannt sein

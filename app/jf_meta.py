@@ -556,6 +556,57 @@ def person_info(tmdb_id):
     return c
 
 
+def person_credits(tmdb_id):
+    """Alle Filme/Serien eines Darstellers laut TMDb (Zwischenspeicher 7 Tage): Liste von
+    {type: movie|tv, id, title, date, year, poster, role}, neueste zuerst. Leer ohne TMDb-Schlüssel."""
+    try:
+        tid = int(tmdb_id)
+    except (TypeError, ValueError):
+        return []
+    s = settings()
+    f = S.DATA / 'meta' / 'people' / ('%d-credits.json' % tid)
+    cached = []
+    try:
+        c = json.loads(f.read_text('utf-8'))
+        cached = c.get('items') or []
+        if time.time() - c.get('at', 0) < 7 * 86400 and c.get('lang') == s['Language']:
+            return cached
+    except (OSError, ValueError):
+        pass
+    if not tmdb_on():
+        return cached
+    try:
+        d = tmdb('/person/%d/combined_credits' % tid, language=s['Language']) or {}
+    except TmdbError:
+        return cached
+    out, seen = [], set()
+    for kind, rows in (('cast', d.get('cast') or []), ('crew', d.get('crew') or [])):
+        for r in rows:
+            mt = r.get('media_type')
+            if mt not in ('movie', 'tv') or not r.get('id'):
+                continue
+            if kind == 'crew' and r.get('job') != 'Director':
+                continue
+            role = (r.get('character') or '').strip() if kind == 'cast' else 'Regie'
+            if mt == 'tv' and (set(r.get('genre_ids') or []) & {10767, 10763, 10764} or re.search(r'(?i)\bself\b|selbst', role)):
+                continue   # Talkshows, Nachrichten, Reality, „Er selbst“
+            key = (mt, r['id'])
+            if key in seen:
+                continue
+            seen.add(key)
+            date = (r.get('release_date') if mt == 'movie' else r.get('first_air_date')) or ''
+            out.append({'type': mt, 'id': r['id'], 'title': (r.get('title') if mt == 'movie' else r.get('name')) or '',
+                        'date': date, 'year': date[:4], 'poster': r.get('poster_path') or '', 'role': role[:80]})
+    out.sort(key=lambda x: x['date'] or '0000', reverse=True)
+    out = out[:200]
+    try:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({'items': out, 'lang': s['Language'], 'at': time.time()}, ensure_ascii=False), 'utf-8')
+    except OSError:
+        pass
+    return out
+
+
 # ------------------------------------------------------------ Speicher
 def _fallback(kind, key, name, year):
     """Wenn TMDb nichts findet: Deutsche Wikipedia/Wikidata fragen (kein Schlüssel nötig).

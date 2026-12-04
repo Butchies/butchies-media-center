@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.76.0: Komplette Filmografie, Cover-Größe überall, eigene Sammlungs-Cover
+- **Darsteller-Seite:** unter den Filmen auf deiner Platte erscheint „Weitere Titel (nicht in deiner Bibliothek)“ mit allen Filmen/Serien des Darstellers laut TMDb (Karten öffnen die TMDb-Seite; Talkshows/„Er selbst“ werden ausgeblendet). Nur mit TMDb-Schlüssel, 7 Tage zwischengespeichert.
+- **Cover-Größe** (Einstellungen → Anzeige) gilt jetzt auch auf allen Detailseiten (Darsteller, Sammlungen, Ähnliche Titel, Besetzung …). Das große Cover oben auf der Detailseite bleibt unverändert.
+- **Sammlungs-Cover:** Das eigene TMDb-Plakat der Sammlung wird jetzt gesucht (deine Sprache → Englisch → beste Plakat-Liste) und bei Fehlschlag einmal am Tag neu versucht, statt das Cover eines einzelnen Films zu nehmen.
+
 ## 04.12.2026 – Butchies Media Center 3.75.0: Serienseite wieder Jellyfin-Original
 - Die Emby-ähnliche Folgenreihe und die Umstellung der Serienseite (3.47–3.69) sind abgeschaltet; die Serienseite sieht aus wie im normalen Jellyfin.
 - Serien mit Release-Gruppe vorn im Dateinamen (z. B. „pl3x reacher“) werden mit der vorhandenen Serie („Reacher“) zusammengeführt; „pl3x“ wird immer entfernt.

@@ -1,6 +1,6 @@
 /* Butchies Media Center: „Anzeigegröße“ unter Einstellungen → Anzeige.
    Automatisch (Standard) / Klein / Normal / Groß / Sehr groß / Riesig. Es ändert NUR die Größe der Cover
-   (Filme/Serien in Bibliothek und Startseite: Raster und Regalreihen). Schrift, Menüs und die Detailseite bleiben unverändert.
+   (Filme/Serien in Bibliothek und Startseite: Raster und Regalreihen). Schrift und Menüs bleiben unverändert; das große Cover oben auf der Detailseite auch.
    „Automatisch“ erkennt das Gerät und die Ausrichtung selbst (Handy hoch/quer, sehr große Bildschirme) und
    passt sich beim Drehen sofort an.
    Wie es geht: Die Kartenbreiten der Jellyfin-Oberfläche stehen in deren Stylesheets (Prozent in Rastern,
@@ -68,10 +68,11 @@
     return num(100 / n) + '%';
   }
 
-  // Nur Listen/Raster (Startseite, Bibliothek): auf der Detailseite (Cover, Besetzung, …), im Player und im Dashboard gilt die Größe nicht
-  function scope(sel) { return String(sel).split(',').map(function (p) { return 'html:not(.bmc-nosize) ' + p.trim(); }).join(','); }
+  // Listen/Raster (Startseite, Bibliothek, Detailseiten mit Darstellern/Ähnlichem/Sammlungen); im Player, Dashboard und Einstellungen gilt die Größe nicht
+  function scope(sel) { return String(sel).split(',').map(function (p) { p = p.trim(); return 'html:not(.bmc-nosize) ' + p + (p.indexOf('::') < 0 ? ':not(.detailImageContainer .card)' : ''); }).join(','); }   // :not(...) = das große Cover oben auf der Detailseite bleibt immer gleich groß
   function route() {
-    var off = /^#\/(details|video|dashboard|configurationpage|mypreferences|userprofile|settings)/i.test(location.hash || '');
+    var h = location.hash || '';
+    var off = /^#\/(video|dashboard|configurationpage|mypreferences|userprofile|settings)/i.test(h);   // Detailseiten (auch Darsteller, Sammlungen, Ähnliche Titel) folgen jetzt der gewählten Größe
     document.documentElement.classList.toggle('bmc-nosize', off);
   }
   addEventListener('hashchange', route); route();
