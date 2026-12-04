@@ -1,12 +1,12 @@
 /* Butchies Media Center: zusätzliche Startseiten-Bereiche wie bei Emby –
-   „Kürzlich veröffentlichte Filme“, „Kürzlich veröffentlichte Episoden“, „Kollektionen“, „Wiedergabelisten“, „Läuft gerade“.
+   „Kürzlich veröffentlichte Filme“, „Kürzlich veröffentlichte Episoden“, „Sammlungen“, „Wiedergabelisten“, „Läuft gerade“.
    Sie erscheinen in Einstellungen → Startseite in den Auswahllisten der Startseitenbereiche und werden auf der Startseite
    in der gewählten Reihenfolge angezeigt. Leere Bereiche bleiben unsichtbar. Eigener Code. */
 (function () {
   var TYPES = {
     bmcRecentMovies:   { label: 'Kürzlich veröffentlichte Filme',    q: { IncludeItemTypes: 'Movie', SortBy: 'PremiereDate,ProductionYear,SortName', SortOrder: 'Descending' } },
     bmcRecentEpisodes: { label: 'Kürzlich veröffentlichte Episoden', q: { IncludeItemTypes: 'Episode', SortBy: 'PremiereDate,ProductionYear,SortName', SortOrder: 'Descending' } },
-    bmcCollections:    { label: 'Kollektionen',                      q: { IncludeItemTypes: 'BoxSet', SortBy: 'SortName' }, limit: 10, more: 3 },
+    bmcCollections:    { label: 'Sammlungen',                        q: { IncludeItemTypes: 'BoxSet', SortBy: 'SortName' }, limit: 10, more: 'boxsets' },
     bmcPlaylists:      { label: 'Wiedergabelisten',                  q: { IncludeItemTypes: 'Playlist', SortBy: 'SortName' } },
     bmcNowPlaying:     { label: 'Läuft gerade',                      sessions: true }
   };
@@ -102,8 +102,8 @@
     if (def.more != null) {
       var rq = req;
       req = api.getJSON(api.getUrl('Users/' + api.getCurrentUserId() + '/Views')).then(function (v) {
-        var lib = ((v && v.Items) || []).filter(function (x) { return x.CollectionType === 'movies'; })[0];
-        def.moreHref = lib ? '#/movies?topParentId=' + lib.Id + '&collectionType=movies&tab=' + def.more : '';
+        var lib = ((v && v.Items) || []).filter(function (x) { return x.CollectionType === def.more; })[0];
+        def.moreHref = lib ? '#/boxsets?topParentId=' + lib.Id + '&collectionType=boxsets' : '';   // = Menüpunkt „Sammlungen“
       }, function () { def.moreHref = ''; }).then(function () { return rq; });
     }
     req.then(function (items) {
