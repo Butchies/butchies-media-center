@@ -329,6 +329,38 @@ def clean_name(raw):
     return name, year
 
 
+GROUP_TAGS = {'pl3x'}   # Release-Gruppen, die vorn im Dateinamen stehen („pl3x.reacher.s02e01…“)
+
+
+def strip_group_tag(name, known):
+    """'pl3x reacher' -> 'reacher', wenn das erste Wort eine Release-Gruppe ist (bekannte Liste) oder Buchstaben+Ziffern mischt
+    und es in derselben Bibliothek schon eine Serie ohne dieses Wort gibt (so wird 'H2O Just Add Water' nicht verstümmelt)."""
+    m = re.match(r'^(\S+)\s+(.+)$', name or '')
+    if not m:
+        return name
+    tag, rest = m.group(1), m.group(2)
+    if tag.lower() in GROUP_TAGS or (re.search(r'[A-Za-z]', tag) and re.search(r'\d', tag) and len(tag) <= 6 and rest.lower() in known):
+        return known.get(rest.lower(), rest)   # gleiche Schreibweise wie die vorhandene Serie, sonst werden es zwei Serien
+    return name
+
+
+def _known_series(rows, folders, root):
+    """Serienname (klein) je Bibliothek, wie er ohne Gruppen-Wort entsteht – nur zum Zusammenführen."""
+    out = {}
+    for x in rows:
+        try:
+            rel = Path(x['path']).relative_to(root)
+            y = {'title': x['title'], 'kind': x['kind'], 'library_id': x['library_id'], 'library_category': x['library_category'],
+                 'folder': str(rel.parent) if str(rel.parent) != '.' else 'Hauptordner'}
+            own = [f for f in folders.get(x['library_id'], []) if f == '' or rel.as_posix().startswith(f + '/')]
+            S.classify_item(y, rel.stem, [p for p in (own[0] if own else '').split('/') if p])
+        except Exception:
+            continue
+        if y.get('series'):
+            out.setdefault(x['library_id'], {}).setdefault(y['series'].lower(), y['series'])
+    return out
+
+
 def catalog():
     """Alle Medien als Jellyfin-Objekte (Filme, Folgen, Serien, Staffeln, Alben), zwischengespeichert.
     Es baut immer nur eine Anfrage den Katalog; gleichzeitige Anfragen warten und nehmen das Ergebnis
@@ -366,6 +398,7 @@ def _build_catalog():
             folders.setdefault(lib_id, []).append(path)
     root = S.MEDIA.resolve()
     lib_by_id = {l['id']: l for l in libs}
+    known_series = _known_series(rows, folders, root)
     for x in rows:
         path = x['path']
         try:
@@ -377,6 +410,8 @@ def _build_catalog():
         except ValueError:
             x['folder'] = 'Hauptordner'; stem = x['title']; parts = []
         S.classify_item(x, stem, parts)
+        if x.get('series'):
+            x['series'] = strip_group_tag(x['series'], known_series.get(x['library_id'], {}))
         lid = x['library_id']
         jid = media_of(x['id'])
         ext = Path(path).suffix.lower().lstrip('.')

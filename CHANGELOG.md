@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.75.0: Serienseite wieder Jellyfin-Original
+- Die Emby-ähnliche Folgenreihe und die Umstellung der Serienseite (3.47–3.69) sind abgeschaltet; die Serienseite sieht aus wie im normalen Jellyfin.
+- Serien mit Release-Gruppe vorn im Dateinamen (z. B. „pl3x reacher“) werden mit der vorhandenen Serie („Reacher“) zusammengeführt; „pl3x“ wird immer entfernt.
+
 ## 04.12.2026 – Butchies Media Center 3.74.0: „Kollektionen“ heißt jetzt „Sammlungen“
 - Der Startseiten-Bereich heißt „Sammlungen“ (wie der Menüpunkt) und sein Pfeil öffnet den Menüpunkt „Sammlungen“.
 
