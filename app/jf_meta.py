@@ -564,7 +564,7 @@ def person_credits(tmdb_id):
     except (TypeError, ValueError):
         return []
     s = settings()
-    f = S.DATA / 'meta' / 'people' / ('%d-credits.json' % tid)
+    f = S.DATA / 'meta' / 'people' / ('%d-credits2.json' % tid)
     cached = []
     try:
         c = json.loads(f.read_text('utf-8'))
@@ -590,6 +590,8 @@ def person_credits(tmdb_id):
             role = (r.get('character') or '').strip() if kind == 'cast' else 'Regie'
             if mt == 'tv' and (set(r.get('genre_ids') or []) & {10767, 10763, 10764} or re.search(r'(?i)\bself\b|selbst', role)):
                 continue   # Talkshows, Nachrichten, Reality, „Er selbst“
+            if kind == 'cast' and re.search(r'(?i)\bvoice\b|\bstimme\b|sprecher|\bsynchron', role):
+                continue   # Sprechrollen (Zeichentrick/Synchron) – nur echte Auftritte
             key = (mt, r['id'])
             if key in seen:
                 continue

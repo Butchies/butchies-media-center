@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.81.0: Cover bleibt stehen, keine Sprechrollen mehr
+- **Detailseiten am PC (wie Emby):** das Cover links bleibt beim Scrollen sichtbar, rechts läuft alles mit der Seite.
+- **Darsteller-Seite „Weitere Titel“:** Sprechrollen (Zeichentrick/Synchron, „(voice)“) werden ausgeblendet – nur echte Auftritte und Regie.
+
 ## 04.12.2026 – Butchies Media Center 3.80.0: Scrollen in Fenstern zurückgenommen
 - Die Liste auf Staffel-, Serien- und Darstellerseiten scrollt nicht mehr in einem eigenen Fenster (3.78.0 rückgängig) – die ganze Seite scrollt wieder wie im Original.
 
