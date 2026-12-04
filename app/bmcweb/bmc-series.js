@@ -61,21 +61,6 @@
     });
   }
 
-  // Anordnung (Nutzer, 03.12.2026): Staffel-Auswahl + Folgen ganz links (8 px) UNTER dem Cover, volle Breite. Nur Desktop/TV-Layout.
-  function place(box) {
-    var de = document.documentElement;
-    if (!(de.classList.contains('layout-desktop') || de.classList.contains('layout-tv'))) { box.style.marginLeft = ''; box.style.marginTop = ''; box.style.width = ''; return; }
-    box.style.marginLeft = ''; box.style.marginTop = ''; box.style.width = '';
-    var r = box.getBoundingClientRect(), x = r.left, W = document.documentElement.clientWidth;
-    box.style.marginLeft = (8 - x) + 'px'; box.style.width = (W - 16) + 'px'; box.style.maxWidth = 'none';
-    var card = document.querySelector('#itemDetailPage .detailImageContainer .card');
-    if (card) {
-      var cb = card.getBoundingClientRect().bottom, top = box.getBoundingClientRect().top;
-      if (top < cb + 12) box.style.marginTop = Math.ceil(cb + 12 - top) + 'px';
-    }
-  }
-  window.addEventListener('resize', function () { var b = document.getElementById('bmcEps'); if (b) place(b); });
-
   function render(a, uid, sid, seasons) {
     var host = document.querySelector('#itemDetailPage #listChildrenCollapsible');
     if (!host) return;
@@ -84,7 +69,6 @@
     box.innerHTML = '<div class="bmcSeasonBar"><select aria-label="Staffel"></select></div><div class="bmcRow"></div>';
     host.parentNode.insertBefore(box, host);
     document.body.classList.add('bmcSer');
-    place(box); var n = 0, iv = setInterval(function () { if (!box.isConnected || ++n > 40) { clearInterval(iv); return; } place(box); }, 400);
     extraInfo(a, uid, sid, seasons);
     var sel = box.querySelector('select'), row = box.querySelector('.bmcRow');
     seasons.forEach(function (s) { var o = document.createElement('option'); o.value = s.Id; o.textContent = s.Name; sel.appendChild(o); });
