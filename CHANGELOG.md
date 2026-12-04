@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.80.0: Scrollen in Fenstern zurückgenommen
+- Die Liste auf Staffel-, Serien- und Darstellerseiten scrollt nicht mehr in einem eigenen Fenster (3.78.0 rückgängig) – die ganze Seite scrollt wieder wie im Original.
+
 ## 04.12.2026 – Butchies Media Center 3.79.0: Bibliotheken heißen deutsch
 - Englische Standardnamen von Bibliotheken werden überall deutsch angezeigt: „Movie/Movies“ → „Filme“, „Series/TV Shows“ → „Serien“, „Music“ → „Musik“ (Menü, Reiter, Startseite, „Kürzlich hinzugefügt in …“). Eigene Namen bleiben unverändert.
 
