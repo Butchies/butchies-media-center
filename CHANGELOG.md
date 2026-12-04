@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.83.0: Serienseite mit Staffel-Auswahl wieder da
+- Serienseite wieder wie vor 3.75.0: Staffel-Auswahl (Auswahlfeld) und darunter die Folgen mit Bild, „S1:E1 - Titel“, Datum · Dauer und Kurzbeschreibung. Die Staffel-Kartenreihe des Jellyfin-Originals entfällt dadurch wieder.
+
 ## 04.12.2026 – Butchies Media Center 3.82.0: Detailseiten wieder wie im Original
 - Das festgehaltene Cover auf den Detailseiten (3.81.0) ist wieder weg: Cover scrollt mit der Seite wie im Jellyfin-Original. Die Sprechrollen-Filterung auf der Darsteller-Seite bleibt.
 

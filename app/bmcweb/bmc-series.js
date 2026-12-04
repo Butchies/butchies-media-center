@@ -1,8 +1,6 @@
 /* Butchies Media Center: Serienseite wie bei Emby – Staffel-Auswahl und darunter alle Folgen als Reihe
    (Folgenbild, „S1:E1 - Titel“, Datum · Dauer, Kurzbeschreibung). Eigener Code. */
 (function () {
-  return;   // 3.75.0: Serienseite wieder komplett im Jellyfin-Original (Nutzerwunsch 04.12.2026); Code bleibt für später erhalten
-  /* eslint-disable no-unreachable */
   var css = document.createElement('style');
   css.textContent =
     'body.bmcSer #itemDetailPage #listChildrenCollapsible,body.bmcSer #itemDetailPage #childrenCollapsible{display:none!important}' +
