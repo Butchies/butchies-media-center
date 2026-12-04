@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.82.0: Detailseiten wieder wie im Original
+- Das festgehaltene Cover auf den Detailseiten (3.81.0) ist wieder weg: Cover scrollt mit der Seite wie im Jellyfin-Original. Die Sprechrollen-Filterung auf der Darsteller-Seite bleibt.
+
 ## 04.12.2026 – Butchies Media Center 3.81.0: Cover bleibt stehen, keine Sprechrollen mehr
 - **Detailseiten am PC (wie Emby):** das Cover links bleibt beim Scrollen sichtbar, rechts läuft alles mit der Seite.
 - **Darsteller-Seite „Weitere Titel“:** Sprechrollen (Zeichentrick/Synchron, „(voice)“) werden ausgeblendet – nur echte Auftritte und Regie.

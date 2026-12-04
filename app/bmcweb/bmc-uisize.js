@@ -176,8 +176,6 @@
     '.bmcSizeHelp{font-size:.85rem;opacity:.7;margin:6px 12px 0}' +
     // Handy quer (Abyss-Kopfbild): Das Kopfbild ist 100vh hoch, beginnt aber unter der Kopfleiste – dadurch rutschte der
     // „Play“-Knopf unten aus dem Bild. Jetzt endet es genau am unteren Rand (dvh = ohne Browserleisten gerechnet).
-    // Detailseiten am PC (wie Emby): Cover links bleibt beim Scrollen stehen, rechts läuft alles mit der Seite
-    '@media (min-width:1025px) and (hover:hover){.itemDetailPage .detailPagePrimaryContainer>.detailImageContainer.hide-mobile{position:sticky;top:calc(var(--bmc-head,0px) + 8px);z-index:2}}' +
     '@media (max-width:1024px) and (orientation:landscape) and (hover:none) and (pointer:coarse){' +
     '.featurediframe{height:calc(100vh - var(--bmc-head,48px))!important;height:calc(100dvh - var(--bmc-head,48px))!important}}';
   (document.head || document.documentElement).appendChild(fst);
