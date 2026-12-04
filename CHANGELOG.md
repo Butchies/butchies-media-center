@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.73.0: Kollektionen mit Cover, Pfeil und Begrenzung
+- **Cover der automatischen Kollektionen** werden jetzt angezeigt (der Server kannte sie beim Bildabruf ohne Anmeldung nicht und antwortete „nicht gefunden“).
+- Startseiten-Bereich „Kollektionen“: höchstens 10 Einträge, Überschrift mit Pfeil wie bei „Kürzlich hinzugefügt in …“; der Pfeil öffnet den Reiter „Kollektionen“ der Filmseite.
+- Reiter „Kollektionen“ der Filmseite zeigt jetzt die Sammlungen (war leer, weil Sammlungen keiner Bibliothek zugeordnet sind).
+
 ## 04.12.2026 – Butchies Media Center 3.72.0: „Kürzlich hinzugefügt“ öffnet die Liste
 - Der Pfeil neben „Kürzlich hinzugefügt in Filme/Serien“ auf der Startseite öffnet jetzt die Liste der Filme/Serien (Reiter 1) statt „Vorschläge“.
 

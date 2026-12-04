@@ -6,7 +6,7 @@
   var TYPES = {
     bmcRecentMovies:   { label: 'Kürzlich veröffentlichte Filme',    q: { IncludeItemTypes: 'Movie', SortBy: 'PremiereDate,ProductionYear,SortName', SortOrder: 'Descending' } },
     bmcRecentEpisodes: { label: 'Kürzlich veröffentlichte Episoden', q: { IncludeItemTypes: 'Episode', SortBy: 'PremiereDate,ProductionYear,SortName', SortOrder: 'Descending' } },
-    bmcCollections:    { label: 'Kollektionen',                      q: { IncludeItemTypes: 'BoxSet', SortBy: 'SortName' } },
+    bmcCollections:    { label: 'Kollektionen',                      q: { IncludeItemTypes: 'BoxSet', SortBy: 'SortName' }, limit: 10, more: 3 },
     bmcPlaylists:      { label: 'Wiedergabelisten',                  q: { IncludeItemTypes: 'Playlist', SortBy: 'SortName' } },
     bmcNowPlaying:     { label: 'Läuft gerade',                      sessions: true }
   };
@@ -94,15 +94,27 @@
           if (!i || seen[i.Id]) return false; seen[i.Id] = 1; return true; });
       });
     } else {
-      var q = { Recursive: true, Limit: 24, Fields: 'ProductionYear,PremiereDate', ImageTypeLimit: 1, EnableImageTypes: 'Primary', EnableUserData: true };
+      var q = { Recursive: true, Limit: def.limit || 24, Fields: 'ProductionYear,PremiereDate', ImageTypeLimit: 1, EnableImageTypes: 'Primary', EnableUserData: true };
       Object.keys(def.q).forEach(function (k) { q[k] = def.q[k]; });
       if (/PremiereDate/.test(def.q.SortBy || '')) q.MaxPremiereDate = new Date().toISOString().slice(0, 10);   // „kürzlich veröffentlicht“: nichts aus der Zukunft
       req = api.getItems(api.getCurrentUserId(), q).then(function (r) { return r.Items || []; });
     }
+    if (def.more != null) {
+      var rq = req;
+      req = api.getJSON(api.getUrl('Users/' + api.getCurrentUserId() + '/Views')).then(function (v) {
+        var lib = ((v && v.Items) || []).filter(function (x) { return x.CollectionType === 'movies'; })[0];
+        def.moreHref = lib ? '#/movies?topParentId=' + lib.Id + '&collectionType=movies&tab=' + def.more : '';
+      }, function () { def.moreHref = ''; }).then(function () { return rq; });
+    }
     req.then(function (items) {
       if (!items.length) { host.innerHTML = ''; return; }   // leer: nichts anzeigen
+      var head = '<h2 class="sectionTitle sectionTitle-cards">' + esc(def.label) + '</h2>';
+      if (def.more != null && def.moreHref) {   // Überschrift mit Pfeil wie bei „Kürzlich hinzugefügt in …“ → öffnet die ganze Liste
+        head = '<a is="emby-linkbutton" href="' + esc(def.moreHref) + '" class="more button-flat button-flat-mini sectionTitleTextButton">' + head +
+          '<span class="material-icons chevron_right" aria-hidden="true"></span></a>';
+      }
       host.innerHTML =
-        '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left"><h2 class="sectionTitle sectionTitle-cards">' + esc(def.label) + '</h2></div>' +
+        '<div class="sectionTitleContainer sectionTitleContainer-cards padded-left">' + head + '</div>' +
         '<div is="emby-scrollbuttons" class="emby-scrollbuttons padded-right"><button type="button" is="paper-icon-button-light" data-ripple="false" data-direction="left" title="Zurück" class="emby-scrollbuttons-button paper-icon-button-light"><span class="material-icons chevron_left" aria-hidden="true"></span></button><button type="button" is="paper-icon-button-light" data-ripple="false" data-direction="right" title="Weiter" class="emby-scrollbuttons-button paper-icon-button-light"><span class="material-icons chevron_right" aria-hidden="true"></span></button></div>' +
         '<div is="emby-scroller" class="padded-top-focusscale padded-bottom-focusscale" data-centerfocus="true">' +
         '<div is="emby-itemscontainer" class="itemsContainer scrollSlider focuscontainer-x">' + items.map(card).join('') + '</div></div>';

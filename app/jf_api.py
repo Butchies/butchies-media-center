@@ -1100,6 +1100,8 @@ def query_items(cat, q, user, state, forced_parent=None):
         if p['type'] == 'CollectionFolder':
             if recursive or types:
                 pool = [o for o in items.values() if o['lib'] == p['lib'] and o['type'] != 'CollectionFolder']
+                if 'boxset' in types and p.get('collection') == 'movies':   # Reiter „Kollektionen“ der Filmseite: Sammlungen gehören keiner Bibliothek an
+                    pool += [o for o in items.values() if o['type'] == 'BoxSet']
             else:
                 pool = [o for o in items.values() if o.get('parent') == parent]
         elif recursive:
@@ -1926,7 +1928,10 @@ def route(h, method, path, p):
         r = jf_codectest.route(h, method, p, q, user)
         if r is not None:
             return True
-    cat = jf_playlists.with_playlists(catalog(), user)
+    img_user = user
+    if not user and re.match(r'/items/9[23][0-9a-f]{30}/images/', p):
+        img_user = (0, '', 'user')   # Cover von Sammlungen: Bilder werden ohne Anmeldung geladen, die Sammlungen müssen trotzdem bekannt sein
+    cat = jf_playlists.with_playlists(catalog(), img_user)
     state = user_state(user[0], user) if user else ({}, set())
     if user and (p in ('/playlists', '/collections') or p.startswith(('/playlists/', '/collections/'))):
         r = jf_playlists.route(h, method, p, q, user, cat, state, sid)
