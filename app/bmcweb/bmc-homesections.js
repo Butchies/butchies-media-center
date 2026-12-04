@@ -82,9 +82,10 @@
       '<div class="cardText cardTextCentered cardText-secondary"><bdi>' + esc(sub) + '</bdi></div></div></div>';
   }
 
-  function fill(host, key) {
-    var api = window.ApiClient, def = TYPES[key];
+  function fill(host, key, defIn) {
+    var api = window.ApiClient, def = defIn || TYPES[key];
     host.setAttribute('data-bmc', key);
+    if (defIn && defIn.cardOffset != null) host.style.setProperty('--bmc-adj', String(window.bmcCardAdjust ? window.bmcCardAdjust(defIn.cardOffset) : 0));
     host.classList.add('emby-scroller-container');   // vor dem Einsetzen der Karten (sonst überspringt Jellyfins Element-Aktivierung die Änderung)
     var req;
     if (def.sessions) {
@@ -132,18 +133,183 @@
       if (host && !host.getAttribute('data-bmc')) need.push([host, i]);
     }
     if (!need.length) return;
-    getPrefs().then(function (p) {
+    Promise.all([getPrefs(), getCfg()]).then(function (r) {
+      var p = r[0], cfg = r[1];
       need.forEach(function (x) {
         var v = p['homesection' + x[1]];
         if (x[0].getAttribute('data-bmc')) return;
-        if (v && TYPES[v]) fill(x[0], v); else x[0].setAttribute('data-bmc', '0');
+        if (v === 'bmcDyn' && cfg[x[1]]) fill(x[0], 'dyn' + x[1], dynDef(cfg[x[1]]));
+        else if (v && TYPES[v]) fill(x[0], v); else x[0].setAttribute('data-bmc', '0');
       });
+    });
+  }
+
+
+  // ---------- Eigene Bereiche (Emby-Editor): Einstellung liegt in eigener Anzeige-Einstellung „bmchome“ (Liste, Index = Platz)
+  var cfgCache = null, cfgAt = 0;
+  function getCfg() {
+    var api = window.ApiClient;
+    if (!api) return Promise.resolve([]);
+    if (cfgCache && Date.now() - cfgAt < 4000) return Promise.resolve(cfgCache);
+    return api.getDisplayPreferences('bmchome', api.getCurrentUserId(), 'emby').then(function (d) {
+      var l = []; try { l = JSON.parse((d && d.CustomPrefs && d.CustomPrefs.cfg) || '[]'); } catch (e) { l = []; }
+      cfgCache = Array.isArray(l) ? l : []; cfgAt = Date.now(); return cfgCache;
+    }, function () { return []; });
+  }
+  function saveCfg(list) {
+    var api = window.ApiClient;
+    return api.getDisplayPreferences('bmchome', api.getCurrentUserId(), 'emby').then(function (d) {
+      d = d || {}; d.CustomPrefs = d.CustomPrefs || {}; d.CustomPrefs.cfg = JSON.stringify(list);
+      cfgCache = list; cfgAt = Date.now();
+      return api.updateDisplayPreferences('bmchome', d, api.getCurrentUserId(), 'emby');
+    });
+  }
+  var BUILTIN = [
+    ['smalllibrarytiles', 'Meine Medien'], ['librarybuttons', 'Meine Medien (klein)'], ['resume', 'Weiterschauen'],
+    ['resumeaudio', 'Musik weiterhören'], ['resumebook', 'Bücher weiterlesen'], ['nextup', 'Nächste Folge'], ['latestmedia', 'Neueste Medien']
+  ];
+  var KINDS = [['Movie', 'Filme'], ['Series', 'Serien'], ['Episode', 'Folgen'], ['MusicAlbum', 'Musikalben'], ['BoxSet', 'Sammlungen'], ['Playlist', 'Wiedergabelisten']];
+  var SORTS = [['DateCreated', 'Hinzugefügt am'], ['PremiereDate', 'Erscheinungsdatum'], ['SortName', 'Name'], ['CommunityRating', 'Bewertung'], ['Random', 'Zufällig']];
+  var FILTERS = [['', 'Alle'], ['IsFavorite', 'Favoriten'], ['IsUnplayed', 'Ungesehen'], ['IsPlayed', 'Gesehen']];
+  var SIZE_OPTS = [['', 'Wie Gerät'], ['3', 'Extra klein'], ['2', 'Kleiner'], ['1', 'Klein'], ['-1', 'Groß'], ['-2', 'Größer'], ['-3', 'Extragroß']];
+  function nameOf(e) {
+    if (e.k !== 'bmcDyn') { for (var i = 0; i < BUILTIN.length; i++) if (BUILTIN[i][0] === e.k) return BUILTIN[i][1]; return e.k; }
+    return e.title || 'Dynamische Medien';
+  }
+  function dynDef(e) {
+    var q = { Recursive: true };
+    if (e.mode === 'container') { q.ParentId = e.container; delete q.Recursive; }
+    else {
+      q.IncludeItemTypes = e.itemType || 'Movie';
+      if (e.parent) q.ParentId = e.parent;
+      if (e.genre) q.Genres = e.genre;
+      if (e.filter) q[e.filter] = true; // Filters wird unten gesetzt
+      q.SortBy = (e.sortBy || 'DateCreated') + ((e.sortBy === 'SortName' || e.sortBy === 'Random') ? '' : ',SortName');
+      q.SortOrder = e.sortBy === 'SortName' ? 'Ascending' : 'Descending';
+      if (e.sortBy === 'Random') q.SortOrder = 'Ascending';
+    }
+    if (e.filter && e.mode !== 'container') { delete q[e.filter]; q.Filters = e.filter; }
+    return { label: e.title || 'Dynamische Medien', q: q, limit: e.limit || 24, cardOffset: e.size === '' || e.size == null ? null : parseInt(e.size, 10) };
+  }
+
+  var EDIT = null;   // Arbeitskopie
+  function opt(list, val) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(val == null ? '' : val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); }
+  var CSS = '#bmcHE{margin:0 0 1.5em}#bmcHE .r{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(255,255,255,.07);border-radius:8px;margin:0 0 6px}' +
+    '#bmcHE .r.drag{opacity:.4}#bmcHE .g{cursor:grab;opacity:.6}#bmcHE .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#bmcHE button,#bmcHE select,#bmcHE input{font:inherit;color:inherit}#bmcHE .b{background:transparent;border:0;cursor:pointer;padding:4px 6px;font-size:1.3em}' +
+    '#bmcHE .f{display:block;margin:10px 0 0;font-size:.8em;opacity:.8}#bmcHE .f select,#bmcHE .f input{display:block;width:100%;margin-top:3px;padding:8px;background:#262626;border:1px solid rgba(255,255,255,.3);border-radius:6px;box-sizing:border-box;color:#fff}' +
+    '#bmcHE .p{background:rgba(255,255,255,.05);border-radius:8px;padding:12px;margin:8px 0}#bmcHE .a{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}' +
+    '#bmcHE .a button{padding:9px 16px;border-radius:6px;border:1px solid rgba(255,255,255,.35);background:transparent;cursor:pointer}#bmcHE .a .ok{background:#00a4dc;border-color:#00a4dc}';
+  function editor() {
+    var s1 = document.getElementById('selectHomeSection1');
+    if (!s1 || document.getElementById('bmcHE')) return;
+    var api = window.ApiClient; if (!api) return;
+    var box = document.createElement('div'); box.id = 'bmcHE';
+    var anchor = s1.closest('.selectContainer') || s1.parentNode;
+    anchor.parentNode.insertBefore(box, anchor);
+    var st = document.createElement('style'); st.textContent = CSS; box.appendChild(st);
+    var body = document.createElement('div'); box.appendChild(body);
+    Promise.all([getPrefs(), getCfg(), api.getJSON(api.getUrl('Users/' + api.getCurrentUserId() + '/Views')).catch(function () { return { Items: [] }; }),
+      api.getItems(api.getCurrentUserId(), { Recursive: true, IncludeItemTypes: 'BoxSet,Playlist', Fields: '', Limit: 200 }).catch(function () { return { Items: [] }; }),
+      api.getJSON(api.getUrl('Genres', { userId: api.getCurrentUserId(), Recursive: true })).catch(function () { return { Items: [] }; })
+    ]).then(function (r) {
+      var p = r[0], cfg = r[1], libs = r[2].Items || [], conts = r[3].Items || [], genres = (r[4].Items || []).map(function (g) { return g.Name; });
+      var list = [];
+      for (var i = 0; i < 10; i++) {
+        var v = p['homesection' + i];
+        if (!v || v === 'none') continue;
+        if (v === 'bmcDyn') { if (cfg[i]) list.push(cfg[i]); }
+        else if (TYPES[v]) list.push({ k: 'bmcDyn', mode: 'items', title: TYPES[v].label, itemType: v === 'bmcRecentEpisodes' ? 'Episode' : v === 'bmcCollections' ? 'BoxSet' : v === 'bmcPlaylists' ? 'Playlist' : 'Movie', sortBy: v === 'bmcCollections' || v === 'bmcPlaylists' ? 'SortName' : 'PremiereDate', limit: v === 'bmcCollections' ? 10 : 24 });
+        else if (v !== 'activerecordings' && v !== 'livetv') list.push({ k: v });
+      }
+      EDIT = null;
+      function sync() {   // Jellyfins verborgene Auswahllisten passend setzen (die speichert Jellyfin beim „Speichern“)
+        for (var n = 1; n <= 10; n++) {
+          var sel = document.getElementById('selectHomeSection' + n); if (!sel) continue;
+          var e = list[n - 1], val = e ? e.k : 'none';
+          if (val === 'bmcDyn' && !sel.querySelector('option[value="bmcDyn"]')) { var o = document.createElement('option'); o.value = 'bmcDyn'; o.textContent = 'Dynamische Medien'; sel.appendChild(o); }
+          sel.value = val;
+          var c = sel.closest('.selectContainer'); if (c) c.style.display = 'none';
+        }
+        var arr = []; list.forEach(function (e, i) { arr[i] = e.k === 'bmcDyn' ? e : null; });
+        saveCfg(arr).then(function () {   // Plätze auch sofort in die Startseiten-Einstellung schreiben (Jellyfins „Speichern“ ist dann harmlos)
+          return api.getDisplayPreferences('usersettings', api.getCurrentUserId(), 'emby').then(function (d) {
+            d = d || {}; d.CustomPrefs = d.CustomPrefs || {};
+            for (var n = 0; n < 10; n++) d.CustomPrefs['homesection' + n] = list[n] ? list[n].k : 'none';
+            prefs = null; return api.updateDisplayPreferences('usersettings', d, api.getCurrentUserId(), 'emby');
+          });
+        });
+      }
+      function draw() {
+        var h = '<p class="f" style="margin:0 0 8px">Bis zu 10 Bereiche. Ziehen am Griff ändert die Reihenfolge.</p>';
+        list.forEach(function (e, i) {
+          h += '<div class="r" draggable="true" data-i="' + i + '"><span class="g material-icons" aria-hidden="true">drag_indicator</span><span class="n">' + esc(nameOf(e)) +
+            '</span>' + (e.k === 'bmcDyn' ? '<button class="b material-icons" data-a="edit" data-i="' + i + '" title="Bearbeiten">edit</button>' : '') +
+            '<button class="b material-icons" data-a="del" data-i="' + i + '" title="Löschen">delete</button></div>';
+        });
+        if (list.length < 10) h += '<div class="a"><button data-a="add">+ Bereich hinzufügen</button></div>';
+        if (EDIT) {
+          var e = EDIT.e;
+          h += '<div class="p"><b>' + (EDIT.i == null ? 'Bereich hinzufügen' : 'Bereich bearbeiten') + '</b>' +
+            '<label class="f">Typ<select id="hx-k">' + opt(BUILTIN.concat([['bmcDyn', 'Dynamische Medien']]), e.k) + '</select></label>';
+          if (e.k === 'bmcDyn') {
+            h += '<label class="f">Titel<input id="hx-t" value="' + esc(e.title || '') + '"></label>' +
+              '<label class="f">Quelle<select id="hx-m">' + opt([['items', 'Filme, Serien, Folgen …'], ['container', 'Inhalt einer Sammlung / Wiedergabeliste']], e.mode || 'items') + '</select></label>';
+            if (e.mode === 'container') {
+              h += '<label class="f">Sammlung oder Wiedergabeliste<select id="hx-c">' + opt(conts.map(function (c) { return [c.Id, c.Name]; }), e.container) + '</select></label>';
+            } else {
+              h += '<label class="f">Medienart<select id="hx-i">' + opt(KINDS, e.itemType || 'Movie') + '</select></label>' +
+                '<label class="f">Bibliothek<select id="hx-p">' + opt([['', 'Alle']].concat(libs.map(function (l) { return [l.Id, l.Name]; })), e.parent) + '</select></label>' +
+                (genres.length ? '<label class="f">Genre<select id="hx-g">' + opt([['', 'Alle']].concat(genres.map(function (g) { return [g, g]; })), e.genre) + '</select></label>' : '') +
+                '<label class="f">Filter<select id="hx-f">' + opt(FILTERS, e.filter) + '</select></label>' +
+                '<label class="f">Sortierung<select id="hx-s">' + opt(SORTS, e.sortBy || 'DateCreated') + '</select></label>';
+            }
+            h += '<label class="f">Anzahl<select id="hx-l">' + opt([['10', '10'], ['24', '24'], ['50', '50']], e.limit || 24) + '</select></label>' +
+              '<label class="f">Bildgröße dieses Bereichs<select id="hx-z">' + opt(SIZE_OPTS, e.size) + '</select></label>';
+          }
+          h += '<div class="a"><button class="ok" data-a="apply">Übernehmen</button><button data-a="cancel">Abbrechen</button></div></div>';
+        }
+        body.innerHTML = h;
+      }
+      function read() {   // Felder in die Arbeitskopie übernehmen
+        var e = EDIT.e, g = function (id) { var x = document.getElementById(id); return x ? x.value : undefined; };
+        if (g('hx-k') != null) e.k = g('hx-k');
+        if (e.k === 'bmcDyn') {
+          ['t:title', 'm:mode', 'c:container', 'i:itemType', 'p:parent', 'g:genre', 'f:filter', 's:sortBy', 'z:size'].forEach(function (pair) {
+            var a = pair.split(':'), v = g('hx-' + a[0]); if (v !== undefined) e[a[1]] = v; });
+          var l = g('hx-l'); if (l) e.limit = parseInt(l, 10);
+        }
+      }
+      body.addEventListener('change', function (ev) { if (EDIT && /^hx-/.test(ev.target.id)) { read(); if (/hx-(k|m)/.test(ev.target.id)) draw(); } });
+      body.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-a]'); if (!b) return;
+        ev.preventDefault(); var a = b.getAttribute('data-a'), i = parseInt(b.getAttribute('data-i'), 10);
+        if (a === 'del') { list.splice(i, 1); EDIT = null; sync(); draw(); }
+        else if (a === 'add') { EDIT = { i: null, e: { k: 'resume' } }; draw(); }
+        else if (a === 'edit') { EDIT = { i: i, e: JSON.parse(JSON.stringify(list[i])) }; draw(); }
+        else if (a === 'cancel') { EDIT = null; draw(); }
+        else if (a === 'apply') {
+          read(); var e = EDIT.e;
+          if (e.k === 'bmcDyn' && !e.title) e.title = e.mode === 'container' ? 'Sammlung' : (KINDS.filter(function (k) { return k[0] === (e.itemType || 'Movie'); })[0] || [0, 'Medien'])[1];
+          if (EDIT.i == null) list.push(e); else list[EDIT.i] = e;
+          EDIT = null; sync(); draw();
+        }
+      });
+      var from = null;
+      body.addEventListener('dragstart', function (ev) { var r = ev.target.closest('.r'); if (r) { from = parseInt(r.getAttribute('data-i'), 10); r.classList.add('drag'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text', '' + from); } catch (e) { /* */ } } });
+      body.addEventListener('dragover', function (ev) { if (from != null) ev.preventDefault(); });
+      body.addEventListener('drop', function (ev) {
+        var r = ev.target.closest('.r'); if (!r || from == null) return; ev.preventDefault();
+        var to = parseInt(r.getAttribute('data-i'), 10), it = list.splice(from, 1)[0]; list.splice(to, 0, it); from = null; EDIT = null; sync(); draw();
+      });
+      body.addEventListener('dragend', function () { from = null; draw(); });
+      sync(); draw();
     });
   }
 
   setInterval(function () {
     var h = location.hash || '';
-    if (/#\/(mypreferenceshome|settings\/homescreen)/i.test(h)) patchSelects();
+    if (/#\/(mypreferenceshome|settings\/homescreen)/i.test(h)) { patchSelects(); editor(); }
     else if (/^#\/(home|$)|^#\/home/i.test(h) || h === '' || h === '#/') patchHome();
   }, 1000);
 })();

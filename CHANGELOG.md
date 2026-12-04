@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 04.12.2026 – Butchies Media Center 3.77.0: Startseitenbereiche und Bildgröße wie bei Emby (ohne TV)
+- **Einstellungen → Startseite:** neuer Editor – Bereiche hinzufügen, per Griff ziehen, bearbeiten, löschen (bis 10, Grenze von Jellyfin). Typen: Meine Medien (auch klein), Weiterschauen, Musik/Bücher weiter, Nächste Folge, Neueste Medien und „Dynamische Medien“ (Medienart, Bibliothek, Genre, Filter, Sortierung, Anzahl, Inhalt einer Sammlung/Wiedergabeliste, eigene Bildgröße je Bereich). TV/Live-TV-Bereiche entfernt.
+- **Bildgröße** (Einstellungen → Anzeige) nach Emby-Prinzip: Extra klein, Kleiner, Klein, Standard, Groß, Größer, Extragroß (Karten pro Reihe ±3, Mindestzahl wie bei Emby). Alte Einstellungen werden umgestellt.
+
 ## 04.12.2026 – Butchies Media Center 3.76.0: Komplette Filmografie, Cover-Größe überall, eigene Sammlungs-Cover
 - **Darsteller-Seite:** unter den Filmen auf deiner Platte erscheint „Weitere Titel (nicht in deiner Bibliothek)“ mit allen Filmen/Serien des Darstellers laut TMDb (Karten öffnen die TMDb-Seite; Talkshows/„Er selbst“ werden ausgeblendet). Nur mit TMDb-Schlüssel, 7 Tage zwischengespeichert.
 - **Cover-Größe** (Einstellungen → Anzeige) gilt jetzt auch auf allen Detailseiten (Darsteller, Sammlungen, Ähnliche Titel, Besetzung …). Das große Cover oben auf der Detailseite bleibt unverändert.

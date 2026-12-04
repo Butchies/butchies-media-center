@@ -10,11 +10,12 @@
    halben Karten entstehen. Gespeichert wird pro Gerät/Browser (localStorage „bmcUiSize“). */
 (function () {
   var KEY = 'bmcUiSize';
-  var SIZES = [   // id, Faktor (null = automatisch), Name deutsch, Name englisch
-    ['auto', null, 'Automatisch (Standard)', 'Automatic (default)'],
-    ['klein', 0.8, 'Klein', 'Small'], ['normal', 1, 'Normal', 'Normal'], ['gross', 1.25, 'Groß', 'Large'],
-    ['sehrgross', 1.5, 'Sehr groß', 'Very large'], ['riesig', 2, 'Riesig', 'Huge']
+  var SIZES = [   // id, Verschiebung der Karten pro Reihe (+ = mehr/kleinere Karten), Name deutsch, Name englisch – wie bei Emby (Bildgröße)
+    ['xs', 3, 'Extra klein', 'Extra small'], ['s2', 2, 'Kleiner', 'Smaller'], ['s1', 1, 'Klein', 'Small'],
+    ['auto', null, 'Standard', 'Default'],
+    ['l1', -1, 'Groß', 'Large'], ['l2', -2, 'Größer', 'Larger'], ['l3', -3, 'Extragroß', 'Extra large']
   ];
+  var OLD = { klein: 's1', normal: 'auto', gross: 'l1', sehrgross: 'l2', riesig: 'l3' };   // Namen aus früheren Versionen
   var FKEY = 'bmcFontSize';
   var FSIZES = [   // eigene Schriftgröße (Menüs, Texte, Leisten) – getrennt von der Cover-Größe
     ['auto', null, 'Automatisch (Standard)', 'Automatic (default)'],
@@ -27,6 +28,7 @@
 
   function stored() {
     var v = null; try { v = localStorage.getItem(KEY); } catch (e) { /* kein Speicher */ }
+    if (OLD[v]) v = OLD[v];
     for (var i = 0; i < SIZES.length; i++) if (SIZES[i][0] === v) return v;
     return 'auto';
   }
@@ -42,30 +44,37 @@
     return 1;
   }
 
-  // Automatik: s = Faktor für Cover, f = Faktor für Schrift/Leisten
+  // Standard: wie früher „Automatisch“ – Handy quer mehr/kleinere Karten, sehr große Bildschirme größere; f = Faktor für Schrift/Leisten
   function auto() {
     var w = window.innerWidth, h = window.innerHeight;
-    if (w > h && h <= 500) return { s: 0.67, f: 0.9 };    // Handy quer: kleinere Cover, mehr pro Zeile, mehr Platz
-    if (w >= 2500) return { s: 1.5, f: 1.3 };             // 4K-Fernseher / sehr große Bildschirme
-    return { s: 1, f: 1 };                                // Handy hoch, Tablet, Laptop: wie von Jellyfin vorgesehen
+    if (w > h && h <= 500) return { a: 2, f: 0.9 };    // Handy quer
+    if (w >= 2500) return { a: -2, f: 1.3 };           // 4K-Fernseher / sehr große Bildschirme
+    return { a: 0, f: 1 };
   }
-  function factors(id) {
-    if (id === 'auto') return auto();
-    for (var i = 0; i < SIZES.length; i++) if (SIZES[i][0] === id) return { s: SIZES[i][1], f: 1 };
-    return { s: 1, f: 1 };
+  function adjust(id) {
+    if (id === 'auto') return auto().a;
+    for (var i = 0; i < SIZES.length; i++) if (SIZES[i][0] === id) return SIZES[i][1];
+    return 0;
   }
+  window.bmcCardAdjust = function (offset) {   // für einzelne Bereiche (Startseite): Größe des Geräts, verschoben um den Wert des Bereichs
+    var v = adjust(stored()) - (offset || 0);
+    return Math.max(-3, Math.min(3, v));
+  };
 
   function num(v) { return Math.round(v * 10000) / 10000; }
 
-  // Breite einer Regel umrechnen; null = nicht anfassen
-  function scaled(width, s) {
+  // Breite einer Regel umrechnen wie bei Emby: Breite = 100 % / max(Karten pro Reihe + Verschiebung, Mindestzahl).
+  // Die Verschiebung steht in --bmc-adj (Gerät: auf <html>; einzelne Bereiche überschreiben sie). null = nicht anfassen
+  function minCards(sel) { return /portrait/i.test(sel) ? 3 : /square/i.test(sel) ? 2 : 1; }
+  function scaled(width, sel) {
     var m = /^([\d.]+)(%|vw)$/.exec(String(width).trim());
     if (!m) return null;
     var w = parseFloat(m[1]);
     if (!(w > 0)) return null;
-    if (m[2] === 'vw') return num(w * s) + 'vw';
-    var n = Math.max(1, Math.round((100 / w) / s));       // Karten pro Zeile
-    return num(100 / n) + '%';
+    var n = (m[2] === 'vw' ? 93 : 100) / w, r = Math.round(n);
+    if (r < 1 || Math.abs(n - r) > 0.35) return null;            // keine glatte Kartenzahl: Regel unverändert lassen
+    var mc = minCards(sel);
+    return 'calc(' + (m[2] === 'vw' ? '93vw' : '100%') + ' / max(' + r + ' + var(--bmc-adj,0), ' + mc + '))';
   }
 
   // Listen/Raster (Startseite, Bibliothek, Detailseiten mit Darstellern/Ähnlichem/Sammlungen); im Player, Dashboard und Einstellungen gilt die Größe nicht
@@ -77,37 +86,37 @@
   }
   addEventListener('hashchange', route); route();
 
-  function collect(rules, s, out) {
+  function collect(rules, out) {
     for (var i = 0; i < rules.length; i++) {
       var r = rules[i];
       if (r.type === 1) {                                  // normale Regel
         if (!r.style || !r.style.width || !CARD.test(r.selectorText || '')) continue;
-        var w = scaled(r.style.width, s);
+        var w = scaled(r.style.width, r.selectorText);
         if (w) out.push(scope(r.selectorText) + '{width:' + w + '!important}');
       } else if (r.type === 4 && r.cssRules) {             // @media
-        var inner = []; collect(r.cssRules, s, inner);
+        var inner = []; collect(r.cssRules, inner);
         if (inner.length) out.push('@media ' + r.media.mediaText + '{' + inner.join('') + '}');
       } else if (r.type === 12 && r.cssRules) {            // @supports
-        var inner2 = []; collect(r.cssRules, s, inner2);
+        var inner2 = []; collect(r.cssRules, inner2);
         if (inner2.length) out.push('@supports ' + r.conditionText + '{' + inner2.join('') + '}');
       }
     }
   }
 
   function build() {
-    var id = stored(), k = factors(id);
+    var id = stored();
     var st = document.getElementById(STYLE_ID);
     document.documentElement.setAttribute('data-bmc-size', id);
     var hd = document.querySelector('.skinHeader');          // Höhe der Kopfleiste (für das Kopfbild im Querformat)
     if (hd && hd.offsetHeight) document.documentElement.style.setProperty('--bmc-head', hd.offsetHeight + 'px');
+    var adj = adjust(id);
+    document.documentElement.style.setProperty('--bmc-adj', String(adj));
     var out = [];
-    if (k.s !== 1) {
-      var sheets = document.styleSheets;
-      for (var i = 0; i < sheets.length; i++) {
-        if (sheets[i].ownerNode && sheets[i].ownerNode.id === STYLE_ID) continue;
-        var rules; try { rules = sheets[i].cssRules; } catch (e) { continue; }
-        if (rules) collect(rules, k.s, out);
-      }
+    var sheets = document.styleSheets;
+    for (var i = 0; i < sheets.length; i++) {
+      if (sheets[i].ownerNode && sheets[i].ownerNode.id === STYLE_ID) continue;
+      var rules; try { rules = sheets[i].cssRules; } catch (e) { continue; }
+      if (rules) collect(rules, out);
     }
     var ff = ffactor(fstored());
     if (ff !== 1) {   // Schrift und Leisten: vom Grundwert ausgehen, den Jellyfin selbst setzt (Desktop, Handy 90 %, TV 125 %)
@@ -149,9 +158,8 @@
 
   // ---- Auswahlfeld unter Einstellungen → Anzeige (direkt unter „Design“) ----
   var en = /^en/i.test(document.documentElement.lang || navigator.language || '');
-  var LABEL = en ? 'Display size (covers)' : 'Anzeigegröße (Cover)';
-  var HELP = en ? 'Makes the covers of movies and series (library and home page) smaller or larger on this device. Text and menus stay the same. “Automatic” adapts to phone, portrait or landscape.'
-                : 'Macht nur die Cover der Filme und Serien (Bibliothek und Startseite) auf diesem Gerät kleiner oder größer. Schrift und Menüs bleiben gleich. „Automatisch“ passt sich an Handy, Hoch- und Querformat an.';
+  var LABEL = en ? 'Image size' : 'Bildgröße';
+  var HELP = en ? 'Choose the size of the image grids.' : 'Lege die gewünschte Größe der Bildraster fest.';
 
   var FLABEL = en ? 'Font size' : 'Schriftgröße';
   var FHELP = en ? 'Makes text and menus smaller or larger on this device. Covers are not changed by this.'
