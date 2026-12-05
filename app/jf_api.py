@@ -1451,9 +1451,9 @@ def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
-    return (links + '<script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script><script defer src="bmc/bmc-fast.js"></script>'
+    return (links + '<script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script><script defer src="bmc/bmc-fast.js"></script><script defer src="bmc/bmc-embylook.js"></script>'
                     '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script><script defer src="bmc/bmc-options.js"></script><script defer src="bmc/bmc-codectest.js"></script>'
-                    '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css">'
+                    '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css"><link rel="stylesheet" href="bmc/bmc-embylook.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
                     '<script defer src="bmc/bmc-brand.js"></script><script defer src="bmc/bmc-splash.js"></script>'
                     '<script defer src="bmc/bmc-logo-title.js"></script><script defer src="bmc/bmc-fileinfo.js"></script><script defer src="bmc/bmc-homesections.js"></script><script defer src="bmc/bmc-backarrow.js"></script><script defer src="bmc/bmc-series.js"></script>' % splash).encode()

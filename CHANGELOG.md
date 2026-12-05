@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.89.0: Film- und Serienseite im Emby-Aufbau
+- Poster links, daneben Titel, Infozeile, Video/Audio/Untertitel, Knöpfe und Beschreibung (wie bei Emby).
+- Besetzung & Mitwirkende: Hochformat-Porträts, Name fett, Rolle darunter, mittig. Bildunterschriften bei „Ähnlich wie dieses“ mittig.
+- Neuer Abschnitt „Über“ (Genres, Studios) am Ende der Seite. Serien: Folgenreihe mit Staffelwahl unter dem Kopfbereich.
+
 ## 05.12.2026 – Butchies Media Center 3.88.2: Menü sofort, Startseite bleibt gefüllt
 - Das Drei-Punkte-Menü (Identifizieren, Bilder bearbeiten …) öffnet sofort, wie bei Emby: Film und Benutzer werden nicht mehr erst beim Klick vom Server geholt, sondern aus dem schon geladenen Stand genommen.
 - Nach Scan/Identifizierung wird der Katalog im Hintergrund neu gebaut; bis er fertig ist, wird der alte Stand geliefert. Vorher hing die Seite währenddessen und zeigte „Nichts hier“.

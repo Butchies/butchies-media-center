@@ -1,0 +1,34 @@
+/* Butchies Media Center: Film-/Serienseite im Aufbau von Emby – Poster links, Titel + Infozeile + Knöpfe darunter,
+   Besetzung & Mitwirkende mit Rollennamen, Folgen als Kartenreihe, „Über“-Abschnitt. Eigener Code. */
+@media (min-width: 900px) {
+  #itemDetailPage .detailPageWrapperContainer { padding-top: 3.2em; }
+  #itemDetailPage .detailPagePrimaryContainer { display: flex; align-items: flex-start; gap: 0 2.2em; padding: 0 3.3%; flex-wrap: wrap; }
+  #itemDetailPage .detailPagePrimaryContainer > .detailImageContainer { flex: 0 0 auto; width: 15em; margin: 0; position: static; }
+  #itemDetailPage .detailImageContainer .cardBox, #itemDetailPage .detailImageContainer .cardImageContainer { width: 100%; }
+  #itemDetailPage .detailImageContainer .cardImageContainer { aspect-ratio: 2/3; height: auto; border-radius: .5em; box-shadow: 0 .4em 1.6em rgba(0,0,0,.6); }
+  #itemDetailPage .detailRibbon { display: block !important; flex: 1 1 0; min-height: 22em; min-width: 0; margin: 0 !important; padding: 0 !important; background: none !important; }
+  #itemDetailPage .detailRibbon .infoWrapper { padding: 0; }
+  #itemDetailPage .detailRibbon .mainDetailButtons { justify-content: flex-start; margin: 1.1em 0 .4em; padding: 0; flex-wrap: wrap; gap: .3em; }
+  #itemDetailPage .detailPagePrimaryContent { padding-left: 0; }
+  #itemDetailPage .nameContainer .itemName, #itemDetailPage .nameContainer h1 { font-size: 2.1em; font-weight: 700; margin: 0 0 .25em; }
+  #itemDetailPage .itemMiscInfo { font-size: .92em; opacity: .9; }
+  #itemDetailPage .detailSectionContent .overview { max-width: 62em; line-height: 1.55; font-size: 1.02em; }
+  #itemDetailPage .detailPagePrimaryContent { flex: 1 1 100%; width: 100%; margin-top: 1.4em; }
+}
+/* Abschnitte: Überschrift fett, Reihen eng */
+#itemDetailPage .detailVerticalSection .sectionTitle, #itemDetailPage .sectionTitle-cards { font-size: 1.2em; font-weight: 700; margin: 0 0 .6em; }
+#itemDetailPage .detailVerticalSection { margin-top: 1.8em; }
+/* Besetzung & Mitwirkende: Hochformat-Porträts, Name fett, Rolle darunter, mittig */
+#castContent .card, #castContent .personCard { width: 9em; flex: 0 0 auto; }
+#castContent .cardImageContainer { aspect-ratio: 2/3; height: auto !important; border-radius: .4em; }
+#castContent .cardText { text-align: center; white-space: normal; line-height: 1.3; }
+#castContent .cardText:first-child, #castContent .cardText-first { font-weight: 700; font-size: .9em; }
+#castContent .cardText-secondary, #castContent .cardText + .cardText { font-size: .82em; opacity: .7; }
+/* „Ähnlich wie dieses“ / Bildunterschriften mittig wie bei Emby */
+#similarContent .cardText, #moreFromSeasonContent .cardText { text-align: center; }
+/* Über */
+.bmcAbout { margin-top: 1.8em; }
+.bmcAbout h2 { font-size: 1.2em; font-weight: 700; margin: 0 0 .7em; }
+.bmcAbout dt { font-weight: 700; font-size: .85em; margin-top: .9em; }
+.bmcAbout dd { margin: .15em 0 0; font-size: .85em; opacity: .75; }
+#itemDetailPage .detailRibbon .detailSectionContent { margin-top: .6em; padding: 0; } #itemDetailPage .detailRibbon .trackSelections { margin: .5em 0 0; display: flex; flex-wrap: wrap; gap: .3em 1.2em; }
