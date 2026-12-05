@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.88.2: Menü sofort, Startseite bleibt gefüllt
+- Das Drei-Punkte-Menü (Identifizieren, Bilder bearbeiten …) öffnet sofort, wie bei Emby: Film und Benutzer werden nicht mehr erst beim Klick vom Server geholt, sondern aus dem schon geladenen Stand genommen.
+- Nach Scan/Identifizierung wird der Katalog im Hintergrund neu gebaut; bis er fertig ist, wird der alte Stand geliefert. Vorher hing die Seite währenddessen und zeigte „Nichts hier“.
+
 ## 05.12.2026 – Butchies Media Center 3.88.1: Animation nicht mehr bei Aktualisieren
 - Die Start-Animation erscheint nur noch beim neuen Aufrufen der Seite, nicht mehr bei F5/Aktualisieren/Zurück.
 - Zeigt die Startseite „Nichts hier“ (z. B. weil das NAS beim Laden zu langsam war), lädt sie sich bis zu 3-mal von selbst neu.

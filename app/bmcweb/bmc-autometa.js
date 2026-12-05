@@ -28,7 +28,7 @@
       return api.ajax({ type: 'POST', url: api.getUrl('bmc/meta/ensure/' + id), dataType: 'json' }).then(function () {
         var n = 0;
         (function poll() {
-          wait(2000).then(function () { return api.getItem(uid, id); }).then(function (x) {
+          wait(2000).then(function () { if (window.__bmcFastClear) window.__bmcFastClear(); return api.getItem(uid, id); }).then(function (x) {
             if (!lacking(x) || ++n >= 10) { if (!lacking(x)) toast('Daten gefunden'); setTimeout(go, !lacking(x) ? 600 : 0); } else poll();
           }, go);
         })();

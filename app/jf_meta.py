@@ -47,7 +47,7 @@ def setup(server_module, api_module):
         c.execute('CREATE TABLE IF NOT EXISTS jf_saved (key TEXT PRIMARY KEY, mark TEXT NOT NULL)')
     # Neue/entfernte Dateien oder Scan von Hand: Katalog neu aufbauen und Metadaten-Lauf starten
     if hasattr(S, 'SCAN_CHANGED_HOOKS'):
-        S.SCAN_CHANGED_HOOKS.append(lambda: (A.invalidate(), wake()))
+        S.SCAN_CHANGED_HOOKS.append(lambda: (A.invalidate(False), wake()))
     (S.DATA / 'meta' / 'img').mkdir(parents=True, exist_ok=True)
     (S.DATA / 'meta' / 'people').mkdir(parents=True, exist_ok=True)
     threading.Thread(target=_loop, name='jf-meta', daemon=True).start()
@@ -804,13 +804,13 @@ def identify(kind, key, o, tmdb_id):
     data['_online'] = online
     _save(key, local_sig(o, kind), data, 'ok' if online else 'none', time.time())
     if kind == 'series':  # Folgen mit der neuen Serie neu abgleichen
-        cat = A.catalog()
+        cat = A.catalog(fresh=True)
         eps = [cat['items'][e]['mid'] for z in cat['items'][o['jid']]['children'] for e in cat['items'][z]['children']]
         seasons = list(cat['items'][o['jid']]['children'])
         with S.sqlite_session(S.DATA / 'library.sqlite') as c:
             for k in eps + seasons:
                 c.execute('DELETE FROM jf_meta WHERE key=?', (k,))
-    A.invalidate()
+    A.invalidate(False)
     wake()
 
 
@@ -840,7 +840,7 @@ def merge(local, online):
 
 # ------------------------------------------------------------ Hintergrund
 def _work_list():
-    cat = A.catalog()
+    cat = A.catalog(fresh=True)
     work = []
     for o in cat['items'].values():
         t = o.get('type')
@@ -864,7 +864,7 @@ def _loop():
         try:
             changed = _run_once()
             if changed:
-                A.invalidate()
+                A.invalidate(False)
                 try:
                     import jf_collections; jf_collections.wake()
                     import jf_themes; jf_themes.wake()
@@ -979,7 +979,7 @@ def _run_once():
         meta[key] = data
         changed += 1
         if not old or changed % 20 == 0:
-            A.invalidate()   # neuer Eintrag: Daten sofort anzeigen, nicht erst am Ende des ganzen Laufs
+            A.invalidate(False)   # neuer Eintrag: Daten sofort anzeigen, nicht erst am Ende des ganzen Laufs
     if online and retry_none:
         with S.sqlite_session(S.DATA / 'library.sqlite') as c:
             c.execute("INSERT OR REPLACE INTO jf_saved(key,mark) VALUES('_retry_none',?)", (RETRY_REV,))
@@ -1102,7 +1102,7 @@ def _lacks(o):
 
 def overview():
     """Übersicht für die Einstellungsseite: wie viele Filme/Serien erkannt sind, welche nicht und wo etwas fehlt."""
-    cat = A.catalog()
+    cat = A.catalog(fresh=True)
     with S.sqlite_session(S.DATA / 'library.sqlite') as c:
         rows = {k: st for k, st in c.execute('SELECT key,tmdb_status FROM jf_meta')}
         wiki = c.execute("SELECT COUNT(*) FROM jf_meta WHERE tmdb_status='ok' AND data LIKE '%\"source\": \"%'").fetchone()[0]

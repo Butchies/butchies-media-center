@@ -25,7 +25,7 @@ S = None  # das server-Modul (wird in setup() gesetzt)
 SERVER_VERSION = '10.11.11'
 PRODUCT = 'Butchies Media Center'
 TICKS = 10_000_000
-_cache = {'at': 0.0, 'data': None, 'gen': 0}
+_cache = {'at': 0.0, 'data': None, 'gen': 0, 'old': None}
 _cache_lock = threading.Lock()
 _build_lock = threading.Lock()
 # Der Katalog wird nur bei Änderungen neu gebaut (Scan, Metadaten, Bearbeiten, Probe rufen invalidate() auf);
@@ -213,7 +213,7 @@ def _probe_loop():
                               (mid, mt, info['duration'], json.dumps(info['streams']), logo, extra))
                 time.sleep(0.2)
             if todo:
-                invalidate()
+                invalidate(False)
             time.sleep(5 if len(todo) == 50 else 120)
         except Exception as e:  # nie abstürzen
             print('JF probe:', type(e).__name__, str(e)[:120], flush=True)
@@ -361,13 +361,27 @@ def _known_series(rows, folders, root):
     return out
 
 
-def catalog():
+def _rebuild_bg():
+    try:
+        catalog(fresh=True)
+    except Exception as e:
+        print('JF Katalog (Hintergrund):', type(e).__name__, str(e)[:120], flush=True)
+
+
+def catalog(fresh=False):
     """Alle Medien als Jellyfin-Objekte (Filme, Folgen, Serien, Staffeln, Alben), zwischengespeichert.
     Es baut immer nur eine Anfrage den Katalog; gleichzeitige Anfragen warten und nehmen das Ergebnis
     (vorher baute jede Anfrage ihn selbst – auf dem NAS legte das die Oberfläche lahm)."""
     with _cache_lock:
         if _cache['data'] is not None and time.time() - _cache['at'] < CATALOG_TTL:
             return _cache['data']
+        old = _cache['old']
+    # Nach einer Änderung (Scan, Metadaten) den letzten Stand sofort weiterliefern und im Hintergrund neu bauen:
+    # auf dem NAS dauert der Neuaufbau lange, und eine hängende Anfrage ließ die Startseite leer („Nichts hier“).
+    if old is not None and not fresh:
+        if not _build_lock.locked():
+            threading.Thread(target=_rebuild_bg, daemon=True).start()
+        return old
     with _build_lock:
         with _cache_lock:
             if _cache['data'] is not None and time.time() - _cache['at'] < CATALOG_TTL:
@@ -376,7 +390,7 @@ def catalog():
         data = _build_catalog()
         with _cache_lock:
             if _cache['gen'] == gen:   # in der Zwischenzeit nichts geändert: Ergebnis merken
-                _cache['data'] = data; _cache['at'] = time.time()
+                _cache['data'] = data; _cache['at'] = time.time(); _cache['old'] = data
         return data
 
 
@@ -561,8 +575,11 @@ def version_label(o):
     return ' · '.join(x for x in ('%sp' % h if h else '', codec, sz, Path(o['path']).stem) if x)
 
 
-def invalidate():
+def invalidate(hard=True):
+    """hard=False: Hintergrund-Änderungen (Scan/Metadaten) – bis zum Neuaufbau wird der alte Katalog geliefert."""
     with _cache_lock:
+        if hard:
+            _cache['old'] = None
         _cache['data'] = None
         _cache['gen'] += 1
 
@@ -1434,7 +1451,7 @@ def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
-    return (links + '<script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script>'
+    return (links + '<script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script><script defer src="bmc/bmc-fast.js"></script>'
                     '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script><script defer src="bmc/bmc-options.js"></script><script defer src="bmc/bmc-codectest.js"></script>'
                     '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
