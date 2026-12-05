@@ -1445,6 +1445,8 @@ EXTRA_THEMES = {
     'abyss': ('Abyss', 'dark', ['abyss/abyss.css', 'bmc/bmc-abyss-fix.css']),
     'nebula': ('Nebula', 'dark', ['nebula/nebula.css']),
     'jellyfish': ('Jellyfish', 'dark', ['jellyfish/theme.css']),
+    'netflin': ('Netflin', 'dark', ['netflin/netflin.css']),
+    'neutralfin': ('NeutralFin', 'dark', ['neutralfin/neutralfin.css']),
 }
 DEFAULT_THEME = 'abyss'
 
@@ -1580,7 +1582,7 @@ def serve_web(h, rel):
     own = rel.startswith('bmc/')
     if own:
         root = (S.ROOT / 'bmcweb').resolve(); rel = rel[4:]
-    elif rel.startswith(('nebula/', 'jellyfish/')):
+    elif rel.startswith(('nebula/', 'jellyfish/', 'netflin/', 'neutralfin/')):
         _d = rel.split('/', 1)[0]
         root = (S.ROOT / _d).resolve(); rel = rel[len(_d) + 1:]
     elif rel.startswith('abyss/') or rel.startswith('ui/'):

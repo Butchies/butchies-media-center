@@ -3,6 +3,11 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.92.0: Neue Designs „Netflin“ und „NeutralFin“
+- „Netflin“ (ahza-code, GPL-2): Netflix-Look mit Schwarz/Grau/Rot, Kopfzeilen-Schriftzug „BUTCHIES“.
+- „NeutralFin“ (KartoffelChipss, GPL-2, auf Basis von ElegantFin): schlichtes, neutrales Dunkel-Design.
+- Beide laufen offline (Schriften lokal bzw. Systemschrift), Texte auf Deutsch. Wählbar unter Einstellungen → Anzeige → Design.
+
 ## 05.12.2026 – Butchies Media Center 3.91.0: Neues Design „Jellyfish“
 - Neues Design „Jellyfish“ (n00bcodr, DBAD-Lizenz): blaue Farbpalette „Jellyblue“, runde Karten, Schrift Quicksand. Wählbar unter Einstellungen → Anzeige → Design.
 - Läuft offline (Schriften und Hintergrund lokal), Texte auf Deutsch.

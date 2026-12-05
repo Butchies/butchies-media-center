@@ -1,0 +1,5 @@
+NeutralFin – Theme für die Jellyfin-Weboberfläche (auf Basis von ElegantFin)
+Quelle: https://github.com/KartoffelChipss/NeutralFin (Stand 05.12.2026)
+Lizenz: GNU GPL Version 2 (siehe LICENSE), Autor KartoffelChipss. Der Quelltext (CSS) liegt offen in dieser Datei vor.
+Änderungen: Google-Fonts-Links durch lokale Symbolschrift ersetzt bzw. entfernt (offline), englische Texte ins Deutsche übersetzt.
+Material-Symbols-Schrift: Apache-2.0 (Google).

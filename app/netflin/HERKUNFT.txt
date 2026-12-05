@@ -1,0 +1,4 @@
+Netflin – Theme für die Jellyfin-Weboberfläche
+Quelle: https://github.com/ahza-code/Netflin (Stand 05.12.2026)
+Lizenz: GNU GPL Version 2 (siehe LICENSE), Autor ahza-code. Der Quelltext (CSS) liegt offen in dieser Datei vor.
+Änderungen: Google-Fonts-Import entfernt (offline), englische Texte ins Deutsche übersetzt. Add-ons des Originals nicht enthalten.
