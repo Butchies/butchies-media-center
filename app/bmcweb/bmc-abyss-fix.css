@@ -86,3 +86,9 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="da
 /* 3.86.0: Gibt es ein Logo-Bild, steht der Titel nicht noch einmal als Text darunter (Film/Serie; bei Staffel/Folge der Serienname) */
 #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer h1.itemName.parentNameLast,
 #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer h1.parentName { display: none !important; }
+
+/* 3.89.4: Beschriftung der Abspielen-Taste auf Deutsch (Abyss schreibt sie fest auf Englisch) */
+.layout-desktop #itemDetailPage .btnPlay .detailButton-content::after,
+.layout-tv #itemDetailPage .btnPlay .detailButton-content::after { content: "Abspielen"; }
+.layout-desktop #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after,
+.layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after { content: "Fortsetzen"; }

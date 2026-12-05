@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.89.4: Taste „Play“ auf Deutsch
+- Die Taste auf Film- und Serienseite hieß noch „Play“/„Resume“ (fest im Abyss-Design eingebaut). Jetzt „Abspielen“ und „Fortsetzen“.
+
 ## 05.12.2026 – Butchies Media Center 3.89.3: Filmseite – Knöpfe links unter der Infozeile
 - Auf der Filmseite stehen Abspielen, Gesehen, Favorit und Mehr jetzt links unter Titel und Infozeile (wie auf der Serienseite und bei Emby), nicht mehr weit rechts außen.
 
