@@ -1455,7 +1455,7 @@ def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
-    return (links + '<script>try{if(!document.documentElement.getAttribute("data-culture"))document.documentElement.setAttribute("data-culture","de")}catch(e){}</script><script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script><script defer src="bmc/bmc-fast.js"></script><script defer src="bmc/bmc-embylook.js"></script>'
+    return (links + '<script>try{if(!document.documentElement.getAttribute("data-culture"))document.documentElement.setAttribute("data-culture","de")}catch(e){}</script><script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script><script defer src="bmc/bmc-fast.js"></script><script defer src="bmc/bmc-embylook.js"></script>'+('<script defer src="bmc/bmc-collection-preview.js"></script>' if jf_settings().get('coll_preview', False) else '')+''
                     '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script><script defer src="bmc/bmc-options.js"></script><script defer src="bmc/bmc-codectest.js"></script>'
                     '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css"><link rel="stylesheet" href="bmc/bmc-embylook.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
@@ -1709,7 +1709,11 @@ def plugins_list():
             {'Name': 'Titelmusik laden', 'Version': '1.0.0', 'ConfigurationFileName': None,
              'Description': 'Holt die Titelmusik für Serien automatisch aus dem Titelmusik-Archiv von Plex. Ein/aus über „Einstellungen“.',
              'Id': THEMEDL_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
-             'Status': 'Active' if jf_settings().get('theme_dl', True) else 'Disabled'}]
+             'Status': 'Active' if jf_settings().get('theme_dl', True) else 'Disabled'},
+            {'Name': 'Sammlungs-Vorschau', 'Version': '1.0.0', 'ConfigurationFileName': None,
+             'Description': 'Fährt man mit der Maus über eine Sammlung, fächern sich ihre Poster über der Karte auf. Ein/aus über „Einstellungen“.',
+             'Id': COLLPREV_PLUGIN_ID, 'CanUninstall': False, 'HasImage': False,
+             'Status': 'Active' if jf_settings().get('coll_preview', False) else 'Disabled'}]
 
 
 SPLASH_PLUGIN_ID = 'd4e5f6a7b8c94d1e8f2a3b4c5d6e7f80'
@@ -1717,7 +1721,8 @@ MERGE_PLUGIN_ID = 'e5f6a7b8c9d04e2f9a3b4c5d6e7f8091'
 RESUME_PLUGIN_ID = 'f6a7b8c9d0e14f3a8b4c5d6e7f809102'
 THEME_PLUGIN_ID = 'a7b8c9d0e1f24a3b9c5d6e7f80910213'
 THEMEDL_PLUGIN_ID = 'b8c9d0e1f2a34b4c8d6e7f8091021324'
-SWITCH_DEFAULTS = {'splash_on': True, 'merge_dups': True, 'resume_one': True, 'theme_on': True, 'theme_dl': True}
+COLLPREV_PLUGIN_ID = 'c9d0e1f2a3b44c5d9e7f809102132435'
+SWITCH_DEFAULTS = {'splash_on': True, 'merge_dups': True, 'resume_one': True, 'theme_on': True, 'theme_dl': True, 'coll_preview': False}
 
 
 def _switch_wake(key):
@@ -1753,6 +1758,11 @@ def switch_pages():
                             'Media Centers gespeichert – deine Serienordner bleiben unverändert. Eine eigene theme.mp3 im '
                             'Serienordner hat immer Vorrang. Hinweis: Plex kann dieses Archiv jederzeit abschalten.',
                             'Titelmusik automatisch holen', 'Startet etwa 1,5 Minuten nach dem Einschalten bzw. Neustart.'),
+        COLLPREV_PLUGIN_ID: ('Sammlungs-Vorschau', 'coll_preview', 'Butchies-Sammlungs-Vorschau',
+                             'Fährst du mit der Maus über eine Sammlung (z. B. „Alien Collection“), fächern sich ihre Poster über der '
+                             'Karte auf. Das Poster neben der Maus richtet sich auf und zeigt den Titel; ein Klick öffnet den Film. '
+                             'Nur mit Maus (nicht auf Touch-Geräten wie dem Echo Show). Ist aus, solange du es nicht einschaltest.',
+                             'Sammlungs-Vorschau zeigen', 'Gilt nach dem Neuladen der Seite.'),
     }
 
 
