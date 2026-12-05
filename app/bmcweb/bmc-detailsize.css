@@ -4,7 +4,7 @@
   html.layout-desktop[data-bmc-dsx]:not([data-bmc-active="jellyfish"]):not([data-bmc-active="neutralfin"]) .detailImageContainer .card { width: calc(25vw * var(--bmc-ds, 1)) !important; }
   html.layout-desktop[data-bmc-dsx]:not([data-bmc-active="jellyfish"]):not([data-bmc-active="neutralfin"]) .detailRibbon, html.layout-desktop[data-bmc-dsx]:not([data-bmc-active="jellyfish"]):not([data-bmc-active="neutralfin"]) .detailPagePrimaryContent,
   html.layout-desktop[data-bmc-dsx]:not([data-bmc-active="jellyfish"]):not([data-bmc-active="neutralfin"]) .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-dsx]:not([data-bmc-active="jellyfish"]):not([data-bmc-active="neutralfin"]) .detailPageContent { padding-left: calc(25vw * var(--bmc-ds, 1) + 7.45vw) !important; }
-  html.layout-desktop[data-bmc-dsx] #itemDetailPage { font-size: calc(1rem * var(--bmc-dt, 1)); }
+  html.layout-desktop.bmc-abyss[data-bmc-dsx] #itemDetailPage { font-size: calc(1rem * var(--bmc-dt, 1)); }
 }
 @media (min-width: 601px) and (min-aspect-ratio: 1.98/1) {
   html.layout-desktop[data-bmc-dsx]:not([data-bmc-active="jellyfish"]):not([data-bmc-active="neutralfin"]) .detailImageContainer .card { width: calc(21vw * var(--bmc-ds, 1)) !important; }
