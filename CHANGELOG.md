@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.85.0: Serienseite exakt wie am 03.12. um 22:40
+- Serienseite genau auf den Stand von Version 3.67.0 gebracht: auch die Rand-Abstände der Verschiebung (3.68.0) sind entfernt. Staffel-Auswahl und Folgen stehen in der Inhaltsspalte rechts neben dem Cover.
+
 ## 04.12.2026 – Butchies Media Center 3.84.0: Serienseite wie vor der Verschiebung (3.69.0 zurückgenommen)
 - Staffel-Auswahl und Folgen stehen wieder an der ursprünglichen Stelle in der Inhaltsspalte (rechts neben dem Cover), ohne die Verschiebung nach ganz links unter das Cover.
 
