@@ -4,6 +4,7 @@
   function itemId() { var m = /[?&]id=([0-9a-f-]{32,36})/i.exec(location.hash); return m && m[1]; }
   var last = '';
   function about(page, it) {
+    if (!document.documentElement.classList.contains('bmc-abyss')) return; /* nur im Design Abyss */
     if (page.querySelector('.bmcAbout')) return;
     var rows = [];
     if (it.Genres && it.Genres.length) rows.push(['Genres', it.Genres.join(', ')]);

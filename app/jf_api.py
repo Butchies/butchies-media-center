@@ -1442,7 +1442,7 @@ WEB = None
 # Zusätzliche Designs (unverändert übernommen), in Jellyfin unter Einstellungen → Anzeige → Design wählbar.
 # id → (Anzeigename, Jellyfin-Grunddesign, Stylesheets). bmcweb/bmc-themes.js schaltet sie je nach Auswahl ein/aus.
 EXTRA_THEMES = {
-    'abyss': ('Abyss', 'dark', ['abyss/abyss.css', 'bmc/bmc-abyss-fix.css']),
+    'abyss': ('Abyss', 'dark', ['abyss/abyss.css', 'bmc/bmc-abyss-fix.css', 'bmc/bmc-embylook.css']),
     'nebula': ('Nebula', 'dark', ['nebula/nebula.css']),
     'jellyfish': ('Jellyfish', 'dark', ['jellyfish/theme.css']),
     'netflin': ('Netflin', 'dark', ['netflin/netflin.css']),
@@ -1457,7 +1457,7 @@ def theme_head():
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
     return (links + '<script>try{if(!document.documentElement.getAttribute("data-culture"))document.documentElement.setAttribute("data-culture","de")}catch(e){}</script><script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script><script defer src="bmc/bmc-fast.js"></script><script defer src="bmc/bmc-embylook.js"></script>'+('<script defer src="bmc/bmc-collection-preview.js"></script>' if jf_settings().get('coll_preview', False) else '')+''
                     '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script><script defer src="bmc/bmc-options.js"></script><script defer src="bmc/bmc-codectest.js"></script>'
-                    '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css"><link rel="stylesheet" href="bmc/bmc-embylook.css">'
+                    '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
                     '<script defer src="bmc/bmc-brand.js"></script><script defer src="bmc/bmc-splash.js"></script>'
                     '<script defer src="bmc/bmc-logo-title.js"></script><script defer src="bmc/bmc-fileinfo.js"></script><script defer src="bmc/bmc-homesections.js"></script><script defer src="bmc/bmc-backarrow.js"></script><script defer src="bmc/bmc-series.js"></script>' % splash).encode()
