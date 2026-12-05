@@ -112,9 +112,9 @@
     var adj = adjust(id);
     document.documentElement.style.setProperty('--bmc-adj', String(adj));
     // Detailseite (großes Cover, Abstand, Buttons/Texte): folgt Bildgröße (nur kleiner) und Schriftgröße
-    var bf = adj >= 3 ? 0.55 : adj === 2 ? 0.7 : adj === 1 ? 0.85 : 1;
+    var bf = adj >= 3 ? 0.8 : adj === 2 ? 0.88 : adj === 1 ? 0.94 : 1;   // nur leicht kleiner, damit das Cover zum Rest passt
     var ff0 = ffactor(fstored()); ff0 = Math.max(0.5, Math.min(1.15, ff0));
-    var ds = Math.round(bf * ff0 * 100) / 100;
+    var ds = Math.round(bf * (ff0 < 1 ? 1 : ff0) * 100) / 100;   // Schriftgröße: Cover wächst bei „Groß“, schrumpft bei „Klein“ nicht
     document.documentElement.style.setProperty('--bmc-ds', String(ds));
     document.documentElement.style.setProperty('--bmc-dt', String(bf));
     if (ds !== 1 || bf !== 1) document.documentElement.setAttribute('data-bmc-dsx', '1'); else document.documentElement.removeAttribute('data-bmc-dsx');
