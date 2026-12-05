@@ -27,10 +27,12 @@ TMDB_API = os.environ.get('BMC_TMDB_API', 'https://api.themoviedb.org/3')   # Um
 TMDB_IMG = os.environ.get('BMC_TMDB_IMG', 'https://image.tmdb.org/t/p/')
 IMG_EXT = ('.jpg', '.jpeg', '.png', '.webp')
 MAX_IMG = 15 * 1024 * 1024
-RETRY_NONE = 7 * 86400     # nichts gefunden -> nach 7 Tagen erneut versuchen
+RETRY_NONE = 7 * 86400     # nichts gefunden -> nach 7 Tagen erneut versuchen (ältere Einträge)
+RETRY_NONE_NEW = 6 * 3600  # neu hinzugekommene Filme/Serien (jünger als 3 Tage): schon nach 6 Stunden
+NEW_AGE = 3 * 86400
 RETRY_ERR = 6 * 3600       # Netzfehler -> nach 6 Stunden
 RECHECK = 6 * 3600         # Sicherheitsnetz für den Hintergrundlauf
-RETRY_REV = 'v3.23'        # erhöhen = alle „Nicht gefunden“ einmal erneut versuchen
+RETRY_REV = 'v3.88'        # erhöhen = alle „Nicht gefunden“ einmal erneut versuchen
 
 
 def setup(server_module, api_module):
@@ -246,7 +248,33 @@ def local_sig(o, kind):
         f = Path(o['_folder'])
         return _sig([f / 'tvshow.nfo', f]) + ('|t' if tmdb_on() else '')
     src = Path(o['path'])
+    if not _single_cached(src.parent):
+        # Mehrere Filme in einem Ordner: nur die eigenen Dateien des Films zählen. Früher zählte die Ordner-Zeit –
+        # dann galt jeder neue Film im Ordner als Änderung ALLER anderen Filme dort, die alle neu gesucht wurden
+        # (neue Filme kamen erst sehr spät dran, nicht gefundene verloren ihre Daten).
+        own = [src.with_suffix('.nfo')] + _img_names(src.parent, [src.stem + '-fanart', src.stem + '-backdrop', src.stem + '.fanart'])
+        return 'f:' + _sig_existing(own) + ('|t' if tmdb_on() else '')
     return _sig([src.with_suffix('.nfo'), src.parent / 'movie.nfo', src.parent]) + ('|t' if tmdb_on() else '')
+
+
+_single_memo = {}
+
+
+def _single_cached(folder):
+    k = str(folder)
+    if k not in _single_memo:
+        _single_memo[k] = _single_video(folder)
+    return _single_memo[k]
+
+
+def _sig_existing(paths):
+    out = []
+    for p in paths:
+        try:
+            out.append('%s=%x' % (Path(p).name, Path(p).stat().st_mtime_ns))
+        except OSError:
+            pass
+    return ','.join(out)
 
 
 # ------------------------------------------------------------ TMDB
@@ -381,6 +409,43 @@ def fetch_trailer(kind, tid):
     return _pick_trailer(d, lang) if d else ''
 
 
+def more_queries(name):
+    """Weitere Suchtexte wie bei Emby, wenn der ganze Titel nichts findet: ohne Untertitel (nach „ - “ / „:“),
+    ohne Klammerzusätze, dann schrittweise kürzer (mindestens 2 Wörter)."""
+    name = ' '.join(str(name or '').split())
+    out = []
+    def add(v):
+        v = ' '.join(re.sub(r'[\[\]()]', ' ', v or '').split()).strip(' -:')
+        if v and v.lower() != name.lower() and v.lower() not in [o.lower() for o in out]:
+            out.append(v)
+    add(re.sub(r'\s*[\[(][^\])]*[\])]\s*', ' ', name))
+    for sep in (' - ', ': ', ' – '):
+        if sep in name:
+            add(name.split(sep)[0])
+    words = name.split()
+    for n in range(len(words) - 1, 1, -1):
+        add(' '.join(words[:n]))
+    return out[:6]
+
+
+def _more_search(path, datekey, name, year, lang):
+    """Letzte Suchwege vor Wikipedia: gekürzte Titel (nur mit passendem Jahr ±1) und die Suche auf Englisch."""
+    yk = 'first_air_date_year' if 'tv' in path else 'year'
+    if year:
+        for v in more_queries(name):
+            r = (tmdb(path, query=v, language=lang, include_adult='false') or {}).get('results') or []
+            res = jf_sources.year_ok(r, year, datekey)
+            if res:
+                return res
+    if lang[:2] != 'en':
+        for v in [name] + (more_queries(name)[:2] if year else []):
+            r = (tmdb(path, query=v, language='en-US', include_adult='false', **({yk: year} if year else {})) or {}).get('results') or []
+            res = jf_sources.year_ok(r, year, datekey)
+            if res:
+                return res
+    return []
+
+
 def fetch_movie(key, name, year, ids, fallback=True):
     s = settings(); lang = s['Language']
     tid = (ids or {}).get('tmdb')
@@ -400,6 +465,8 @@ def fetch_movie(key, name, year, ids, fallback=True):
                 res = jf_sources.year_ok(r, year, 'release_date')
                 if res:
                     break
+        if not res:
+            res = _more_search('/search/movie', 'release_date', name, year, lang)
         if not res:
             return _fallback('movie', key, name, year) if fallback else None
         tid = res[0]['id']
@@ -455,6 +522,8 @@ def fetch_series(key, name, year, ids, fallback=True):
                 res = jf_sources.year_ok(r, year, 'first_air_date')
                 if res:
                     break
+        if not res:
+            res = _more_search('/search/tv', 'first_air_date', name, year, lang)
         if not res:
             return _fallback('series', key, name, year) if fallback else None
         tid = res[0]['id']
@@ -812,8 +881,12 @@ def _loop():
 
 def _run_once():
     work = _work_list()
+    _single_memo.clear()
     with S.sqlite_session(S.DATA / 'library.sqlite') as c:
         known = {k: (sig, st, at) for k, sig, st, at in c.execute('SELECT key,sig,tmdb_status,tmdb_at FROM jf_meta')}
+    # Wie bei Emby: neu hinzugekommene Filme/Serien zuerst (jüngste Datei zuerst), Folgen danach in alter Reihenfolge
+    order = {'movie': 0, 'series': 0, 'episode': 1}
+    work.sort(key=lambda w: (order[w[0]], 0 if w[1] not in known else 1, -(w[2].get('date') or 0) if w[1] not in known else 0))
     meta = load_all()
     edits = load_edits()
     _state.update(running=True, done=0, total=len(work), last_run=time.time())
@@ -831,7 +904,8 @@ def _run_once():
         if old and (edits.get(key) or {}).get('lock_data'):
             continue  # „Daten sperren“: nichts mehr automatisch ändern
         need_online = online and kind != 'episode' and (
-            not old or old[1] in (None, 'off') or (old[1] == 'none' and (retry_none or now - (old[2] or 0) > RETRY_NONE)) or
+            not old or old[1] in (None, 'off') or
+            (old[1] == 'none' and (retry_none or now - (old[2] or 0) > (RETRY_NONE_NEW if now - (o.get('date') or 0) < NEW_AGE else RETRY_NONE))) or
             (old[1] == 'error' and now - (old[2] or 0) > RETRY_ERR))
         if kind == 'episode':
             ser = meta.get(o['series_id']) or {}
@@ -872,7 +946,12 @@ def _run_once():
         if forced:
             local['ids'] = dict(local.get('ids') or {}, **forced)
         prev = meta.get(key) or {}
-        online_data, st, at = (prev.get('_online') if old and old[0] == sig else None), (old[1] if old else 'off'), (old[2] if old else 0)
+        prev_on = prev.get('_online') if isinstance(prev.get('_online'), dict) else None
+        lt = str((local.get('ids') or {}).get('tmdb') or '')
+        same = bool(prev_on) and (not lt or lt == str((prev_on.get('ids') or {}).get('tmdb') or ''))
+        # Nur eigene Dateien geändert (NFO, Bilder) und schon erkannt: Online-Daten behalten, nicht neu suchen
+        keep = bool(old and old[1] == 'ok' and same)
+        online_data, st, at = (prev_on if old and (old[0] == sig or keep) else None), (old[1] if old else 'off'), (old[2] if old else 0)
         if fill:
             try:
                 online_data = dict(od0, trailer=fetch_trailer(kind, od0['ids']['tmdb']))
@@ -885,6 +964,8 @@ def _run_once():
             try:
                 online_data = (fetch_series if kind == 'series' else fetch_movie)(key, name, year, local.get('ids'))
                 st, at = ('ok' if online_data else 'none'), now
+                if not online_data and old and old[1] == 'ok' and prev_on:
+                    online_data, st = prev_on, 'ok'   # früher erkannt: Daten nie durch „nicht gefunden“ verlieren
             except TmdbError as e:
                 _state['last_error'] = str(e); st, at = 'error', now
                 if 'ungültig' in str(e):
@@ -897,8 +978,8 @@ def _run_once():
         _save(key, sig, data, st, at)
         meta[key] = data
         changed += 1
-        if changed % 20 == 0:
-            A.invalidate()
+        if not old or changed % 20 == 0:
+            A.invalidate()   # neuer Eintrag: Daten sofort anzeigen, nicht erst am Ende des ganzen Laufs
     if online and retry_none:
         with S.sqlite_session(S.DATA / 'library.sqlite') as c:
             c.execute("INSERT OR REPLACE INTO jf_saved(key,mark) VALUES('_retry_none',?)", (RETRY_REV,))

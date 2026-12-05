@@ -112,7 +112,7 @@
     if (had && !dash && uo().splashReload !== false && !/^#\/login/i.test(location.hash || '') && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
     setInterval(function () {                    // Wechsel „nicht angemeldet“ → „angemeldet“ = gerade angemeldet (mit Ton)
       var now = !!userId();
-      if (now && !had && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
+      if (now && !had && !window.__bmcLoginSplash && !(window.__bmcSplashAt && Date.now() - window.__bmcSplashAt < 15000)) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
       had = now || (had && hasToken());
     }, 400);
   }
@@ -130,7 +130,7 @@
     return {
       el: el,
       start: function () {
-        if (started) return; started = true;
+        if (started) return; started = true; window.__bmcSplashAt = Date.now();   // keine zweite Start-Animation direkt danach
         el.classList.add('bmc-in');
         if (opts.sound !== false && uo().splashSound !== false) { try { sound(); } catch (e) {} }
         pulses(el);

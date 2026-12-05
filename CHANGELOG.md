@@ -3,6 +3,13 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.88.0: Anmeldung bleibt, neue Filme werden erkannt
+- Nach dem Anmelden erscheint das Login-Fenster nicht mehr ein zweites Mal; nur noch eine Start-Animation.
+- „Angemeldet bleiben“ gilt jetzt dauerhaft bis zum Abmelden (auch Jellyfins eigene Auto-Login-Einstellung wird mitgesetzt).
+- Silk/Echo Show: Zusätzlich zum Browserspeicher wird ein sicheres Anmelde-Cookie (HttpOnly) gesetzt, damit die Anmeldung nicht verloren geht, wenn der Browser den Speicher leert. Abmelden löscht es.
+- Neue Filme/Serien werden zuerst und schneller identifiziert; ändert sich ein Film, werden nicht mehr alle anderen neu gesucht.
+- Mehr Suchvarianten (gekürzte Titel, englische Suche); bereits erkannte Daten gehen nie verloren; Wiederholung bei „nicht gefunden“ nach 6 Stunden für neue Dateien.
+
 ## 05.12.2026 – Butchies Media Center 3.87.0: Play ruft fehlende Daten erst ab
 - Klickst du bei einem Film oder einer Folge auf Play/Fortsetzen und es fehlen Cover oder Beschreibung, werden die Daten (NFO/TMDb) jetzt zuerst abgerufen („Daten werden abgerufen …“, höchstens ca. 20 Sekunden) und danach startet die Wiedergabe. Gesperrte Einträge (Daten sperren) bleiben unverändert. Ohne TMDb-Schlüssel startet es nach der Wartezeit trotzdem.
 

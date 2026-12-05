@@ -4,7 +4,7 @@
   'use strict';
   var root = null, busy = false;
   var base = location.pathname.replace(/\/web\/.*$/, '').replace(/\/$/, '');
-  var remember = true, pendingErr = null;
+  var remember = true, pendingErr = null, okAt = 0;
 
   // ---- Anmelde-Anfrage abfangen: „Angemeldet bleiben“ mitschicken, Fehler/Erfolg melden
   var of = window.fetch;
@@ -51,8 +51,12 @@
     el.style.transition = 'transform 1.7s cubic-bezier(.65,0,.35,1)'; el.style.transformOrigin = 'center center';
     el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')';
   }
+  function hasToken() {
+    try { var c = JSON.parse(localStorage.getItem('jellyfin_credentials')); return !!(c && c.Servers && c.Servers.some(function (x) { return x.AccessToken; })); } catch (e) { return false; }
+  }
   function onSuccess() {
     if (!root || root.classList.contains('lg-go')) return;
+    okAt = Date.now();                                    // gerade angemeldet: Anmeldefenster nicht wieder aufbauen, auch wenn der Seitenwechsel dauert
     window.__bmcLoginSplash = true;                       // normale Start-Animation-Auslösung pausieren
     var r0 = root, on = !(window.BMC_SPLASH && window.BMC_SPLASH.on === false) && !(window.BmcSplash && window.BmcSplash.enabled && !window.BmcSplash.enabled());
     function finish() { if (root === r0) { r0.remove(); root = null; } window.__bmcLoginSplash = false; }
@@ -135,6 +139,11 @@
     var form = nu && nu.form; if (!form) return false;
     var set = function (el, v) { var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'); d.set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
     set(nu, u); set(np, p);
+    // Jellyfins eigenes (verstecktes) Häkchen „Anmeldung merken“ mitsetzen – steht es auf „aus“, löscht Jellyfin
+    // die Anmeldung bei jedem Start (Ursache für „immer wieder neu anmelden“, z. B. auf dem Echo Show / Silk).
+    var rc = form.querySelector('.chkRememberLogin');
+    if (rc && rc.checked !== remember) { rc.checked = remember; rc.dispatchEvent(new Event('change', { bubbles: true })); }
+    try { localStorage.setItem('enableAutoLogin', remember ? 'true' : 'false'); } catch (e) {}
     if (form.requestSubmit) form.requestSubmit(); else { var b = form.querySelector('[type=submit]'); if (b) b.click(); }
     return true;
   }
@@ -180,7 +189,8 @@
   function onLoginRoute() { return /^#\/login/i.test(location.hash || ''); }
   function tick() {
     var on = onLoginRoute() && document.getElementById('txtManualName');
-    if (on && !root && !window.__bmcLoginSplash) build();
+    var justIn = okAt && Date.now() - okAt < 20000 && hasToken();   // Anmeldung läuft noch durch (langsames NAS/Gerät)
+    if (on && !root && !window.__bmcLoginSplash && !justIn) build();
     else if (!onLoginRoute() && root && !root.classList.contains('lg-go')) { root.remove(); root = null; }
   }
   setInterval(tick, 250);

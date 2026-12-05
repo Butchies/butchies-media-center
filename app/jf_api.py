@@ -1934,6 +1934,8 @@ def route(h, method, path, p):
         return login(h, sid)
     if p == '/bmc/register' and method == 'POST':
         return register(h)
+    if p == '/bmc/restore' and method == 'GET':
+        return restore(h, sid)
     if p == '/bmc/qr/start' and method == 'POST':
         return jf_qr.start(h)
     if p == '/bmc/qr/poll' and method == 'POST':
@@ -2012,7 +2014,10 @@ def route(h, method, path, p):
     if p == '/bmc/qr/approve' and method == 'POST':
         return jf_qr.approve(h, user) if user else J(h, {'error': 'AUTH_REQUIRED'}, 401)
     if p == '/sessions/logout' and method == 'POST':
-        S.accounts.logout(auth_token(h)); return none(h)
+        S.accounts.logout(auth_token(h)); keep = keep_cookie(h)
+        if keep:
+            S.accounts.logout(keep)
+        h.send(204, b'', 'text/plain', {'Set-Cookie': keep_cookie_header(h, '', 0)}); return True
     if p in ('/users/me',) or (len(lp) == 2 and lp[0] == 'users' and norm_id(lp[1]) and method == 'GET'):
         return J(h, user_dto(user, sid))
     if p == '/users' and method == 'GET':
@@ -2948,4 +2953,38 @@ def login(h, sid):
                'DeviceName': fields.get('Device', ''), 'DeviceId': fields.get('DeviceId', ''),
                'ApplicationVersion': fields.get('Version', ''), 'IsActive': True, 'SupportsMediaControl': False,
                'SupportsRemoteControl': False, 'HasCustomDeviceName': False, 'ServerId': sid, 'SupportedCommands': []}
-    return J(h, {'User': ud, 'SessionInfo': session, 'AccessToken': token, 'ServerId': sid})
+    body = json.dumps({'User': ud, 'SessionInfo': session, 'AccessToken': token, 'ServerId': sid}, ensure_ascii=False).encode()
+    # Reserve für Browser, die beim Schließen den Seitenspeicher leeren (z. B. Silk auf dem Echo Show):
+    # „Angemeldet bleiben“ legt zusätzlich ein Cookie ab, mit dem /bmc/restore die Anmeldung wiederherstellt.
+    h.send(200, body, 'application/json; charset=utf-8',
+           {'X-Frame-Options': 'SAMEORIGIN', 'Set-Cookie': keep_cookie_header(h, token if remember else '', KEEP_SECONDS if remember else 0)})
+    return True
+
+
+KEEP_COOKIE = 'bmc_keep'
+KEEP_SECONDS = 31536000   # wie REMEMBER_SECONDS in auth.py (1 Jahr)
+
+
+def keep_cookie(h):
+    for part in (h.headers.get('Cookie') or '').split(';'):
+        k, _, v = part.strip().partition('=')
+        if k == KEEP_COOKIE and re.fullmatch(r'[A-Za-z0-9_\-]{16,200}', v or ''):
+            return v
+    return ''
+
+
+def keep_cookie_header(h, token, max_age):
+    secure = bool(S.TLS_CERT and S.TLS_KEY) or (h.headers.get('X-Forwarded-Proto') or '').lower() == 'https'
+    return '%s=%s; Path=/; Max-Age=%d; HttpOnly; SameSite=Strict%s' % (KEEP_COOKIE, token, max(0, int(max_age)), '; Secure' if secure else '')
+
+
+def restore(h, sid):
+    """Anmeldung aus dem „Angemeldet bleiben“-Cookie zurückgeben (nur gleiche Seite, Cookie ist HttpOnly/SameSite=Strict)."""
+    token = keep_cookie(h)
+    user = S.accounts.user(token) if token else None
+    if not user:
+        h.send(401, b'{}', 'application/json', {'Set-Cookie': keep_cookie_header(h, '', 0)} if token else {})
+        return True
+    body = json.dumps({'AccessToken': token, 'UserId': user_dto(user, sid)['Id'], 'ServerId': sid}).encode()
+    h.send(200, body, 'application/json; charset=utf-8', {'Set-Cookie': keep_cookie_header(h, token, KEEP_SECONDS)})
+    return True

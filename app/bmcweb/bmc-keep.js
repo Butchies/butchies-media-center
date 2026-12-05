@@ -22,3 +22,31 @@
     return go(0);
   };
 })();
+
+/* Anmeldung wiederherstellen: Manche Browser (z. B. Silk auf dem Echo Show) leeren beim Schließen den Seitenspeicher.
+   Mit „Angemeldet bleiben“ legt der Server ein geschütztes Cookie ab; fehlt hier die gespeicherte Anmeldung, wird sie
+   vor dem Start der Oberfläche einmal darüber zurückgeholt. Nach „Abmelden“ löscht der Server das Cookie. */
+(function () {
+  'use strict';
+  try {
+    if (/[?&]qr=/.test(location.search || '')) return;
+    var c = null;
+    try { c = JSON.parse(localStorage.getItem('jellyfin_credentials')); } catch (e) { c = null; }
+    if (c && c.Servers && c.Servers.some(function (x) { return x.AccessToken; })) return;
+    var base = location.pathname.replace(/\/web\/.*$/, '').replace(/\/web$/, '').replace(/\/$/, '');
+    var x = new XMLHttpRequest();
+    x.open('GET', base + '/bmc/restore', false);
+    x.send(null);
+    if (x.status !== 200) return;
+    var j = JSON.parse(x.responseText);
+    if (!j || !j.AccessToken || !j.ServerId) return;
+    c = c && typeof c === 'object' ? c : {};
+    c.Servers = c.Servers || [];
+    var s = c.Servers.filter(function (v) { return v.Id === j.ServerId; })[0];
+    if (!s) { s = { Id: j.ServerId }; c.Servers.push(s); }
+    s.AccessToken = j.AccessToken; s.UserId = j.UserId; s.ManualAddress = s.LocalAddress = location.origin + base;
+    s.manualAddressOnly = true; s.LastConnectionMode = 2; s.DateLastAccessed = Date.now();
+    localStorage.setItem('jellyfin_credentials', JSON.stringify(c));
+    localStorage.setItem('enableAutoLogin', 'true');
+  } catch (e) {}
+})();
