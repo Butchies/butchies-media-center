@@ -61,6 +61,22 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="da
 .layout-tv body.bmcSer #itemDetailPage .detailSectionContent .tagline,
 .layout-desktop body.bmcSer #itemDetailPage .detailSectionContent .tagline { font-weight: 700; margin: .2em 0 .6em; }
 
+/* Filmseite wie bei Emby: Knöpfe links unter der Infozeile (wie Serienseite) (Desktop/TV): Cover groß oben links, rechts daneben untereinander
+   Logo/Titel, Infozeile, Knöpfe (links), Slogan, Beschreibung – danach Staffel und Folgen. */
+.layout-tv body:not(.bmcSer) #itemDetailPage .detailRibbon,
+.layout-desktop body:not(.bmcSer) #itemDetailPage .detailRibbon {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .5em;
+  margin-top: 0 !important; padding-top: .3em !important; padding-bottom: 0 !important; height: auto !important; min-height: 0 !important;
+}
+.layout-tv body:not(.bmcSer) #itemDetailPage .detailRibbon .infoWrapper,
+.layout-desktop body:not(.bmcSer) #itemDetailPage .detailRibbon .infoWrapper { width: 100%; height: auto !important; }
+.layout-tv body:not(.bmcSer) #itemDetailPage .mainDetailButtons,
+.layout-desktop body:not(.bmcSer) #itemDetailPage .mainDetailButtons { justify-content: flex-start; font-size: 100%; margin: 0 0 0 -.4em; }
+.layout-tv body:not(.bmcSer) #itemDetailPage .nameContainer .itemName,
+.layout-desktop body:not(.bmcSer) #itemDetailPage .nameContainer .itemName { font-size: 2.4em; }
+.layout-tv body:not(.bmcSer) #itemDetailPage .detailSectionContent .tagline,
+.layout-desktop body:not(.bmcSer) #itemDetailPage .detailSectionContent .tagline { font-weight: 700; margin: .2em 0 .6em; }
+
 /* 3.47.1: Player-Knöpfe kleiner (Handy) */
 .videoOsdBottom .paper-icon-button-light>.material-icons { font-size: 1.15em !important; }
 .videoOsdBottom .paper-icon-button-light { padding: 6px !important; }
