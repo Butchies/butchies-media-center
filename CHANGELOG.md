@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.89.1: Oberfläche immer auf Deutsch
+- Die Oberfläche startet jetzt immer auf Deutsch, auch wenn der Browser (z. B. Silk, Firefox) auf Englisch steht. Wer in den Einstellungen selbst eine Sprache wählt, behält sie.
+
 ## 05.12.2026 – Butchies Media Center 3.89.0: Film- und Serienseite im Emby-Aufbau
 - Poster links, daneben Titel, Infozeile, Video/Audio/Untertitel, Knöpfe und Beschreibung (wie bei Emby).
 - Besetzung & Mitwirkende: Hochformat-Porträts, Name fett, Rolle darunter, mittig. Bildunterschriften bei „Ähnlich wie dieses“ mittig.
