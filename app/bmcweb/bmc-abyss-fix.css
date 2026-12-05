@@ -115,3 +115,6 @@ html[data-bmc-size="xs"] { --bmc-ds: .55; }
   html.layout-desktop[data-bmc-size="xs"] .detailRibbon, html.layout-desktop[data-bmc-size="xs"] .detailPagePrimaryContent,
   html.layout-desktop[data-bmc-size="xs"] .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-size="xs"] .detailPageContent { padding-left: calc(21vw * var(--bmc-ds) + 7.45vw) !important; }
 }
+
+/* Buttons, Titel und Texte der Detailseite folgen der Anzeigegröße ebenfalls (Schrift in em/rem wächst/schrumpft mit). */
+html[data-bmc-size="s1"] #itemDetailPage, html[data-bmc-size="s2"] #itemDetailPage, html[data-bmc-size="xs"] #itemDetailPage { font-size: calc(1rem * var(--bmc-ds)); }
