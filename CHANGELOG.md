@@ -1,3 +1,5 @@
+## 05.12.2026 – Butchies Media Center 3.93.2: Das große Cover der Detailseite wird bei Anzeigegröße Klein / Kleiner / Extra klein mit kleiner (Abyss, Desktop); der Text rückt mit.
+
 ## 05.12.2026 – Butchies Media Center 3.93.1: Designs getrennt: Emby-Optik (Cast-Karten, Überschriften, „Über“) wirkt nur noch im Design Abyss, nicht mehr in Nebula, Jellyfish, Netflin, NeutralFin.
 
 ## 05.12.2026 – Butchies Media Center 3.93.0: Neues Plugin „Sammlungs-Vorschau“ (Dashboard → Plugins, standardmäßig aus): Maus über eine Sammlung fächert ihre Poster auf.

@@ -1,6 +1,6 @@
 /* Butchies Media Center: „Anzeigegröße“ unter Einstellungen → Anzeige.
    Automatisch (Standard) / Klein / Normal / Groß / Sehr groß / Riesig. Es ändert NUR die Größe der Cover
-   (Filme/Serien in Bibliothek und Startseite: Raster und Regalreihen). Schrift und Menüs bleiben unverändert; das große Cover oben auf der Detailseite auch.
+   (Filme/Serien in Bibliothek und Startseite: Raster und Regalreihen). Schrift und Menüs bleiben unverändert; das große Cover oben auf der Detailseite folgt bei „Klein“ (Abyss) mit.
    „Automatisch“ erkennt das Gerät und die Ausrichtung selbst (Handy hoch/quer, sehr große Bildschirme) und
    passt sich beim Drehen sofort an.
    Wie es geht: Die Kartenbreiten der Jellyfin-Oberfläche stehen in deren Stylesheets (Prozent in Rastern,
