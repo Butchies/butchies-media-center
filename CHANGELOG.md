@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.89.2: Filmseite wieder wie vorher (Fehler in 3.89.0 behoben)
+- Der neue Kopfbereich aus 3.89.0 überdeckte Titel und Beschreibung (Poster zu groß, Texte übereinander). Zurückgenommen: Poster, Logo, Titel und Knöpfe sind wieder wie in 3.88.
+- Beibehalten: Besetzung mit Rollen mittig, „Über“-Abschnitt, Überschriften.
+
 ## 05.12.2026 – Butchies Media Center 3.89.1: Oberfläche immer auf Deutsch
 - Die Oberfläche startet jetzt immer auf Deutsch, auch wenn der Browser (z. B. Silk, Firefox) auf Englisch steht. Wer in den Einstellungen selbst eine Sprache wählt, behält sie.
 

@@ -13,19 +13,6 @@
     d.innerHTML = '<h2>Über</h2><dl>' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>';
     var tgt = page.querySelector('.detailPageSecondaryContainer'); if (tgt) tgt.appendChild(d);
   }
-  // Wie bei Emby: Video/Audio/Untertitel-Auswahl direkt unter der Infozeile, Beschreibung unter den Knöpfen – neben dem Poster
-  function arrange(page) {
-    try {
-      if (window.innerWidth < 900) return;
-      var rib = page.querySelector('.detailRibbon'), info = page.querySelector('.detailRibbon .infoWrapper'), btn = page.querySelector('.mainDetailButtons');
-      var form = page.querySelector('.trackSelections'), sec = page.querySelector('.detailSectionContent');
-      if (form && info && form.parentNode !== info) info.appendChild(form);
-      if (sec && rib && sec.parentNode !== rib) rib.appendChild(sec);
-    } catch (e) {}
-  }
-  setInterval(function () {
-    var pg = document.querySelector('#itemDetailPage:not(.hide)'); if (pg) arrange(pg);
-  }, 700);
   setInterval(function () {
     try {
       var page = document.querySelector('#itemDetailPage:not(.hide)'), api = window.ApiClient, id = itemId();
