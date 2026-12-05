@@ -104,12 +104,20 @@
   function hasToken() {
     try { var c = JSON.parse(localStorage.getItem('jellyfin_credentials')); return !!(c && c.Servers && c.Servers[0] && c.Servers[0].AccessToken); } catch (e) { return false; }
   }
+  // Seite wurde mit F5 / „Aktualisieren“ neu geladen (oder Zurück/Vor): keine Start-Animation
+  function isReload() {
+    try {
+      var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (n) return n.type === 'reload' || n.type === 'back_forward';
+      return !!(performance.navigation && (performance.navigation.type === 1 || performance.navigation.type === 2));
+    } catch (e) { return false; }
+  }
   function auto() {
     if (!CFG.on || !userOn()) return;
     var dash = /^#\/(dashboard|configurationpage)/i.test(location.hash || '');
     var had = !!userId() || hasToken();
     // Seite wurde (neu) geöffnet oder aktualisiert und man ist angemeldet: Start-Animation sofort zeigen (kein Aufblitzen der Startseite)
-    if (had && !dash && uo().splashReload !== false && !/^#\/login/i.test(location.hash || '') && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
+    if (had && !dash && !isReload() && uo().splashReload !== false && !/^#\/login/i.test(location.hash || '') && !window.__bmcLoginSplash) { markShown(); window.BmcSplash.show({ sound: gesture() }); }
     setInterval(function () {                    // Wechsel „nicht angemeldet“ → „angemeldet“ = gerade angemeldet (mit Ton)
       var now = !!userId();
       if (now && !had && !window.__bmcLoginSplash && !(window.__bmcSplashAt && Date.now() - window.__bmcSplashAt < 15000)) { markShown(); window.BmcSplash.show({ sound: gesture() }); }

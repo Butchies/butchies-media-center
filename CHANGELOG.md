@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.88.1: Animation nicht mehr bei Aktualisieren
+- Die Start-Animation erscheint nur noch beim neuen Aufrufen der Seite, nicht mehr bei F5/Aktualisieren/Zurück.
+- Zeigt die Startseite „Nichts hier“ (z. B. weil das NAS beim Laden zu langsam war), lädt sie sich bis zu 3-mal von selbst neu.
+
 ## 05.12.2026 – Butchies Media Center 3.88.0: Anmeldung bleibt, neue Filme werden erkannt
 - Nach dem Anmelden erscheint das Login-Fenster nicht mehr ein zweites Mal; nur noch eine Start-Animation.
 - „Angemeldet bleiben“ gilt jetzt dauerhaft bis zum Abmelden (auch Jellyfins eigene Auto-Login-Einstellung wird mitgesetzt).

@@ -50,3 +50,19 @@
     localStorage.setItem('enableAutoLogin', 'true');
   } catch (e) {}
 })();
+
+// Startseite zeigt „Nichts hier“, obwohl Bibliotheken existieren (z. B. NAS war beim Laden kurz zu langsam):
+// bis zu 3-mal automatisch neu laden statt leer stehen zu bleiben.
+(function () {
+  function tries() { try { return +sessionStorage.getItem('bmc-empty-retry') || 0; } catch (e) { return 0; } }
+  setInterval(function () {
+    try {
+      if (!/^#\/(home|)$/i.test(location.hash || '#/home')) { return; }
+      var el = document.querySelector('.noItemsMessage');
+      if (!el || !el.offsetParent) { if (document.querySelector('.section0, .homeSectionsContainer .verticalSection')) sessionStorage.removeItem('bmc-empty-retry'); return; }
+      var n = tries(); if (n >= 3) return;
+      sessionStorage.setItem('bmc-empty-retry', String(n + 1));
+      location.reload();
+    } catch (e) {}
+  }, 5000);
+})();

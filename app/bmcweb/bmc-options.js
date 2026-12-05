@@ -26,7 +26,7 @@
       sel('boSource', 'Was wird gezeigt?', [['released', 'Kürzlich veröffentlichte Filme'], ['added', 'Zuletzt hinzugefügte Filme und Serien']], o.heroSource, 'Es kommen nur Einträge mit Hintergrundbild vor.') + '</div>' +
       '<div class="bmc-card"><h3>Start-Animation</h3>' +
       chk('boSplash', 'Start-Animation nach der Anmeldung zeigen', o.splash) +
-      chk('boReload', 'Auch beim Öffnen und Aktualisieren der Seite zeigen', o.splashReload) +
+      chk('boReload', 'Auch beim erneuten Aufrufen der Seite zeigen (nicht bei Aktualisieren)', o.splashReload) +
       chk('boSound', 'Ton abspielen (wenn der Browser es erlaubt)', o.splashSound, 'Nach einem Aktualisieren sperren Browser den Ton, solange du nicht auf der Seite geklickt hast.') + '</div>' +
       '<div class="bmc-msg" id="boMsg" role="status"></div>';
     host.appendChild(box);
