@@ -1,3 +1,5 @@
+## 05.12.2026 – Butchies Media Center 3.93.5: Cover/Buttons der Detailseite folgen der Anzeigegröße in allen fünf Designs, jedes mit eigener Rechnung (Jellyfish, NeutralFin angepasst).
+
 ## 05.12.2026 – Butchies Media Center 3.93.4: Großes Cover, Buttons und Texte der Detailseite folgen Anzeigegröße und Schriftgröße in allen Designs (auch Nebula).
 
 ## 05.12.2026 – Butchies Media Center 3.93.3: Auf der Detailseite (Abyss) schrumpfen bei Anzeigegröße Klein/Kleiner/Extra klein auch Buttons, Titel und Texte mit.
