@@ -10,7 +10,7 @@
   var active = null;                       // aktuell gewähltes Zusatz-Design oder null
   var spotlight = null;
   var st = document.createElement('style');  // Spotlight ausblenden, wenn ein anderes Design gewählt ist
-  st.textContent = 'html:not(.bmc-abyss) .featurediframe{display:none!important}';
+  st.textContent = 'html:not(.bmc-abyss):not(.bmc-nebula) .featurediframe{display:none!important}';
   (document.head || html).appendChild(st);
 
   function dashboard() { return /^#\/(dashboard|configurationpage)/i.test(location.hash || ''); }
@@ -25,9 +25,10 @@
       // danach nicht mehr (nur Firefox tut es) – dann fehlte das ganze Abyss-Design.
     }
     html.classList.toggle('bmc-abyss', on && active === 'abyss');
+    html.classList.toggle('bmc-nebula', on && active === 'nebula');
     var silkBand = false; try { silkBand = localStorage.getItem('bmcSilkBand') === '1'; } catch (e) { /* aus */ }   // Echo: Banner nur auf Wunsch (?silkband=1)
     var noBand = false; try { noBand = window.BMC_TV && localStorage.getItem('bmcTvBand') === '0'; } catch (e) { /* mit Laufband */ }
-    if (active === 'abyss' && !spotlight && !(window.BMC_SILK && !silkBand) && !noBand) {   // Silk (Echo Show): ohne Laufband, schneller   // Abyss-Spotlight (Laufband auf der Startseite) erst laden, wenn Abyss gewählt ist
+    if ((active === 'abyss' || active === 'nebula') && !spotlight && !(window.BMC_SILK && !silkBand) && !noBand) {   // Silk (Echo Show): ohne Laufband, schneller   // Abyss-Spotlight (Laufband auf der Startseite) erst laden, wenn Abyss gewählt ist
       spotlight = document.createElement('script');
       spotlight.src = 'ui/spotlight-loader.js';
       (document.body || html).appendChild(spotlight);

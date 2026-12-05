@@ -80,7 +80,7 @@ body { color: var(--nb-text); }
 
 /* Detalle del ítem */
 .detailPagePrimaryContainer, .detailPageSecondaryContainer { background: transparent !important; }
-.layout-desktop .detailRibbon { background: linear-gradient(to bottom, transparent, var(--nb-bg) 85%) !important; }
+.layout-desktop .detailRibbon { background: linear-gradient(to bottom, transparent 0%, rgba(11,11,13,.55) 30%, rgba(11,11,13,.78) 55%, rgba(11,11,13,.45) 82%, transparent 100%) !important; }   /* oben weich ein, unten weich aus – keine harte schwarze Kante */
 .itemName, .parentName { font-weight: 700 !important; letter-spacing: -.02em; }
 .detailButton { border-radius: 50% !important; }
 .btnPlay.detailButton, .mainDetailButtons .btnPlay {
