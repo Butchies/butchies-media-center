@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.90.0: Neues Design „Nebula“
+- Neues Design „Nebula“ (MIT, nemesbak): runde Karten, Glas-Effekt, Verlauf Violett → Cyan. Wählbar unter Einstellungen → Anzeige → Design.
+- Texte auf Deutsch übersetzt, Schrift ohne Google-Download (läuft offline auf dem NAS). Das Karussell des Designs ist nicht dabei – Butchies hat ein eigenes.
+
 ## 05.12.2026 – Butchies Media Center 3.89.5: Abyss-Design direkt auf Deutsch
 - Im Abyss-Design selbst stehen „Abspielen“ und „Fortsetzen“ statt „Play“/„Resume“ (weitere englische Texte gibt es im Design nicht). Die Zusatzregel aus 3.89.4 entfällt.
 

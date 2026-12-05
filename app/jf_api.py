@@ -1443,6 +1443,7 @@ WEB = None
 # id → (Anzeigename, Jellyfin-Grunddesign, Stylesheets). bmcweb/bmc-themes.js schaltet sie je nach Auswahl ein/aus.
 EXTRA_THEMES = {
     'abyss': ('Abyss', 'dark', ['abyss/abyss.css', 'bmc/bmc-abyss-fix.css']),
+    'nebula': ('Nebula', 'dark', ['nebula/nebula.css']),
 }
 DEFAULT_THEME = 'abyss'
 
@@ -1578,6 +1579,8 @@ def serve_web(h, rel):
     own = rel.startswith('bmc/')
     if own:
         root = (S.ROOT / 'bmcweb').resolve(); rel = rel[4:]
+    elif rel.startswith('nebula/'):
+        root = (S.ROOT / 'nebula').resolve(); rel = rel[len('nebula/'):]
     elif rel.startswith('abyss/') or rel.startswith('ui/'):
         # Abyss-Theme (MIT, unverändert): abyss/… und ui/… (Spotlight) aus dem Ordner abyss/
         root = (S.ROOT / 'abyss').resolve()

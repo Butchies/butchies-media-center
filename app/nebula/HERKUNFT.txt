@@ -1,0 +1,5 @@
+Nebula – Theme für die Jellyfin-Weboberfläche
+Quelle: https://github.com/nemesbak/jellyfin-nebula (Stand 19.10.2026)
+Lizenz: MIT (siehe LICENSE), Copyright (c) 2026 nemesbak.
+Änderungen: Spanische Texte ins Deutsche übersetzt (Markierungen, Links, Gesehen, Favoriten-Hinweis);
+Google-Fonts-Import entfernt (offline); das Karussell nebula-home.js ist nicht enthalten (Butchies hat ein eigenes).
