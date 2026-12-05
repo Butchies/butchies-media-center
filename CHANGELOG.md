@@ -1,3 +1,5 @@
+## 05.12.2026 – Butchies Media Center 3.93.8: Größenänderung des Detailseiten-Covers (3.93.2–3.93.7) zurückgenommen, Stand wie 3.93.1.
+
 ## 05.12.2026 – Butchies Media Center 3.93.7: Cover der Detailseite nur noch leicht kleiner (94 % / 88 % / 80 %), passt wieder zum Rest.
 
 ## 05.12.2026 – Butchies Media Center 3.93.6: Schrift der Detailseite wird nur noch im Design Abyss mitskaliert (in Nebula & Co. wurden Karten abgeschnitten); Cover und Abstand bleiben in allen Designs.
