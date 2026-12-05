@@ -86,35 +86,3 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="da
 /* 3.86.0: Gibt es ein Logo-Bild, steht der Titel nicht noch einmal als Text darunter (Film/Serie; bei Staffel/Folge der Serienname) */
 #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer h1.itemName.parentNameLast,
 #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer h1.parentName { display: none !important; }
-
-
-/* Anzeigegröße „Klein/Kleiner/Extra klein“ gilt auch für das große Cover der Detailseite (Abyss, Desktop):
-   Cover und Textabstand schrumpfen zusammen. Breite 25 vw (bzw. 21 / 16 vw bei sehr breiten Fenstern) × Faktor. */
-html[data-bmc-size="s1"] { --bmc-ds: .85; }
-html[data-bmc-size="s2"] { --bmc-ds: .7; }
-html[data-bmc-size="xs"] { --bmc-ds: .55; }
-@media (min-width: 601px) {
-  html.layout-desktop[data-bmc-size="s1"] .detailImageContainer .card,
-  html.layout-desktop[data-bmc-size="s2"] .detailImageContainer .card,
-  html.layout-desktop[data-bmc-size="xs"] .detailImageContainer .card { width: calc(25vw * var(--bmc-ds)) !important; }
-  html.layout-desktop[data-bmc-size="s1"] .detailRibbon, html.layout-desktop[data-bmc-size="s1"] .detailPagePrimaryContent,
-  html.layout-desktop[data-bmc-size="s1"] .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-size="s1"] .detailPageContent,
-  html.layout-desktop[data-bmc-size="s2"] .detailRibbon, html.layout-desktop[data-bmc-size="s2"] .detailPagePrimaryContent,
-  html.layout-desktop[data-bmc-size="s2"] .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-size="s2"] .detailPageContent,
-  html.layout-desktop[data-bmc-size="xs"] .detailRibbon, html.layout-desktop[data-bmc-size="xs"] .detailPagePrimaryContent,
-  html.layout-desktop[data-bmc-size="xs"] .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-size="xs"] .detailPageContent { padding-left: calc(25vw * var(--bmc-ds) + 7.45vw) !important; }
-}
-@media (min-width: 601px) and (min-aspect-ratio: 1.98/1) {
-  html.layout-desktop[data-bmc-size="s1"] .detailImageContainer .card,
-  html.layout-desktop[data-bmc-size="s2"] .detailImageContainer .card,
-  html.layout-desktop[data-bmc-size="xs"] .detailImageContainer .card { width: calc(21vw * var(--bmc-ds)) !important; }
-  html.layout-desktop[data-bmc-size="s1"] .detailRibbon, html.layout-desktop[data-bmc-size="s1"] .detailPagePrimaryContent,
-  html.layout-desktop[data-bmc-size="s1"] .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-size="s1"] .detailPageContent,
-  html.layout-desktop[data-bmc-size="s2"] .detailRibbon, html.layout-desktop[data-bmc-size="s2"] .detailPagePrimaryContent,
-  html.layout-desktop[data-bmc-size="s2"] .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-size="s2"] .detailPageContent,
-  html.layout-desktop[data-bmc-size="xs"] .detailRibbon, html.layout-desktop[data-bmc-size="xs"] .detailPagePrimaryContent,
-  html.layout-desktop[data-bmc-size="xs"] .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-size="xs"] .detailPageContent { padding-left: calc(21vw * var(--bmc-ds) + 7.45vw) !important; }
-}
-
-/* Buttons, Titel und Texte der Detailseite folgen der Anzeigegröße ebenfalls (Schrift in em/rem wächst/schrumpft mit). */
-html[data-bmc-size="s1"] #itemDetailPage, html[data-bmc-size="s2"] #itemDetailPage, html[data-bmc-size="xs"] #itemDetailPage { font-size: calc(1rem * var(--bmc-ds)); }

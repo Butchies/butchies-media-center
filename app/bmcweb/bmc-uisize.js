@@ -111,6 +111,13 @@
     if (hd && hd.offsetHeight) document.documentElement.style.setProperty('--bmc-head', hd.offsetHeight + 'px');
     var adj = adjust(id);
     document.documentElement.style.setProperty('--bmc-adj', String(adj));
+    // Detailseite (großes Cover, Abstand, Buttons/Texte): folgt Bildgröße (nur kleiner) und Schriftgröße
+    var bf = adj >= 3 ? 0.55 : adj === 2 ? 0.7 : adj === 1 ? 0.85 : 1;
+    var ff0 = ffactor(fstored()); ff0 = Math.max(0.5, Math.min(1.15, ff0));
+    var ds = Math.round(bf * ff0 * 100) / 100;
+    document.documentElement.style.setProperty('--bmc-ds', String(ds));
+    document.documentElement.style.setProperty('--bmc-dt', String(bf));
+    if (ds !== 1 || bf !== 1) document.documentElement.setAttribute('data-bmc-dsx', '1'); else document.documentElement.removeAttribute('data-bmc-dsx');
     var out = [];
     var sheets = document.styleSheets;
     for (var i = 0; i < sheets.length; i++) {

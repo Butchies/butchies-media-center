@@ -1,0 +1,16 @@
+/* Anzeigegröße / Schriftgröße gelten auch für die Detailseite (alle Designs, Desktop): großes Cover, Textabstand, Buttons und Texte.
+   Faktoren setzt bmc-uisize.js: --bmc-ds (Cover + Abstand), --bmc-dt (Buttons/Texte). Breite 25 vw (21 / 16 vw bei sehr breiten Fenstern). */
+@media (min-width: 601px) {
+  html.layout-desktop[data-bmc-dsx] .detailImageContainer .card { width: calc(25vw * var(--bmc-ds, 1)) !important; }
+  html.layout-desktop[data-bmc-dsx] .detailRibbon, html.layout-desktop[data-bmc-dsx] .detailPagePrimaryContent,
+  html.layout-desktop[data-bmc-dsx] .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-dsx] .detailPageContent { padding-left: calc(25vw * var(--bmc-ds, 1) + 7.45vw) !important; }
+  html.layout-desktop[data-bmc-dsx] #itemDetailPage { font-size: calc(1rem * var(--bmc-dt, 1)); }
+}
+@media (min-width: 601px) and (min-aspect-ratio: 1.98/1) {
+  html.layout-desktop[data-bmc-dsx] .detailImageContainer .card { width: calc(21vw * var(--bmc-ds, 1)) !important; }
+  html.layout-desktop[data-bmc-dsx] .detailRibbon, html.layout-desktop[data-bmc-dsx] .detailPagePrimaryContent,
+  html.layout-desktop[data-bmc-dsx] .detailPageSecondaryContainer.padded-left, html.layout-desktop[data-bmc-dsx] .detailPageContent { padding-left: calc(21vw * var(--bmc-ds, 1) + 7.45vw) !important; }
+}
+@media (min-width: 601px) {
+  html.layout-desktop[data-bmc-dsx] .itemDetailPage .detailLogo { left: calc(25vw * var(--bmc-ds, 1) + 7.45vw) !important; }   /* Nebula: Film-Logo */
+}
