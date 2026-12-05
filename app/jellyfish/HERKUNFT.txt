@@ -1,0 +1,5 @@
+Jellyfish – Theme für die Jellyfin-Weboberfläche
+Quelle: https://github.com/n00bcodr/Jellyfish (Stand 05.12.2026)
+Lizenz: DBAD – Don't Be A Dick Public License (siehe LICENSE.md), Autor n00bcodr.
+Änderungen: Internet-Links (jsdelivr, imgur, Druidblack-Icons) durch lokale Dateien ersetzt bzw. entfernt (NAS arbeitet offline);
+Palette Jellyblue als Standard; englische Texte ins Deutsche übersetzt. Weitere Paletten und Module liegen im Original-Repository.

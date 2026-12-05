@@ -6,7 +6,7 @@
    Im Admin-Dashboard bleibt es wie im echten Jellyfin beim Standard-Aussehen. */
 (function () {
   var html = document.documentElement;
-  var EXTRA = { abyss: 'dark', nebula: 'dark' };          // eigenes Design → Jellyfin-Grunddesign
+  var EXTRA = { abyss: 'dark', nebula: 'dark', jellyfish: 'dark' };          // eigenes Design → Jellyfin-Grunddesign
   var active = null;                       // aktuell gewähltes Zusatz-Design oder null
   var spotlight = null;
   var st = document.createElement('style');  // Spotlight ausblenden, wenn ein anderes Design gewählt ist

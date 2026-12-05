@@ -3,6 +3,10 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.91.0: Neues Design „Jellyfish“
+- Neues Design „Jellyfish“ (n00bcodr, DBAD-Lizenz): blaue Farbpalette „Jellyblue“, runde Karten, Schrift Quicksand. Wählbar unter Einstellungen → Anzeige → Design.
+- Läuft offline (Schriften und Hintergrund lokal), Texte auf Deutsch.
+
 ## 05.12.2026 – Butchies Media Center 3.90.0: Neues Design „Nebula“
 - Neues Design „Nebula“ (MIT, nemesbak): runde Karten, Glas-Effekt, Verlauf Violett → Cyan. Wählbar unter Einstellungen → Anzeige → Design.
 - Texte auf Deutsch übersetzt, Schrift ohne Google-Download (läuft offline auf dem NAS). Das Karussell des Designs ist nicht dabei – Butchies hat ein eigenes.
