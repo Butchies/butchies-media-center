@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.86.0: Logo-Bild ersetzt den Titel-Text
+- Hat ein Film oder eine Serie ein Logo-Bild, steht der Titel nicht mehr zusätzlich als Text darunter (bei Staffel/Folge verschwindet der doppelte Serienname). Ohne Logo bleibt der Text.
+
 ## 05.12.2026 – Butchies Media Center 3.85.0: Serienseite exakt wie am 03.12. um 22:40
 - Serienseite genau auf den Stand von Version 3.67.0 gebracht: auch die Rand-Abstände der Verschiebung (3.68.0) sind entfernt. Staffel-Auswahl und Folgen stehen in der Inhaltsspalte rechts neben dem Cover.
 
