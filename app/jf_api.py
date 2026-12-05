@@ -1434,7 +1434,7 @@ def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
-    return (links + '<script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script>'
+    return (links + '<script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script>'
                     '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script><script defer src="bmc/bmc-options.js"></script><script defer src="bmc/bmc-codectest.js"></script>'
                     '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
@@ -1986,6 +1986,17 @@ def route(h, method, path, p):
     m = re.fullmatch(r'/bmc/person/([0-9a-f-]{32,36})/credits', p)
     if m and user:
         return person_credits(h, cat_for_credits(), norm_id(m.group(1)))
+    m = re.fullmatch(r'/bmc/meta/ensure/([0-9a-f-]{32,36})', p)
+    if m and user and method == 'POST':   # Play ohne Daten: Metadaten (Cover, Beschreibung …) sofort neu abrufen lassen
+        cat0 = jf_playlists.with_playlists(catalog(), user)
+        o0 = cat0['items'].get(norm_id(m.group(1)))
+        if not o0:
+            return J(h, {'ok': False}, 404)
+        eds0 = jf_meta.load_edits()
+        ks = [o0.get('mid') or o0['jid']]
+        ks = [k for k in ks if not (eds0.get(k) or {}).get('lock_data')]
+        jf_meta.forget(ks)
+        return J(h, {'ok': True, 'tmdb': bool(jf_meta.tmdb_on())})
     img_user = user
     if not user and re.match(r'/items/9[23][0-9a-f]{30}/images/', p):
         img_user = (0, '', 'user')   # Cover von Sammlungen: Bilder werden ohne Anmeldung geladen, die Sammlungen müssen trotzdem bekannt sein

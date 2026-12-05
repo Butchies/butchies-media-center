@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.87.0: Play ruft fehlende Daten erst ab
+- Klickst du bei einem Film oder einer Folge auf Play/Fortsetzen und es fehlen Cover oder Beschreibung, werden die Daten (NFO/TMDb) jetzt zuerst abgerufen („Daten werden abgerufen …“, höchstens ca. 20 Sekunden) und danach startet die Wiedergabe. Gesperrte Einträge (Daten sperren) bleiben unverändert. Ohne TMDb-Schlüssel startet es nach der Wartezeit trotzdem.
+
 ## 05.12.2026 – Butchies Media Center 3.86.0: Logo-Bild ersetzt den Titel-Text
 - Hat ein Film oder eine Serie ein Logo-Bild, steht der Titel nicht mehr zusätzlich als Text darunter (bei Staffel/Folge verschwindet der doppelte Serienname). Ohne Logo bleibt der Text.
 
