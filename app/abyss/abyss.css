@@ -2410,7 +2410,7 @@ body:has(#videoOsdPage) .skinHeader .MuiTypography-root.MuiTypography-body1 {
 
 .layout-desktop #itemDetailPage .btnPlay .detailButton-content::after,
 .layout-tv #itemDetailPage .btnPlay .detailButton-content::after {
-    content: "Play";
+    content: "Abspielen";
     margin-left: 0.45em;
     font-weight: 700;
     font-size: 0.9em;
@@ -2418,7 +2418,7 @@ body:has(#videoOsdPage) .skinHeader .MuiTypography-root.MuiTypography-body1 {
 
 .layout-desktop #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after,
 .layout-tv #itemDetailPage:has(.btnReplay:not(.hide)) .btnPlay .detailButton-content::after {
-    content: "Resume";
+    content: "Fortsetzen";
 }
 
 .layout-tv .detailImageContainer .card,

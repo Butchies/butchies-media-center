@@ -3,6 +3,9 @@
 Neueste zuerst.
 
 
+## 05.12.2026 – Butchies Media Center 3.89.5: Abyss-Design direkt auf Deutsch
+- Im Abyss-Design selbst stehen „Abspielen“ und „Fortsetzen“ statt „Play“/„Resume“ (weitere englische Texte gibt es im Design nicht). Die Zusatzregel aus 3.89.4 entfällt.
+
 ## 05.12.2026 – Butchies Media Center 3.89.4: Taste „Play“ auf Deutsch
 - Die Taste auf Film- und Serienseite hieß noch „Play“/„Resume“ (fest im Abyss-Design eingebaut). Jetzt „Abspielen“ und „Fortsetzen“.
 
