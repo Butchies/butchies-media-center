@@ -1,3 +1,5 @@
+## 06.12.2026 – Butchies Media Center 3.96.1: Nebula: Detailseite wieder im normalen Nebula-Layout (Tonspuren, Details, Knöpfe wie vorher); nur die Bilder angepasst – Hintergrundbild abgedunkelt über die ganze Seite, Cover mit sauberer Rundung.
+
 ## 06.12.2026 – Butchies Media Center 3.96.0: Nebula: Detailseite im Emby-Aufbau – kleineres Cover oben links, daneben Titel, Infozeile, Tonspuren, Knöpfe und Beschreibung in einer Spalte, Besetzung darunter, Hintergrundbild abgedunkelt über die ganze Seite.
 
 ## 06.12.2026 – Butchies Media Center 3.95.1: „Weitere Titel“ bei Darstellern: nur echte Schauspielrollen (keine Sprech-/Zeichentrickrollen, Dokus, Shows, „Self“, Moderation, Einträge ohne Rolle), Dubletten (gleicher Titel + Jahr) entfernt.

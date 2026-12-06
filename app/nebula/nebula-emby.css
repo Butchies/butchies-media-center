@@ -1,32 +1,8 @@
-/* Nebula – Detailseite im Emby-Aufbau (Vorschau): Cover klein oben links, daneben Logo, Infozeile, Tonspuren, Knöpfe, Beschreibung;
-   darunter Besetzung. Nur Desktop. Nebula-Farben/Rundungen bleiben. */
+/* Nebula – nur Bilder der Detailseite (Layout/Tonspuren/Details bleiben wie in Nebula):
+   Hintergrundbild über die ganze Seite abgedunkelt wie bei Emby, Cover mit Emby-Proportion und -Rundung. */
 @media (min-width: 1100px) {
-  html.layout-desktop .itemDetailPage { --ec: 17.1vw; --eg: 35px; }
-  /* Hintergrundbild über die ganze Seite, abgedunkelt wie bei Emby */
-  html.layout-desktop .itemDetailPage .itemBackdrop { position: fixed !important; inset: 0 !important; height: 100vh !important; width: 100% !important; z-index: -1; opacity: .38; }
-  html.layout-desktop .itemDetailPage .itemBackdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,12,.82), rgba(10,10,12,.35) 70%, rgba(10,10,12,.6)); }
-  html.layout-desktop .itemDetailPage .detailPageWrapperContainer { padding-top: 0 !important; }
-  /* Kopfbereich als zweispaltiges Raster: Cover | Text */
-  html.layout-desktop .itemDetailPage .detailPagePrimaryContainer {
-    display: grid !important; grid-template-columns: var(--ec) minmax(0, 1fr); column-gap: var(--eg);
-    padding: 80px 4vw 0 4vw !important; margin: 0 !important; min-height: 0 !important; align-items: start; height: auto !important; position: relative;
-  }
-  html.layout-desktop .itemDetailPage .detailImageContainer { grid-column: 1; grid-row: 1 / span 12; position: relative !important; left: auto !important; top: auto !important; width: var(--ec) !important; margin: 0 !important; }
-  html.layout-desktop .itemDetailPage .detailImageContainer .card { position: relative !important; width: var(--ec) !important; max-width: none !important; left: auto !important; top: auto !important; margin: 0 !important; }
+  html.layout-desktop .itemDetailPage .itemBackdrop { position: fixed !important; inset: 0 !important; height: 100vh !important; width: 100% !important; z-index: -1; opacity: .4; background-size: cover !important; background-position: center top !important; }
+  html.layout-desktop .itemDetailPage .itemBackdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,12,.8), rgba(10,10,12,.3) 70%, rgba(10,10,12,.55)); }
   html.layout-desktop .itemDetailPage .detailImageContainer .cardScalable { border-radius: 10px !important; }
-  /* Alles Rechts in eine Spalte „flachklopfen“ und sortieren */
-  html.layout-desktop .itemDetailPage .detailRibbon, html.layout-desktop .itemDetailPage .detailPagePrimaryContent,
-  html.layout-desktop .itemDetailPage .detailPagePrimaryContent .detailSection, html.layout-desktop .itemDetailPage .detailRibbon .infoWrapper { display: contents !important; }
-  html.layout-desktop .itemDetailPage .detailPagePrimaryContainer > *:not(.detailImageContainer),
-  html.layout-desktop .itemDetailPage .detailRibbon > *, html.layout-desktop .itemDetailPage .detailPagePrimaryContent > *:not(.detailSection),
-  html.layout-desktop .itemDetailPage .detailSection > *, html.layout-desktop .itemDetailPage .infoWrapper > * { grid-column: 2; min-width: 0; }
-  html.layout-desktop .itemDetailPage .detailLogo { position: static !important; grid-column: 2; order: 1; width: min(30vw, 460px) !important; height: 12vh !important; left: auto !important; top: auto !important; margin: 0 0 .6em 0 !important; display: block; }
-  html.layout-desktop .itemDetailPage .nameContainer { order: 2; }
-  html.layout-desktop .itemDetailPage .itemMiscInfo-primary, html.layout-desktop .itemDetailPage .itemMiscInfo { order: 3; margin: .2em 0 .8em; }
-  html.layout-desktop .itemDetailPage form.trackSelections { order: 4; display: flex !important; flex-wrap: wrap; gap: .8em 1.2em; margin: 0 0 1em !important; width: auto !important; max-width: 920px; }
-  html.layout-desktop .itemDetailPage .mainDetailButtons { order: 5; display: flex !important; flex-wrap: wrap; gap: .6em; margin: 0 0 1.1em !important; position: static !important; width: auto !important; justify-content: flex-start !important; }
-  html.layout-desktop .itemDetailPage .overview, html.layout-desktop .itemDetailPage .itemOverview, html.layout-desktop .itemDetailPage .detailSectionContent { order: 6; max-width: 62em; font-size: 1.18em; line-height: 1.6; }
-  html.layout-desktop .itemDetailPage .itemDetailsGroup, html.layout-desktop .itemDetailPage .itemTags { order: 7; }
-  /* Rest der Seite (Besetzung, Ähnliches) beginnt unterhalb des Covers */
-  html.layout-desktop .itemDetailPage .detailPageSecondaryContainer { padding-left: 4vw !important; padding-top: 2.2em !important; }
+  html.layout-desktop .itemDetailPage .detailImageContainer .cardImageContainer { background-size: cover !important; background-position: center !important; }
 }
