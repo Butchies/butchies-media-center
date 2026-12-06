@@ -22,8 +22,8 @@ from pathlib import Path
 S = None       # server
 A = None       # jf_api
 
-VERSION = '1'                      # ändern -> alle Kopien werden neu erzeugt
-MAX_W = {'primary': 600, 'backdrop': 1920, 'thumb': 1280, 'banner': 1280, 'art': 1280}   # nie vergrößern
+VERSION = '2'                      # ändern -> alle Kopien werden neu erzeugt
+MAX_W = {'primary': 1000, 'backdrop': 3840, 'thumb': 1280, 'banner': 1280, 'art': 1280}   # nie vergrößern
 QUALITY = '4'                      # JPEG-Stufe von FFmpeg (2 = fast verlustfrei, 31 = grob)
 MIN_GAIN = 0.8                     # Kopie nur behalten, wenn sie mindestens 20 % kleiner ist
 SOURCE_MAX = 30 * 1024 * 1024      # größere Bilder werden nicht angefasst

@@ -403,6 +403,25 @@ def _pick_trailer(videos, lang):
     return best
 
 
+def fetch_hq_images(kind, key, tid):
+    """Poster, Hintergrund und Logo eines schon erkannten Eintrags in Originalauflösung nachladen (nur was klappt wird ersetzt)."""
+    lang = settings()['Language']
+    d = tmdb('/%s/%s' % ('tv' if kind == 'series' else 'movie', tid), language=lang, append_to_response='images',
+             include_image_language='%s,en,null' % lang[:2])
+    out = {'hq': 1}
+    if not d:
+        return out
+    for k, pth, name in (('poster', d.get('poster_path'), 'poster-hq'), ('backdrop', d.get('backdrop_path'), 'backdrop-hq')):
+        f = download(pth, 'original', _imgfile(key, name, pth))
+        if f:
+            out[k] = f
+    lp = _pick_logo(d.get('images'), lang)
+    f = download(lp, 'original', _imgfile(key, 'logo-hq', lp))
+    if f:
+        out['logo'] = f
+    return out
+
+
 def fetch_trailer(kind, tid):
     lang = settings()['Language']
     d = tmdb('/%s/%s/videos' % ('tv' if kind == 'series' else 'movie', tid), language=lang, include_video_language='%s,en' % lang[:2])
@@ -494,10 +513,11 @@ def fetch_movie(key, name, year, ids, fallback=True):
             cert = next((x.get('certification') for x in r.get('release_dates') or [] if x.get('certification')), '')
             if cert:
                 out['official_rating'] = ('FSK-' + cert) if s['Country'] == 'DE' and cert.isdigit() else cert
-    out['poster'] = download(d.get('poster_path'), 'w780', _imgfile(key, 'poster', d.get('poster_path')))
-    out['backdrop'] = download(d.get('backdrop_path'), 'w1280', _imgfile(key, 'backdrop', d.get('backdrop_path')))
+    out['poster'] = download(d.get('poster_path'), 'original', _imgfile(key, 'poster-hq', d.get('poster_path')))
+    out['backdrop'] = download(d.get('backdrop_path'), 'original', _imgfile(key, 'backdrop-hq', d.get('backdrop_path')))
     lp = _pick_logo(d.get('images'), lang)
-    out['logo'] = download(lp, 'w500', _imgfile(key, 'logo', lp))
+    out['logo'] = download(lp, 'original', _imgfile(key, 'logo-hq', lp))
+    out['hq'] = 1   # Bilder in Originalauflösung (TMDb „original“)
     return out
 
 
@@ -553,8 +573,8 @@ def fetch_series(key, name, year, ids, fallback=True):
     for r in ((d.get('content_ratings') or {}).get('results') or []):
         if r.get('iso_3166_1') == s['Country'] and r.get('rating'):
             out['official_rating'] = ('FSK-' + r['rating']) if s['Country'] == 'DE' and r['rating'].isdigit() else r['rating']
-    out['poster'] = download(d.get('poster_path'), 'w780', _imgfile(key, 'poster', d.get('poster_path')))
-    out['backdrop'] = download(d.get('backdrop_path'), 'w1280', _imgfile(key, 'backdrop', d.get('backdrop_path')))
+    out['poster'] = download(d.get('poster_path'), 'original', _imgfile(key, 'poster-hq', d.get('poster_path')))
+    out['backdrop'] = download(d.get('backdrop_path'), 'original', _imgfile(key, 'backdrop-hq', d.get('backdrop_path')))
     lp = _pick_logo(d.get('images'), lang)
     out['logo'] = download(lp, 'w500', _imgfile(key, 'logo', lp))
     out['seasons'] = {}
@@ -573,7 +593,7 @@ def fetch_season(series_key, tid, season):
             continue
         eps[n] = {'title': e.get('name') or '', 'overview': e.get('overview') or '', 'premiere': e.get('air_date') or '',
                   'rating': round(e['vote_average'], 1) if e.get('vote_average') else None, 'still': e.get('still_path')}
-    poster = download(d.get('poster_path'), 'w500', _imgfile(series_key, 's%d' % season, d.get('poster_path')))
+    poster = download(d.get('poster_path'), 'original', _imgfile(series_key, 's%d-hq' % season, d.get('poster_path')))
     return {'episodes': eps, 'poster': poster, 'overview': d.get('overview') or ''}
 
 
@@ -583,7 +603,7 @@ def person_image(tmdb_id, profile):
         return str(target)
     if not tmdb_on() or not profile:
         return None
-    return download(profile, 'w185', target)
+    return download(profile, 'h632', target)
 
 
 _PI_LOCK = threading.Lock()
@@ -930,7 +950,7 @@ def _run_once():
                 if ep:
                     online_ep = {k: v for k, v in ep.items() if k != 'still'}
                     if ep.get('still'):
-                        online_ep['thumb'] = download(ep['still'], 'w300', _imgfile(key, 'still', ep['still']))
+                        online_ep['thumb'] = download(ep['still'], 'w780', _imgfile(key, 'still-hq', ep['still']))
                 if sea.get('poster'):
                     _season_poster(o['season_id'], sea['poster'])
             _save(key, ep_sig, merge(local, online_ep), 'local', now)
@@ -939,7 +959,9 @@ def _run_once():
         od0 = (meta.get(key) or {}).get('_online')
         fill = bool(online and old and old[0] == sig and old[1] == 'ok' and isinstance(od0, dict) and 'trailer' not in od0
                     and (od0.get('ids') or {}).get('tmdb') and not need_online)   # Trailer-Link für früher geladene Einträge nachholen
-        if old and old[0] == sig and not need_online and not fill:
+        fill_hq = bool(online and old and old[0] == sig and old[1] == 'ok' and isinstance(od0, dict) and not od0.get('hq')
+                       and (od0.get('ids') or {}).get('tmdb') and od0.get('source') != 'Wikipedia' and not need_online)   # Bilder in Originalauflösung nachholen
+        if old and old[0] == sig and not need_online and not fill and not fill_hq:
             continue
         local = local_series(Path(o['_folder'])) if kind == 'series' else local_movie(o)
         forced = (edits.get(key) or {}).get('ids')
@@ -952,9 +974,13 @@ def _run_once():
         # Nur eigene Dateien geändert (NFO, Bilder) und schon erkannt: Online-Daten behalten, nicht neu suchen
         keep = bool(old and old[1] == 'ok' and same)
         online_data, st, at = (prev_on if old and (old[0] == sig or keep) else None), (old[1] if old else 'off'), (old[2] if old else 0)
-        if fill:
+        if fill or fill_hq:
             try:
-                online_data = dict(od0, trailer=fetch_trailer(kind, od0['ids']['tmdb']))
+                online_data = dict(od0)
+                if fill:
+                    online_data['trailer'] = fetch_trailer(kind, od0['ids']['tmdb'])
+                if fill_hq:
+                    online_data.update(fetch_hq_images(kind, key, od0['ids']['tmdb']))
             except TmdbError as e:
                 _state['last_error'] = str(e); continue
             time.sleep(0.3)

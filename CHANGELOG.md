@@ -1,3 +1,5 @@
+## 06.12.2026 – Butchies Media Center 3.95.0: Bilder in Originalauflösung: Poster, Hintergrund, Logo, Staffelposter von TMDb als „original“ (statt 780/1280 px), Darstellerfotos größer; sparsame Kopien nur noch ab 1000 px (Poster) bzw. 3840 px (Hintergrund). Früher erkannte Filme/Serien holen die großen Bilder im Hintergrund nach.
+
 ## 06.12.2026 – Butchies Media Center 3.94.1: Serienseite zeigt die Folgen jetzt auch beim ersten Öffnen: Folgen-Reihe wird wieder eingesetzt, wenn Jellyfin die Seite erst später aufbaut; fehlgeschlagene Abfragen werden wiederholt.
 
 ## 06.12.2026 – Butchies Media Center 3.94.0: Nebula zeigt jetzt auch das Spotlight-Banner (Abspielen / Info) auf der Startseite; schwarze Leiste auf der Detailseite blendet unten weich aus.

@@ -17,7 +17,7 @@ TLS_KEY=os.environ.get('BMC_TLS_KEY','')
 SETUP_CODE_FILE=Path(os.environ.get('BMC_SETUP_CODE_FILE',str(MEDIA/'Butchies_Media_Center_Einrichtungscode.txt')))
 setup_code_hash=None
 setup_lock=threading.Lock()
-VERSION='3.94.1'
+VERSION='3.95.0'
 # Explicit host allowlist for a future trusted TLS reverse proxy.
 # Empty by default: no LAN hostname is trusted implicitly.
 EXTRA_HOSTS=frozenset(x.strip().lower() for x in os.environ.get('BMC_ALLOWED_HOSTS','').split(',') if x.strip())
@@ -309,7 +309,7 @@ def cover_candidates(source):
   season=int(match.group(1) or match.group(2))
   artwork.extend([source.parent/('season%02d-poster.png'%season),source.parent/('season%02d.png'%season),source.parent.parent/'cover.jpg',source.parent.parent/'poster.png'])
  return artwork
-COVER_MAX_BYTES=5*1024*1024
+COVER_MAX_BYTES=16*1024*1024
 COVER_SOURCE_MAX=30*1024*1024  # größere Cover zeigt die Oberfläche als verkleinerte Kopie (jf_thumbs)
 def find_cover(source,listing=None,media_root=None):
  """First existing local artwork for a media file: (path, mtime_ns) or (None, None).
