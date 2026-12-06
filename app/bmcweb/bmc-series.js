@@ -62,8 +62,8 @@
   }
 
   function render(a, uid, sid, seasons) {
-    var host = document.querySelector('#itemDetailPage #listChildrenCollapsible');
-    if (!host) return;
+    var host = document.querySelector('#itemDetailPage:not(.hide) #listChildrenCollapsible');
+    if (!host || !host.parentNode) return false;
     var old = document.getElementById('bmcEps'); if (old) old.remove();
     var box = document.createElement('div'); box.id = 'bmcEps';
     box.innerHTML = '<div class="bmcSeasonBar"><select aria-label="Staffel"></select></div><div class="bmcRow"></div>';
@@ -74,12 +74,18 @@
     seasons.forEach(function (s) { var o = document.createElement('option'); o.value = s.Id; o.textContent = s.Name; sel.appendChild(o); });
     function load() {
       row.innerHTML = '';
-      a.getJSON(a.getUrl('Shows/' + sid + '/Episodes', { userId: uid, seasonId: sel.value, Fields: 'Overview,PrimaryImageAspectRatio' })).then(function (r) {
+      var tries = 0;
+      (function go() {
+      a.getJSON(a.getUrl('Shows/' + sid + '/Episodes', { userId: uid, seasonId: sel.value, Fields: 'Overview,PrimaryImageAspectRatio' })).catch(function (e) {
+        if (++tries < 4) return new Promise(function (ok) { setTimeout(ok, 1200); }).then(function () { return a.getJSON(a.getUrl('Shows/' + sid + '/Episodes', { userId: uid, seasonId: sel.value, Fields: 'Overview,PrimaryImageAspectRatio' })); });
+        throw e;
+      }).then(function (r) {
         row.innerHTML = (r.Items || []).map(function (e) { return card(a, e); }).join('');
         // zur ersten ungesehenen Folge scrollen
         var first = (r.Items || []).findIndex(function (e) { return !(e.UserData && e.UserData.Played); });
         if (first > 0 && row.children[first]) row.scrollLeft = row.children[first].offsetLeft - row.offsetLeft - 20;
-      });
+      }).catch(function () { row.innerHTML = '<div class="bmcO">Folgen konnten nicht geladen werden – Seite neu laden.</div>'; });
+      })();
     }
     sel.addEventListener('change', load);
     // Staffel mit erster ungesehener Folge vorwählen
@@ -87,24 +93,30 @@
     sel.value = pick.Id; load();
     row.addEventListener('click', function (e) { var c = e.target.closest('.bmcEp'); if (c) location.hash = '#/details?id=' + c.getAttribute('data-id'); });
     row.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var c = e.target.closest('.bmcEp'); if (c) location.hash = '#/details?id=' + c.getAttribute('data-id'); } });
+    return true;
   }
 
+  var known = {}, fails = {};   // id -> Staffelliste (Serie) bzw. false (keine Serie)
   function tick() {
     var page = document.querySelector('#itemDetailPage:not(.hide)'), id = pid();
-    if (!page || !id) { if (done) { clear(); done = ''; } return; }
-    if (done === id || busy === id) return;
+    if (!page || !id) { if (done) { delete known[done]; clear(); done = ''; } return; }
     var a = window.ApiClient; if (!a || !a.getCurrentUserId) return;
-    clear(); busy = id;
+    if (done && done !== id) { delete known[done]; clear(); done = ''; }
+    // Staffeln schon bekannt: Reihe wieder einsetzen, falls die Seite sie (noch) nicht hat – Jellyfin baut die Seite oft erst später auf
+    if (known[id]) {
+      if (!document.getElementById('bmcEps') || !document.body.classList.contains('bmcSer')) { if (render(a, a.getCurrentUserId(), id, known[id])) done = id; }
+      return;
+    }
+    if (known[id] === false || busy === id || (fails[id] || 0) >= 6) return;
+    busy = id;
     var uid = a.getCurrentUserId();
     a.getItem(uid, id).then(function (it) {
-      if (pid() !== id) { busy = ''; return; }
-      if (it.Type !== 'Series') { done = id; busy = ''; return; }
+      if (it.Type !== 'Series') { known[id] = false; busy = ''; return; }
       return a.getJSON(a.getUrl('Shows/' + id + '/Seasons', { userId: uid })).then(function (r) {
-        busy = ''; if (pid() !== id) return;
-        var s = r.Items || []; done = id;
-        if (s.length) render(a, uid, id, s);
+        busy = ''; var s = r.Items || [];
+        if (s.length) known[id] = s; else fails[id] = (fails[id] || 0) + 1;
       });
-    }).catch(function () { busy = ''; done = id; });
+    }).catch(function () { busy = ''; fails[id] = (fails[id] || 0) + 1; });
   }
   setInterval(tick, 350);
 })();

@@ -1,3 +1,5 @@
+## 06.12.2026 – Butchies Media Center 3.94.1: Serienseite zeigt die Folgen jetzt auch beim ersten Öffnen: Folgen-Reihe wird wieder eingesetzt, wenn Jellyfin die Seite erst später aufbaut; fehlgeschlagene Abfragen werden wiederholt.
+
 ## 06.12.2026 – Butchies Media Center 3.94.0: Nebula zeigt jetzt auch das Spotlight-Banner (Abspielen / Info) auf der Startseite; schwarze Leiste auf der Detailseite blendet unten weich aus.
 
 ## 05.12.2026 – Butchies Media Center 3.93.8: Größenänderung des Detailseiten-Covers (3.93.2–3.93.7) zurückgenommen, Stand wie 3.93.1.
