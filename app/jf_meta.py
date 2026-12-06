@@ -653,7 +653,7 @@ def person_credits(tmdb_id):
     except (TypeError, ValueError):
         return []
     s = settings()
-    f = S.DATA / 'meta' / 'people' / ('%d-credits2.json' % tid)
+    f = S.DATA / 'meta' / 'people' / ('%d-credits3.json' % tid)
     cached = []
     try:
         c = json.loads(f.read_text('utf-8'))
@@ -677,10 +677,14 @@ def person_credits(tmdb_id):
             if kind == 'crew' and r.get('job') != 'Director':
                 continue
             role = (r.get('character') or '').strip() if kind == 'cast' else 'Regie'
-            if mt == 'tv' and (set(r.get('genre_ids') or []) & {10767, 10763, 10764} or re.search(r'(?i)\bself\b|selbst', role)):
-                continue   # Talkshows, Nachrichten, Reality, „Er selbst“
-            if kind == 'cast' and re.search(r'(?i)\bvoice\b|\bstimme\b|sprecher|\bsynchron', role):
-                continue   # Sprechrollen (Zeichentrick/Synchron) – nur echte Auftritte
+            gen = set(r.get('genre_ids') or [])
+            if kind == 'cast':
+                # Nur echte Schauspielrollen: keine Dokus, Talkshows, Shows, Auftritte als „sie selbst“, Moderation, Archivmaterial,
+                # keine Zeichentrick-/Sprechrollen und keine Einträge ohne Rollenname
+                if gen & {99, 10767, 10763, 10764, 16}:
+                    continue
+                if not role or re.search(r'(?i)\bself\b|himself|herself|selbst|archive|footage|\bhost\b|presenter|moderat|narrat|erzähl|podcast|guest|gast|interview|thanks|\bvoice\b|\bstimme\b|sprecher|synchron|uncredited|nicht genannt|cameo', role):
+                    continue
             key = (mt, r['id'])
             if key in seen:
                 continue
@@ -689,7 +693,13 @@ def person_credits(tmdb_id):
             out.append({'type': mt, 'id': r['id'], 'title': (r.get('title') if mt == 'movie' else r.get('name')) or '',
                         'date': date, 'year': date[:4], 'poster': r.get('poster_path') or '', 'role': role[:80]})
     out.sort(key=lambda x: x['date'] or '0000', reverse=True)
-    out = out[:200]
+    uniq, tk = [], set()
+    for x in out:
+        k = (re.sub(r'\W+', '', x['title'].lower()), x['year'])
+        if k in tk:
+            continue
+        tk.add(k); uniq.append(x)
+    out = uniq[:200]
     try:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps({'items': out, 'lang': s['Language'], 'at': time.time()}, ensure_ascii=False), 'utf-8')
