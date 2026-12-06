@@ -1,3 +1,5 @@
+## 06.12.2026 – Butchies Media Center 3.96.2: Nebula-Detailseite zurück auf den Stand von 3.95.1 (Emby-Umbau und Bildänderungen entfernt).
+
 ## 06.12.2026 – Butchies Media Center 3.96.1: Nebula: Detailseite wieder im normalen Nebula-Layout (Tonspuren, Details, Knöpfe wie vorher); nur die Bilder angepasst – Hintergrundbild abgedunkelt über die ganze Seite, Cover mit sauberer Rundung.
 
 ## 06.12.2026 – Butchies Media Center 3.96.0: Nebula: Detailseite im Emby-Aufbau – kleineres Cover oben links, daneben Titel, Infozeile, Tonspuren, Knöpfe und Beschreibung in einer Spalte, Besetzung darunter, Hintergrundbild abgedunkelt über die ganze Seite.

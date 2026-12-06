@@ -1,8 +1,0 @@
-/* Nebula – nur Bilder der Detailseite (Layout/Tonspuren/Details bleiben wie in Nebula):
-   Hintergrundbild über die ganze Seite abgedunkelt wie bei Emby, Cover mit Emby-Proportion und -Rundung. */
-@media (min-width: 1100px) {
-  html.layout-desktop .itemDetailPage .itemBackdrop { position: fixed !important; inset: 0 !important; height: 100vh !important; width: 100% !important; z-index: -1; opacity: .4; background-size: cover !important; background-position: center top !important; }
-  html.layout-desktop .itemDetailPage .itemBackdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,12,.8), rgba(10,10,12,.3) 70%, rgba(10,10,12,.55)); }
-  html.layout-desktop .itemDetailPage .detailImageContainer .cardScalable { border-radius: 10px !important; }
-  html.layout-desktop .itemDetailPage .detailImageContainer .cardImageContainer { background-size: cover !important; background-position: center !important; }
-}

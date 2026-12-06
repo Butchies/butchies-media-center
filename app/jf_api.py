@@ -1443,7 +1443,7 @@ WEB = None
 # id → (Anzeigename, Jellyfin-Grunddesign, Stylesheets). bmcweb/bmc-themes.js schaltet sie je nach Auswahl ein/aus.
 EXTRA_THEMES = {
     'abyss': ('Abyss', 'dark', ['abyss/abyss.css', 'bmc/bmc-abyss-fix.css', 'bmc/bmc-embylook.css']),
-    'nebula': ('Nebula', 'dark', ['nebula/nebula.css', 'nebula/nebula-emby.css']),
+    'nebula': ('Nebula', 'dark', ['nebula/nebula.css']),
     'jellyfish': ('Jellyfish', 'dark', ['jellyfish/theme.css']),
     'netflin': ('Netflin', 'dark', ['netflin/netflin.css']),
     'neutralfin': ('NeutralFin', 'dark', ['neutralfin/neutralfin.css']),
