@@ -1,128 +1,106 @@
-/* Butchies Kino Modus – komplette Funktion
-   - Eigene Seite #/kino
-   - Eingang mit Posterwand (nur Neuerscheinungen)
-   - Vorhang-Animation
-   - Übergang zum Film
+/* Butchies Kino Design – kompletter Kinosaal als eigenes Theme
+   Wird aktiv, wenn Design „Kino“ gewählt ist.
 */
 (function () {
-  if (window.__bmcCinemaFull) return;
-  window.__bmcCinemaFull = true;
+  if (window.__bmcKinoDesign) return;
+  window.__bmcKinoDesign = true;
 
   const GOLD = '#d4af37';
 
-  function injectEntry() {
-    if (document.getElementById('bmc-kino-entry')) return;
-    const nav = document.querySelector('.headerTop') || document.querySelector('.skinHeader') || document.body;
-    const btn = document.createElement('button');
-    btn.id = 'bmc-kino-entry';
-    btn.textContent = 'Kino';
-    btn.style.cssText = `
-      margin-left:12px;padding:6px 14px;border-radius:6px;
-      background:transparent;border:1px solid ${GOLD};color:${GOLD};
-      font-weight:600;cursor:pointer;font-size:14px;
-    `;
-    btn.onclick = () => location.hash = '#/kino';
-    nav.appendChild(btn);
+  function isKino() {
+    return document.documentElement.classList.contains('bmc-kino');
   }
 
-  async function getNewReleases() {
+  async function loadNewReleases() {
     const api = window.ApiClient;
     if (!api) return [];
     try {
-      const res = await api.getItems(api.getCurrentUserId(), {
+      const r = await api.getItems(api.getCurrentUserId(), {
         IncludeItemTypes: 'Movie',
         SortBy: 'PremiereDate,ProductionYear',
         SortOrder: 'Descending',
-        Limit: 15,
+        Limit: 12,
         Recursive: true,
         ImageTypeLimit: 1,
-        EnableImageTypes: 'Primary,Backdrop'
+        EnableImageTypes: 'Primary'
       });
-      return res.Items || [];
-    } catch (e) {
-      console.error('Kino: Filme laden fehlgeschlagen', e);
-      return [];
-    }
+      return r.Items || [];
+    } catch (e) { return []; }
   }
 
-  function showLobby(items) {
-    const root = document.querySelector('.mainAnimatedPage') || document.body;
-    root.innerHTML = `
+  function renderCinemaHome(items) {
+    const main = document.querySelector('.mainAnimatedPage') || document.querySelector('#indexPage') || document.body;
+    if (!main) return;
+
+    main.innerHTML = `
       <style>
-        #kino-lobby{position:fixed;inset:0;background:#0a0908;color:#f0e6d0;z-index:9000;overflow:auto;padding:40px 20px}
-        #kino-lobby h1{color:${GOLD};text-align:center;letter-spacing:4px;margin-bottom:8px}
-        #kino-lobby .sub{text-align:center;opacity:.7;margin-bottom:30px}
-        .poster-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:20px;max-width:1200px;margin:0 auto}
-        .poster{background:#1a140c;border:6px solid ${GOLD};border-radius:4px;cursor:pointer;overflow:hidden;transition:.25s}
-        .poster:hover{transform:translateY(-8px);box-shadow:0 12px 30px rgba(212,175,55,.3)}
+        #kino-home{min-height:100vh;background:#0a0908;color:#f0e6d0;padding:40px 20px}
+        #kino-home h1{text-align:center;color:${GOLD};letter-spacing:6px;font-size:42px;margin:20px 0 10px}
+        #kino-home .sub{text-align:center;opacity:.6;margin-bottom:40px;font-size:16px}
+        .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:24px;max-width:1100px;margin:0 auto}
+        .poster{background:#1a140c;border:8px solid ${GOLD};border-radius:2px;cursor:pointer;transition:.3s;overflow:hidden}
+        .poster:hover{transform:scale(1.04);box-shadow:0 10px 40px rgba(212,175,55,.25)}
         .poster img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block}
-        .poster .title{padding:10px;text-align:center;font-size:13px;font-weight:500}
-        .back-btn{position:absolute;top:20px;left:20px;color:${GOLD};cursor:pointer;font-size:18px;z-index:10}
-        #curtain-layer{display:none;position:fixed;inset:0;background:#000;z-index:9500}
-        .curtain{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(to bottom,#5a0000,#a00000);transition:transform 6s cubic-bezier(.4,0,.2,1)}
+        .poster .name{padding:12px;text-align:center;font-size:14px}
+        #curtain-stage{display:none;position:fixed;inset:0;background:#000;z-index:9999}
+        .curtain{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(#4a0000,#8b0000);transition:transform 6s ease}
         .curtain.left{left:0}
         .curtain.right{right:0}
-        .curtain.open-left{transform:translateX(-105%)}
-        .curtain.open-right{transform:translateX(105%)}
-        #film-screen{position:absolute;inset:8%;background:#111;opacity:0;transition:opacity 2.5s 2s;display:flex;align-items:center;justify-content:center;font-size:28px;color:#fff;text-align:center;padding:40px}
-        #film-screen.visible{opacity:1}
+        .curtain.open-l{transform:translateX(-100%)}
+        .curtain.open-r{transform:translateX(100%)}
+        #screen{position:absolute;inset:10%;background:#111;opacity:0;transition:opacity 2s 1.5s;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;text-align:center}
+        #screen.show{opacity:1}
       </style>
-      <div id="kino-lobby">
-        <div class="back-btn" onclick="location.hash='#'">← Zurück</div>
+      <div id="kino-home">
         <h1>KINO</h1>
         <div class="sub">Neuerscheinungen</div>
-        <div class="poster-wall" id="posterWall"></div>
+        <div class="wall" id="kinoWall"></div>
       </div>
-      <div id="curtain-layer">
-        <div class="curtain left" id="curL"></div>
-        <div class="curtain right" id="curR"></div>
-        <div id="film-screen"></div>
+      <div id="curtain-stage">
+        <div class="curtain left" id="cLeft"></div>
+        <div class="curtain right" id="cRight"></div>
+        <div id="screen"></div>
       </div>
     `;
 
-    const wall = document.getElementById('posterWall');
-    items.forEach(item => {
-      const div = document.createElement('div');
-      div.className = 'poster';
-      const imgUrl = (item.ImageTags && item.ImageTags.Primary)
-        ? window.ApiClient.getImageUrl(item.Id, { type: 'Primary', maxHeight: 800 })
+    const wall = document.getElementById('kinoWall');
+    items.forEach(it => {
+      const p = document.createElement('div');
+      p.className = 'poster';
+      const img = it.ImageTags && it.ImageTags.Primary
+        ? window.ApiClient.getImageUrl(it.Id, { type: 'Primary', maxHeight: 700 })
         : '';
-      div.innerHTML = imgUrl
-        ? `<img src="${imgUrl}" alt=""><div class="title">${item.Name}</div>`
-        : `<div class="title" style="padding:40px 10px">${item.Name}</div>`;
-      div.onclick = () => startCinema(item);
-      wall.appendChild(div);
+      p.innerHTML = img ? `<img src="${img}"><div class="name">${it.Name}</div>` : `<div class="name" style="padding:60px 10px">${it.Name}</div>`;
+      p.onclick = () => openCurtain(it);
+      wall.appendChild(p);
     });
   }
 
-  function startCinema(item) {
-    document.getElementById('kino-lobby').style.display = 'none';
-    document.getElementById('curtain-layer').style.display = 'block';
-
+  function openCurtain(item) {
+    document.getElementById('kino-home').style.display = 'none';
+    document.getElementById('curtain-stage').style.display = 'block';
     setTimeout(() => {
-      document.getElementById('curL').classList.add('open-left');
-      document.getElementById('curR').classList.add('open-right');
-    }, 400);
-
+      document.getElementById('cLeft').classList.add('open-l');
+      document.getElementById('cRight').classList.add('open-r');
+    }, 500);
     setTimeout(() => {
-      const screen = document.getElementById('film-screen');
-      screen.classList.add('visible');
-      screen.innerHTML = `<div>${item.Name}<br><small style="font-size:16px;opacity:.7">startet...</small></div>`;
-    }, 3500);
+      const s = document.getElementById('screen');
+      s.classList.add('show');
+      s.innerHTML = `${item.Name}<br><small style="font-size:18px;opacity:.6">startet...</small>`;
+    }, 4000);
   }
 
-  async function openKino() {
-    if (location.hash !== '#/kino') return;
-    const items = await getNewReleases();
-    showLobby(items);
+  async function activate() {
+    if (!isKino()) return;
+    if (location.hash && location.hash !== '#/home' && location.hash !== '#/') return;
+    const items = await loadNewReleases();
+    renderCinemaHome(items);
   }
 
-  const observer = new MutationObserver(() => {
-    injectEntry();
-    if (location.hash === '#/kino') openKino();
+  const obs = new MutationObserver(() => {
+    if (isKino()) activate();
   });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-
-  window.addEventListener('hashchange', openKino);
-  injectEntry();
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('hashchange', activate);
+  setTimeout(activate, 800);
 })();
