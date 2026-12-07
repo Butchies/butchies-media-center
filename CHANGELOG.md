@@ -1,3 +1,5 @@
+## 07.12.2026 – Butchies Media Center 3.98.2: Emby-Hintergrundbild kein eigenes Plugin mehr, sondern über die vorhandene Einstellung „Detailbanner“ (Profil → Anzeige) schaltbar; Logo, Cover und Text stehen wieder an der alten Stelle (Platz des Bildes oben bleibt frei, in jedem Design).
+
 ## 07.12.2026 – Butchies Media Center 3.98.1: Das Emby-Hintergrundbild ist jetzt ein Plugin und kann in Dashboard → Plugins ein- und ausgeschaltet werden (Standard: an).
 
 ## 07.12.2026 – Butchies Media Center 3.98.0: Alle Designs: Hintergrundbild der Film-/Serienseite wie bei Emby – groß oben rechts, geht nach links und unten sanft in den dunklen Hintergrund über.
