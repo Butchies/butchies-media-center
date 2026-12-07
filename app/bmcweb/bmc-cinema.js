@@ -1,4 +1,4 @@
-/* Butchies Kino-Design: Startseite als Kinosaal mit Posterwand (neueste Filme nach Premierendatum).
+/* Butchies Kino-Design: Startseite als Kinosaal mit Kinofoyer (neueste Filme nach Premierendatum).
    Klick auf ein Poster: roter Samtvorhang öffnet sich, danach geht es zum Film.
    Wird von bmc-themes.js erst geladen, wenn das Design „Kino“ gewählt ist. Die Gestaltung steht in bmc-kino.css. */
 (function () {
@@ -15,7 +15,7 @@
     if (!api || !api.getCurrentUserId()) return Promise.resolve([]);
     return api.getItems(api.getCurrentUserId(), {
       IncludeItemTypes: 'Movie', Recursive: true, SortBy: 'PremiereDate,ProductionYear', SortOrder: 'Descending',
-      Limit: 18, ImageTypeLimit: 1, EnableImageTypes: 'Primary', Fields: 'PremiereDate'
+      Limit: 10, ImageTypeLimit: 1, EnableImageTypes: 'Primary', Fields: 'PremiereDate'
     }).then(function (r) { return r.Items || []; }, function () { return []; });
   }
 
@@ -60,26 +60,59 @@
     kopf.appendChild(el('h1', '', 'KINO'));
     kopf.appendChild(el('div', 'kino-sub', 'Neueste Filme'));
     root.appendChild(kopf);
-    var wand = el('div', 'kino-wall');
-    items.forEach(function (it) {
+    if (!items.length) { root.appendChild(el('div', 'kino-sub', 'Noch keine Filme in der Bibliothek.')); document.body.appendChild(root); shown = true; return; }
+
+    var idx = 0, n = items.length;
+    var bühne = el('div', 'kino-carousel');
+    var pfeilL = el('button', 'kino-arrow kino-arrow-l', '‹'), pfeilR = el('button', 'kino-arrow kino-arrow-r', '›');
+    pfeilL.setAttribute('aria-label', 'Vorheriger Film'); pfeilR.setAttribute('aria-label', 'Nächster Film');
+    var slots = [];
+    for (var k = 0; k < 5; k++) { var sl = el('div', 'kino-slot kino-slot-' + (k - 2)); slots.push(sl); bühne.appendChild(sl); }
+    var info = el('div', 'kino-info');
+    var titel = el('div', 'kino-title'), meta = el('div', 'kino-meta'), los = el('button', 'kino-play', 'Film ansehen');
+    info.appendChild(titel); info.appendChild(meta); info.appendChild(los);
+
+    function karte(it) {
       var p = el('div', 'kino-poster');
-      p.tabIndex = 0;
       if (it.ImageTags && it.ImageTags.Primary) {
         var img = document.createElement('img');
-        img.loading = 'lazy';
         img.alt = it.Name || '';
-        img.src = window.ApiClient.getImageUrl(it.Id, { type: 'Primary', maxHeight: 600, tag: it.ImageTags.Primary });
+        img.src = window.ApiClient.getImageUrl(it.Id, { type: 'Primary', maxHeight: 800, tag: it.ImageTags.Primary });
         p.appendChild(img);
+      } else { p.appendChild(el('div', 'kino-noimg', it.Name || '')); }
+      return p;
+    }
+    function zeigen() {
+      for (var k = 0; k < 5; k++) {
+        var off = k - 2, slot = slots[k];
+        slot.innerHTML = '';
+        if (n === 1 && off !== 0) continue;
+        var it = items[((idx + off) % n + n) % n];
+        var c = karte(it);
+        (function (o, item) {
+          c.addEventListener('click', function () { if (o === 0) vorhang(item); else { idx = ((idx + o) % n + n) % n; zeigen(); } });
+        })(off, it);
+        slot.appendChild(c);
       }
-      p.appendChild(el('div', 'kino-name', it.Name || ''));
-      p.addEventListener('click', function () { vorhang(it); });
-      p.addEventListener('keydown', function (e) { if (e.key === 'Enter') vorhang(it); });
-      wand.appendChild(p);
+      var cur = items[idx];
+      titel.textContent = cur.Name || '';
+      var jahr = cur.PremiereDate ? new Date(cur.PremiereDate).getFullYear() : (cur.ProductionYear || '');
+      meta.textContent = (jahr ? jahr + '  ·  ' : '') + (idx + 1) + ' / ' + n;
+    }
+    function weiter(d) { idx = ((idx + d) % n + n) % n; zeigen(); }
+    pfeilL.addEventListener('click', function () { weiter(-1); });
+    pfeilR.addEventListener('click', function () { weiter(1); });
+    los.addEventListener('click', function () { vorhang(items[idx]); });
+    root.tabIndex = -1;
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') weiter(-1); else if (e.key === 'ArrowRight') weiter(1); else if (e.key === 'Enter') vorhang(items[idx]);
     });
-    if (!items.length) wand.appendChild(el('div', 'kino-sub', 'Noch keine Filme in der Bibliothek.'));
-    root.appendChild(wand);
+    bühne.appendChild(pfeilL); bühne.appendChild(pfeilR);
+    root.appendChild(bühne); root.appendChild(info);
     document.body.appendChild(root);
     document.documentElement.classList.add('bmc-kino-home');
+    zeigen();
+    try { root.focus(); } catch (e) { /* egal */ }
     shown = true;
   }
 

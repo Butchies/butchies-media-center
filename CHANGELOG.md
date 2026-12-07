@@ -1,3 +1,5 @@
+## 07.12.2026 – Butchies Media Center 3.99.1: Kino-Design: großes Poster in der Mitte mit Pfeilen (auch Tastatur) zum Blättern durch die 10 neuesten Filme; Klick → roter Vorhang öffnet sich → Detailseite des Films. Art-déco-Lobby, Goldrahmen und Samt rein per CSS.
+
 ## 07.12.2026 – Butchies Media Center 3.99.0: Neues Design „Kino“ (Einstellungen → Anzeige → Design): dunkler Kinosaal mit goldenen Akzenten, Startseite mit Posterwand der neuesten Filme (nach Premierendatum); Klick auf ein Poster öffnet den roten Samtvorhang und führt dann zum Film. jf_api.py aus 85536d4 wiederhergestellt.
 
 ## 07.12.2026 – Butchies Media Center 3.98.2: Emby-Hintergrundbild kein eigenes Plugin mehr, sondern über die vorhandene Einstellung „Detailbanner“ (Profil → Anzeige) schaltbar; Logo, Cover und Text stehen wieder an der alten Stelle (Platz des Bildes oben bleibt frei, in jedem Design).
