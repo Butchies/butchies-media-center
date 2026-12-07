@@ -87,3 +87,6 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="da
 #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer h1.itemName.parentNameLast,
 #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer h1.parentName { display: none !important; }
 
+
+/* 3.97.0: Film/Serie mit Logo – auch der Titel-Text (h1.itemName) entfällt, nur das Logo bleibt; ohne Logo bleibt der Text */
+#itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer h1.itemName { display: none !important; }
