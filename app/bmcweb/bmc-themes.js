@@ -9,6 +9,7 @@
   var EXTRA = { abyss: 'dark', nebula: 'dark', jellyfish: 'dark', netflin: 'dark', neutralfin: 'dark', kino: 'dark' };
   var active = null;
   var spotlight = null;
+  var kinoScript = null;
   var st = document.createElement('style');
   st.textContent = 'html:not(.bmc-abyss):not(.bmc-nebula) .featurediframe{display:none!important}';
   (document.head || html).appendChild(st);
@@ -25,12 +26,20 @@
     html.classList.toggle('bmc-abyss', on && active === 'abyss');
     html.classList.toggle('bmc-nebula', on && active === 'nebula');
     html.classList.toggle('bmc-kino', on && active === 'kino');
+
     var silkBand = false; try { silkBand = localStorage.getItem('bmcSilkBand') === '1'; } catch (e) { /* aus */ }
     var noBand = false; try { noBand = window.BMC_TV && localStorage.getItem('bmcTvBand') === '0'; } catch (e) { /* mit Laufband */ }
     if ((active === 'abyss' || active === 'nebula') && !spotlight && !(window.BMC_SILK && !silkBand) && !noBand) {
       spotlight = document.createElement('script');
       spotlight.src = 'ui/spotlight-loader.js';
       (document.body || html).appendChild(spotlight);
+    }
+
+    // Kino-Script laden, wenn das Design aktiv ist (gleiche Methode wie Spotlight)
+    if (active === 'kino' && !kinoScript) {
+      kinoScript = document.createElement('script');
+      kinoScript.src = 'bmcweb/bmc-cinema.js';
+      (document.body || html).appendChild(kinoScript);
     }
   }
 
