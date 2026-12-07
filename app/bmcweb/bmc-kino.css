@@ -1,0 +1,37 @@
+/* Kino Theme – dunkles Art-Deco / Kinosaal Design */
+html[data-theme="kino"],
+html.bmc-kino {
+  --primary-color: #d4af37;
+  --accent-color: #d4af37;
+  background: #0a0908 !important;
+  color: #f0e6d0 !important;
+}
+
+html.bmc-kino .headerTop,
+html.bmc-kino .skinHeader,
+html.bmc-kino .mainDrawer {
+  background: #11100c !important;
+  border-bottom: 1px solid #2a2418;
+}
+
+html.bmc-kino .card,
+html.bmc-kino .paperList {
+  background: #1a1610 !important;
+  border: 1px solid #2a2418;
+}
+
+html.bmc-kino .button-accent,
+html.bmc-kino .fab {
+  background: #d4af37 !important;
+  color: #111 !important;
+}
+
+html.bmc-kino h1, html.bmc-kino h2, html.bmc-kino h3 {
+  color: #d4af37;
+}
+
+/* Goldene Akzente */
+html.bmc-kino .sectionTitle {
+  color: #d4af37;
+  letter-spacing: 1px;
+}
