@@ -1,3 +1,5 @@
+## 07.12.2026 – Butchies Media Center 3.98.1: Das Emby-Hintergrundbild ist jetzt ein Plugin und kann in Dashboard → Plugins ein- und ausgeschaltet werden (Standard: an).
+
 ## 07.12.2026 – Butchies Media Center 3.98.0: Alle Designs: Hintergrundbild der Film-/Serienseite wie bei Emby – groß oben rechts, geht nach links und unten sanft in den dunklen Hintergrund über.
 
 ## 07.12.2026 – Butchies Media Center 3.97.1: Bild-Editor: Hochladen und Online-Bild wählen ersetzen immer das vorhandene Bild (auch bei Hintergründen), keine zusätzlichen Bilder mehr; die sinnlosen Pfeile sind weg.
