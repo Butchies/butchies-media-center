@@ -1,3 +1,5 @@
+## 07.12.2026 – Butchies Media Center 3.99.4: Detailseite wieder wie vorher: Logo und Titel-Text werden beide angezeigt; Emby-Hintergrundbild oben rechts entfernt (Layout wie bei 3.96.2). Bild-Editor und Fortschrittsbalken bleiben.
+
 ## 07.12.2026 – Butchies Media Center 3.99.3: Kino-Design wieder komplett entfernt (Design-Eintrag, Script, CSS).
 
 ## 07.12.2026 – Butchies Media Center 3.99.2: Der Fortschrittsbalken auf den Postern erscheint nur noch im Bereich „Weiterschauen“, nicht mehr bei angefangenen Filmen in anderen Listen.
