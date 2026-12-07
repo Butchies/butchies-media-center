@@ -59,3 +59,14 @@ header.MuiPaper-root .MuiToolbar-root{padding-right:8px!important}
 
 /* 3.97.1: Bild-Editor – Pfeile (Hintergründe verschieben) sind sinnlos, Bilder werden immer ersetzt */
 .cardText button.btnMoveImage, .cardText button:has(> .chevron_left), .cardText button:has(> .chevron_right) { display: none !important; }
+
+/* 3.98.0: Hintergrundbild wie bei Emby in allen Designs – groß oben rechts, geht nach links und unten sanft in den dunklen Hintergrund über (Desktop/TV) */
+html.layout-tv #itemDetailPage .itemBackdrop, html.layout-desktop #itemDetailPage .itemBackdrop {
+  position: absolute !important; top: 0; right: 0; left: auto !important; width: 72% !important; height: 70vh !important; z-index: 0; pointer-events: none;
+  background-size: cover !important; background-position: center top !important; opacity: .9;
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 100%), linear-gradient(to bottom, #000 45%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to left, #000 35%, transparent 100%), linear-gradient(to bottom, #000 45%, transparent 100%); mask-composite: intersect;
+}
+html.layout-tv #itemDetailPage .itemBackdrop::after, html.layout-desktop #itemDetailPage .itemBackdrop::after { background: rgba(0, 0, 0, .15) !important; }
+html.layout-tv #itemDetailPage .detailPageWrapperContainer, html.layout-desktop #itemDetailPage .detailPageWrapperContainer { position: relative; z-index: 1; }
+html.layout-tv #itemDetailPage, html.layout-desktop #itemDetailPage { position: relative; }
