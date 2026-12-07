@@ -1,3 +1,5 @@
+## 07.12.2026 – Butchies Media Center 3.97.1: Bild-Editor: Hochladen und Online-Bild wählen ersetzen immer das vorhandene Bild (auch bei Hintergründen), keine zusätzlichen Bilder mehr; die sinnlosen Pfeile sind weg.
+
 ## 07.12.2026 – Butchies Media Center 3.97.0: Abyss: Gibt es ein Logo-Bild, wird der Titel-Text nicht mehr angezeigt – nur das Logo; ohne Logo bleibt der Text.
 
 ## 06.12.2026 – Butchies Media Center 3.96.2: Nebula-Detailseite zurück auf den Stand von 3.95.1 (Emby-Umbau und Bildänderungen entfernt).

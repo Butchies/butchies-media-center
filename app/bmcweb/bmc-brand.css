@@ -56,3 +56,6 @@ header.MuiPaper-root .MuiToolbar-root{padding-right:8px!important}
 .bmc-opts .bmc-msg:empty{display:none}
 .bmc-opts .bmc-msg{padding:.6em .9em;border-radius:8px;font-weight:600}
 .bmc-opts .bmc-msg.ok{background:#0d4a2a;color:#fff}
+
+/* 3.97.1: Bild-Editor – Pfeile (Hintergründe verschieben) sind sinnlos, Bilder werden immer ersetzt */
+.cardText button.btnMoveImage, .cardText button:has(> .chevron_left), .cardText button:has(> .chevron_right) { display: none !important; }

@@ -199,11 +199,7 @@ def _new_file(o, t, data, mime):
 
 def _add(o, t, path):
     cur = lists(o)[t]
-    if t in MULTI:
-        new = [path] + cur
-        if len(new) > MAX_BACKDROPS:
-            return _store(o, t, new[:MAX_BACKDROPS], new[MAX_BACKDROPS:])
-        return _store(o, t, new)
+    # immer ersetzen – nie ein weiteres Bild dazulegen (auch bei Hintergründen)
     return _store(o, t, [path], cur)
 
 
