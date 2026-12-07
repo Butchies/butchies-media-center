@@ -1,38 +1,68 @@
-# Baut bei jeder Änderung an app/ oder build.sh automatisch die WD-App-Datei (.bin)
-# und legt sie als neue Version unter „Releases“ ab. Kann auch per Hand gestartet werden (Actions → Run workflow).
+# Baut bei Änderungen an app/ oder build.sh die WD-App (.bin) und legt sie als Release ab.
+# Manuell startbar über Actions → Run workflow.
 name: WD-App bauen
+
 on:
   push:
     branches: [main]
     paths: ['app/**', 'build.sh', '.github/workflows/build.yml']
   workflow_dispatch:
+
 permissions:
   contents: write
-# Mehrere Änderungen kurz hintereinander: Bau-Läufe nacheinander, nicht gleichzeitig
+
 concurrency:
-  group: wd-app-bauen
+  group: wd-app-bauen-${{ github.ref }}
   cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Cache mksapkg & Downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/wdpksrc
+            /tmp/jfweb-cache
+            /tmp/ffmpeg-armhf-static-64k.tar.xz
+            /tmp/bmc-webplayer-core.tar.xz
+          key: ${{ runner.os }}-build-cache-v1
+
       - name: .bin bauen
         id: b
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           OUT=$(sh build.sh | tail -n1)
           VER=$(sed -n 's/^Version:[[:space:]]*//p' app/apkg.rc)
           (cd dist && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256")
           echo "file=$OUT" >> "$GITHUB_OUTPUT"
           echo "ver=$VER" >> "$GITHUB_OUTPUT"
+          echo "sha=$(cat dist/$(basename "$OUT").sha256 | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
       - name: Als Release veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # eindeutiger Name je Lauf (vorher gleiche Minute → gleicher Name → Fehler)
-          TAG="v${{ steps.b.outputs.ver }}-$(date -u +%Y%m%d-%H%M)-${{ github.run_number }}"
+          set -euo pipefail
+          TAG="v${{ steps.b.outputs.ver }}-${{ github.run_number }}"
+          # Prüfen ob Tag schon existiert
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG existiert bereits – überspringe"
+            exit 0
+          fi
           git log -1 --pretty=%B > notes.txt
-          gh release create "$TAG" "${{ steps.b.outputs.file }}" "${{ steps.b.outputs.file }}.sha256" \
-            --title "Butchies Media Center ${{ steps.b.outputs.ver }}" --notes-file notes.txt
+          echo "" >> notes.txt
+          echo "SHA256: ${{ steps.b.outputs.sha }}" >> notes.txt
+          gh release create "$TAG" \
+            "${{ steps.b.outputs.file }}" \
+            "${{ steps.b.outputs.file }}.sha256" \
+            --title "Butchies Media Center ${{ steps.b.outputs.ver }}" \
+            --notes-file notes.txt
