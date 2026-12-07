@@ -1447,7 +1447,6 @@ EXTRA_THEMES = {
     'jellyfish': ('Jellyfish', 'dark', ['jellyfish/theme.css']),
     'netflin': ('Netflin', 'dark', ['netflin/netflin.css']),
     'neutralfin': ('NeutralFin', 'dark', ['neutralfin/neutralfin.css']),
-    'kino': ('Kino', 'dark', ['bmc/bmc-kino.css']),
 }
 DEFAULT_THEME = 'abyss'
 

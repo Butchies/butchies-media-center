@@ -1,3 +1,5 @@
+## 07.12.2026 – Butchies Media Center 3.99.3: Kino-Design wieder komplett entfernt (Design-Eintrag, Script, CSS).
+
 ## 07.12.2026 – Butchies Media Center 3.99.2: Der Fortschrittsbalken auf den Postern erscheint nur noch im Bereich „Weiterschauen“, nicht mehr bei angefangenen Filmen in anderen Listen.
 
 ## 07.12.2026 – Butchies Media Center 3.99.1: Kino-Design: großes Poster in der Mitte mit Pfeilen (auch Tastatur) zum Blättern durch die 10 neuesten Filme; Klick → roter Vorhang öffnet sich → Detailseite des Films. Art-déco-Lobby, Goldrahmen und Samt rein per CSS.
