@@ -59,3 +59,7 @@ header.MuiPaper-root .MuiToolbar-root{padding-right:8px!important}
 
 /* 3.97.1: Bild-Editor – Pfeile (Hintergründe verschieben) sind sinnlos, Bilder werden immer ersetzt */
 .cardText button.btnMoveImage, .cardText button:has(> .chevron_left), .cardText button:has(> .chevron_right) { display: none !important; }
+
+/* 3.99.2: Fortschrittsbalken auf Postern nur im Bereich „Weiterschauen“ (nicht bei bereits angeschauten/angefangenen Filmen in anderen Listen) */
+.itemsContainer .itemProgressBar { display: none !important; }
+.bmc-resume .itemProgressBar, #resumableItems .itemProgressBar { display: block !important; }
