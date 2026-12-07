@@ -1,37 +1,33 @@
-/* Kino Theme – dunkles Art-Deco / Kinosaal Design */
-html[data-theme="kino"],
-html.bmc-kino {
-  --primary-color: #d4af37;
-  --accent-color: #d4af37;
-  background: #0a0908 !important;
-  color: #f0e6d0 !important;
-}
+/* Kino-Design – dunkler Kinosaal / Art déco mit goldenen Akzenten (#d4af37) */
+html.bmc-kino { --primary-color: #d4af37; --accent-color: #d4af37; background: #0a0908 !important; color: #f0e6d0 !important; }
+html.bmc-kino body, html.bmc-kino .backgroundContainer, html.bmc-kino .backdropContainer { background: #0a0908 !important; }
+html.bmc-kino .headerTop, html.bmc-kino .skinHeader, html.bmc-kino .mainDrawer { background: #11100c !important; border-bottom: 1px solid #2a2418; }
+html.bmc-kino .card, html.bmc-kino .paperList { background: #1a1610 !important; border: 1px solid #2a2418; }
+html.bmc-kino .button-accent, html.bmc-kino .fab, html.bmc-kino .raised.button-submit { background: #d4af37 !important; color: #111 !important; }
+html.bmc-kino h1, html.bmc-kino h2, html.bmc-kino h3 { color: #d4af37; }
+html.bmc-kino .sectionTitle { color: #d4af37; letter-spacing: 1px; }
 
-html.bmc-kino .headerTop,
-html.bmc-kino .skinHeader,
-html.bmc-kino .mainDrawer {
-  background: #11100c !important;
-  border-bottom: 1px solid #2a2418;
-}
+/* Startseite: Posterwand (liegt über der normalen Startseite, die Kopfleiste bleibt bedienbar) */
+.kino-home { position: fixed; left: 0; right: 0; bottom: 0; top: 4.5em; z-index: 50; overflow-y: auto; padding: 1.5em 3vw 4em;
+  background: radial-gradient(ellipse at 50% -10%, #3a2a10 0%, #14100a 45%, #0a0908 100%); color: #f0e6d0; }
+.kino-head { text-align: center; padding: .5em 0 1.5em; border-bottom: 1px solid #d4af37; margin: 0 auto 2em; max-width: 1100px; position: relative; }
+.kino-head h1 { color: #d4af37; letter-spacing: .35em; font-size: 2.6em; margin: 0; font-weight: 500; text-shadow: 0 0 24px rgba(212,175,55,.35); }
+.kino-sub { opacity: .65; letter-spacing: .25em; text-transform: uppercase; font-size: .85em; margin-top: .6em; text-align: center; }
+.kino-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(11em, 1fr)); gap: 1.6em; max-width: 1200px; margin: 0 auto; }
+.kino-poster { background: #1a140c; border: 5px solid #d4af37; border-radius: 2px; cursor: pointer; overflow: hidden; outline: none;
+  box-shadow: 0 6px 22px rgba(0,0,0,.6); transition: transform .25s, box-shadow .25s; }
+.kino-poster:hover, .kino-poster:focus { transform: scale(1.05); box-shadow: 0 12px 40px rgba(212,175,55,.35); }
+.kino-poster img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; display: block; background: #111; }
+.kino-name { padding: .6em .5em; text-align: center; font-size: .85em; color: #f0e6d0; }
 
-html.bmc-kino .card,
-html.bmc-kino .paperList {
-  background: #1a1610 !important;
-  border: 1px solid #2a2418;
-}
-
-html.bmc-kino .button-accent,
-html.bmc-kino .fab {
-  background: #d4af37 !important;
-  color: #111 !important;
-}
-
-html.bmc-kino h1, html.bmc-kino h2, html.bmc-kino h3 {
-  color: #d4af37;
-}
-
-/* Goldene Akzente */
-html.bmc-kino .sectionTitle {
-  color: #d4af37;
-  letter-spacing: 1px;
-}
+/* Vorhang: rot, mit Samtfalten; öffnet sich nach links und rechts */
+.kino-stage { position: fixed; inset: 0; z-index: 9999; background: #050403; transition: opacity .6s; }
+.kino-stage.weg { opacity: 0; }
+.kino-stage-title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 10%;
+  color: #d4af37; font-size: 2.4em; letter-spacing: .12em; text-shadow: 0 0 30px rgba(212,175,55,.5); }
+.kino-curtain { position: absolute; top: 0; bottom: 0; width: 51%; transition: transform 1.8s cubic-bezier(.65,.02,.3,1);
+  background: repeating-linear-gradient(90deg, #5a0606 0, #8f1010 3.5%, #5a0606 7%); box-shadow: 0 0 60px rgba(0,0,0,.8) inset; }
+.kino-curtain-l { left: 0; border-right: 2px solid #d4af37; }
+.kino-curtain-r { right: 0; border-left: 2px solid #d4af37; }
+.kino-stage.open .kino-curtain-l { transform: translateX(-100%); }
+.kino-stage.open .kino-curtain-r { transform: translateX(100%); }

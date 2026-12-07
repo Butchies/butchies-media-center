@@ -38,7 +38,7 @@
     // Kino-Script laden, wenn das Design aktiv ist (gleiche Methode wie Spotlight)
     if (active === 'kino' && !kinoScript) {
       kinoScript = document.createElement('script');
-      kinoScript.src = 'bmcweb/bmc-cinema.js';
+      kinoScript.src = 'bmc/bmc-cinema.js';
       (document.body || html).appendChild(kinoScript);
     }
   }
