@@ -1,3 +1,5 @@
+## 09.12.2026 – Butchies Media Center 3.99.6: Abyss: Besetzung & Mitwirkende – das Porträtbild liegt nicht mehr über Name und Rolle (Kartenfeld wächst mit dem Bild).
+
 ## 08.12.2026 – Butchies Media Center 3.99.5: Administrator ist ausschließlich das Konto svennew02; alle anderen Konten sind normale Benutzer, auch wenn sie früher Admin waren. Gibt es svennew02 noch nicht, bleibt die bisherige Rolle (kein Aussperren).
 
 ## 07.12.2026 – Butchies Media Center 3.99.4: Detailseite wieder wie vorher: Logo und Titel-Text werden beide angezeigt; Emby-Hintergrundbild oben rechts entfernt (Layout wie bei 3.96.2). Bild-Editor und Fortschrittsbalken bleiben.
