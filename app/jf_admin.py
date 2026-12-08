@@ -277,6 +277,7 @@ def route(h, method, path, p, q, user, sid):
             if 'EnableContentDownloading' in d:
                 A.set_download(target[0], bool(d.get('EnableContentDownloading')))
             want = 'admin' if d.get('IsAdministrator') else 'user'
+            want = acc.effective_role(target[1], want)  # nur svennew02 ist Administrator
             if want != target[2]:
                 with S().sqlite_session(acc.db) as c:
                     if want == 'user' and c.execute("SELECT COUNT(*) FROM users WHERE role='admin'").fetchone()[0] <= 1:

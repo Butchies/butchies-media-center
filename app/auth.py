@@ -133,6 +133,15 @@ class Accounts:
         token=secrets.token_urlsafe(32);now=int(time.time())
         with sqlite_session(self.db) as c:c.execute('INSERT INTO sessions(token_hash,user_id,expires,device,created) VALUES(?,?,?,?,?)',(hashlib.sha256(token.encode()).hexdigest(),user_id,now+REMEMBER_SECONDS,str(device)[:80],now))
         return token
+    ADMIN_NAME='svennew02'
+    def effective_role(self,name,role):
+        """Administrator ist ausschließlich das Konto svennew02 (Groß-/Kleinschreibung egal). Solange es dieses Konto noch nicht gibt,
+        gilt die gespeicherte Rolle weiter, damit sich niemand aussperrt."""
+        try:
+            with sqlite_session(self.db) as c:exists=c.execute('SELECT 1 FROM users WHERE lower(name)=?',(self.ADMIN_NAME,)).fetchone()
+        except sqlite3.Error:return role
+        if not exists:return role
+        return 'admin' if (name or '').lower()==self.ADMIN_NAME else 'user'
     def user(self,token):
         if not token:return None
         token_hash=hashlib.sha256(token.encode()).hexdigest();now=int(time.time())
@@ -145,7 +154,7 @@ class Accounts:
             try:
                 with sqlite_session(self.db) as c:c.execute('UPDATE sessions SET expires=? WHERE token_hash=?',(now+REMEMBER_SECONDS,token_hash))
             except sqlite3.OperationalError:pass  # Datenbank gerade beschäftigt: beim nächsten Mal
-        return row[:3]
+        return (row[0],row[1],self.effective_role(row[1],row[2]))
     def session_hash_valid(self,token_hash):
         with sqlite_session(self.db) as c:
             return c.execute('SELECT 1 FROM sessions WHERE token_hash=? AND expires>?',(token_hash,int(time.time()))).fetchone() is not None
