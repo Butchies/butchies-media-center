@@ -1,3 +1,5 @@
+## 09.12.2026 – Butchies Media Center 3.99.7: Echo Show (Silk): kleiner Vollbild-Knopf unten rechts (nur auf Silk).
+
 ## 09.12.2026 – Butchies Media Center 3.99.6: Abyss: Besetzung & Mitwirkende – das Porträtbild liegt nicht mehr über Name und Rolle (Kartenfeld wächst mit dem Bild).
 
 ## 08.12.2026 – Butchies Media Center 3.99.5: Administrator ist ausschließlich das Konto svennew02; alle anderen Konten sind normale Benutzer, auch wenn sie früher Admin waren. Gibt es svennew02 noch nicht, bleibt die bisherige Rolle (kein Aussperren).
