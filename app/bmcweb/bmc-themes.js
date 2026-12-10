@@ -26,6 +26,7 @@
     }
     html.classList.toggle('bmc-abyss', on && active === 'abyss');
     html.classList.toggle('bmc-nebula', on && active === 'nebula');
+    html.classList.toggle('bmc-abyssorig', on && active === 'abyssorig');
     var silkBand = false; try { silkBand = localStorage.getItem('bmcSilkBand') === '1'; } catch (e) { /* aus */ }   // Echo: Banner nur auf Wunsch (?silkband=1)
     var noBand = false; try { noBand = window.BMC_TV && localStorage.getItem('bmcTvBand') === '0'; } catch (e) { /* mit Laufband */ }
     if ((active === 'abyss' || active === 'nebula') && !spotlight && !(window.BMC_SILK && !silkBand) && !noBand) {   // Silk (Echo Show): ohne Laufband, schneller   // Abyss-Spotlight (Laufband auf der Startseite) erst laden, wenn Abyss gewählt ist

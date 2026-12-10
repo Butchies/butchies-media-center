@@ -139,7 +139,10 @@
       if (!box) return;
       box.setAttribute('data-id', id);
       var h = document.querySelector('#itemDetailPage:not(.hide) .detailPageWrapperContainer');
-      if (h) h.appendChild(box);
+      // 4.0.1: in Abyss / Butchies Standard dort einsetzen, wo die übrigen Angaben stehen (vor Besetzung), statt ganz unten
+      var de = document.documentElement, cast = document.querySelector('#itemDetailPage:not(.hide) #castCollapsible');
+      if ((de.classList.contains('bmc-abyss') || de.classList.contains('bmc-abyssorig')) && cast && cast.parentNode) cast.parentNode.insertBefore(box, cast);
+      else if (h) h.appendChild(box);
     }, function () { busy = false; });
   }
 
