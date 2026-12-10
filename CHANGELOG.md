@@ -1,3 +1,5 @@
+## 10.12.2026 – Butchies Media Center 4.0.0: Original-Abyss (github.com/AumGupta/abyss-jellyfin, unverändert) wieder als eigenes Design „Abyss“. „Butchies Standard“ bleibt Standard.
+
 ## 10.12.2026 – Butchies Media Center 3.99.9: Besetzung – Namen stehen jetzt wirklich unter dem Bild (Abyss-Regel wurde vorher nicht überschrieben). Abyss heißt jetzt „Butchies Standard“, ist Standard-Design und steht ganz oben in der Design-Liste.
 
 ## 09.12.2026 – Butchies Media Center 3.99.8: Abyss Mobil/TV-Layout: doppelte, abgeschnittene Reihe Startseite/Favoriten unter der Kopfzeile entfernt.
