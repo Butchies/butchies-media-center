@@ -87,7 +87,3 @@ html[data-theme] #displayPreferencesPage .MuiFormControl-root:has(input[name="da
 #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer h1.itemName.parentNameLast,
 #itemDetailPage:has(.detailLogo:not(.hide)) .nameContainer h1.parentName { display: none !important; }
 
-
-/* 3.99.8: Abyss, Mobil- und TV-Layout (Echo Show/Silk): die zweite Reihe "Startseite/Favoriten" schob sich mit negativem Abstand unter die Kopfzeile und wurde abgeschnitten.
-   Die Kopfzeile hat die Links (Startseite, Favoriten, Serien, Filme, Sammlungen) schon – die doppelte Reihe entfaellt. PC-Layout bleibt unveraendert. */
-html.bmc-abyss:not(.layout-desktop) .headerTabs.sectionTabs { display: none !important; }

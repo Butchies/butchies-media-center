@@ -17,7 +17,6 @@
 .bmcAbout dt { font-weight: 700; font-size: .85em; margin-top: .9em; }
 .bmcAbout dd { margin: .15em 0 0; font-size: .85em; opacity: .75; }
 
-/* 3.99.9: Besetzung – Porträt (2:3) war höher als das feste Kartenfeld aus abyss.css und lag über Name und Rolle.
-   Feld wächst jetzt mit dem Bild (Selektor stärker als die Abyss-Regel .layout-desktop #castContent .cardScalable). */
-html[class] #castContent .card .cardScalable, html[class] #guestCastContent .card .cardScalable { height: auto !important; }
-html[class] #castContent .card .cardBox, html[class] #guestCastContent .card .cardBox { height: auto !important; }
+/* 3.99.6: Besetzung – Porträt (2:3) war höher als das feste Kartenfeld und lag über Name und Rolle; Feld wächst jetzt mit dem Bild */
+html #castContent .cardScalable, html #guestCastContent .cardScalable { height: auto !important; }
+html #castContent .cardBox, html #guestCastContent .cardBox { height: auto !important; }

@@ -1442,7 +1442,7 @@ WEB = None
 # Zusätzliche Designs (unverändert übernommen), in Jellyfin unter Einstellungen → Anzeige → Design wählbar.
 # id → (Anzeigename, Jellyfin-Grunddesign, Stylesheets). bmcweb/bmc-themes.js schaltet sie je nach Auswahl ein/aus.
 EXTRA_THEMES = {
-    'abyss': ('Butchies Standard', 'dark', ['abyss/abyss.css', 'bmc/bmc-abyss-fix.css', 'bmc/bmc-embylook.css']),
+    'abyss': ('Abyss', 'dark', ['abyss/abyss.css', 'bmc/bmc-abyss-fix.css', 'bmc/bmc-embylook.css']),
     'nebula': ('Nebula', 'dark', ['nebula/nebula.css']),
     'jellyfish': ('Jellyfish', 'dark', ['jellyfish/theme.css']),
     'netflin': ('Netflin', 'dark', ['netflin/netflin.css']),
@@ -1521,8 +1521,7 @@ def web_config(data):
         for t in themes:
             if t['id'] == 'dark':
                 t['default'] = True
-    # Butchies Standard (Abyss) steht als Standard-Design ganz oben in der Liste
-    cfg['themes'] = sorted(themes, key=lambda t: (not t.get('default'), t['name'].lower()))
+    cfg['themes'] = sorted(themes, key=lambda t: t['name'].lower())
     # alten Menüpunkt „Gerätetest“ entfernen (3.43.0)
     if cfg.get('menuLinks'):
         cfg['menuLinks'] = [m for m in cfg['menuLinks'] if m.get('url') != '/test']

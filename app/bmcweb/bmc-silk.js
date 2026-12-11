@@ -21,27 +21,3 @@
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'bmc/bmc-silk.css';
   (document.head || document.documentElement).appendChild(l);
 })();
-
-/* 3.99.7: Echo Show (Silk): kleiner Vollbild-Knopf. Vollbild darf nur nach einem Tipp starten; ob Silk es zulaesst, entscheidet der Browser. */
-(function () {
-  var ua = navigator.userAgent || '';
-  if (!(/\bSilk\/|; AEO[A-Z]{1,3}[ ;)]/.test(ua) && !/\bAFT[A-Z]/.test(ua))) return;
-  var d = document, de = d.documentElement;
-  if (!(de.requestFullscreen || de.webkitRequestFullscreen)) return;
-  function make() {
-    if (d.getElementById('bmcFsBtn') || !d.body) return;
-    var b = d.createElement('button'); b.id = 'bmcFsBtn'; b.type = 'button'; b.textContent = '⛶';
-    b.setAttribute('aria-label', 'Vollbild');
-    b.style.cssText = 'position:fixed;right:.6em;bottom:.6em;z-index:99999;width:2.6em;height:2.6em;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.2em;opacity:.7';
-    b.onclick = function () {
-      try {
-        if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
-        else { (de.requestFullscreen || de.webkitRequestFullscreen).call(de); }
-      } catch (e) {}
-    };
-    function vis() { b.style.display = (d.fullscreenElement || d.webkitFullscreenElement) ? 'none' : ''; }
-    d.addEventListener('fullscreenchange', vis); d.addEventListener('webkitfullscreenchange', vis);
-    d.body.appendChild(b);
-  }
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', make); else make();
-})();
