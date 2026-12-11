@@ -826,11 +826,15 @@ def search(kind, name, year, ids):
 
 def identify(kind, key, o, tmdb_id):
     """Treffer fest zuordnen und sofort neu laden."""
+    # Neu identifizieren = komplett wechseln: alte eigene Änderungen (Titel, Bilder …) und alte IDs aus der NFO verwerfen,
+    # sonst bleiben Titel/Beschreibung/Bilder des falschen Films stehen.
+    with S.sqlite_session(S.DATA / 'library.sqlite') as c:
+        c.execute('DELETE FROM jf_edits WHERE key=?', (key,))
     save_edit(key, {'ids': {'tmdb': str(tmdb_id)}})
     local = local_series(Path(o['_folder'])) if kind == 'series' else local_movie(o)
-    local['ids'] = dict(local.get('ids') or {}, tmdb=str(tmdb_id))
+    local['ids'] = {'tmdb': str(tmdb_id)}
     online = (fetch_series if kind == 'series' else fetch_movie)(key, local.get('title') or o['name'], None, local['ids'])
-    data = merge(local, online)
+    data = merge(online, local) if online else local   # Online-Treffer gewinnt, Datei-Angaben füllen nur Lücken
     data['_online'] = online
     _save(key, local_sig(o, kind), data, 'ok' if online else 'none', time.time())
     if kind == 'series':  # Folgen mit der neuen Serie neu abgleichen

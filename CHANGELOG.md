@@ -1,3 +1,5 @@
+## 11.12.2026 – Butchies Media Center 4.0.6: Identifizieren wechselt jetzt komplett: alte eigene Änderungen und alte NFO-IDs werden verworfen, der neue TMDb-Treffer gewinnt (Titel, Beschreibung, Besetzung, Bilder).
+
 ## 11.12.2026 – Butchies Media Center 4.0.5: Stand 3.99.6 + Besetzung: Namen stehen unter dem Bild.
 
 ## 11.12.2026 – Butchies Media Center 4.0.4: App komplett zurück auf den Stand von 3.99.6 (alles danach entfernt).
