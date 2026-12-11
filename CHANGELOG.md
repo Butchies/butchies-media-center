@@ -1,3 +1,5 @@
+## 11.12.2026 – Butchies Media Center 4.0.8: Bildwechsel (Hintergrund, Poster, Logo) wird sofort überall angezeigt – Bilder ohne Kennung werden nicht mehr eine Woche im Browser zwischengespeichert.
+
 ## 11.12.2026 – Butchies Media Center 4.0.7: Identifizieren ersetzt jetzt auch Poster, Hintergrund und Logo im Medienordner durch die Bilder des neuen Treffers.
 
 ## 11.12.2026 – Butchies Media Center 4.0.6: Identifizieren wechselt jetzt komplett: alte eigene Änderungen und alte NFO-IDs werden verworfen, der neue TMDb-Treffer gewinnt (Titel, Beschreibung, Besetzung, Bilder).

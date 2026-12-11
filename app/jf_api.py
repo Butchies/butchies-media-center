@@ -2619,6 +2619,9 @@ def mime_for(o):
 
 
 def image(h, cat, o, rest):
+    # nur Adressen mit ?tag=… sind eindeutig und dürfen lange im Browser bleiben; ohne tag immer neu laden,
+    # sonst zeigt der Browser nach einem Bildwechsel (Hintergrund, Poster, Logo) noch eine Woche das alte Bild
+    cc = 'public, max-age=604800' if 'tag=' in (h.path.split('?', 1) + [''])[1].lower() else 'no-cache'
     bits = rest.split('/') + ['', '', '']
     kind = bits[1].lower()
     idx = int(bits[2]) if bits[2].isdigit() else 0
@@ -2657,11 +2660,11 @@ def image(h, cat, o, rest):
         # sparsame Kopie (Originale bleiben unverändert); gibt es noch keine, geht das Original raus
         small = jf_thumbs.get(cover, 'primary' if kind not in ('logo', 'backdrop', 'thumb', 'banner', 'art', 'disc') else kind)
         if small:
-            return send_file(h, small, 'image/jpeg', 'public, max-age=604800')
+            return send_file(h, small, 'image/jpeg', cc)
     if size > S.COVER_MAX_BYTES:
         return h.send(404, b'', 'text/plain', {})
     mime = {'.png': 'image/png', '.webp': 'image/webp'}.get(cover.suffix.lower(), 'image/jpeg')
-    return send_file(h, cover, mime, 'public, max-age=604800')
+    return send_file(h, cover, mime, cc)
 
 
 def latest(h, cat, state, q, sid):
