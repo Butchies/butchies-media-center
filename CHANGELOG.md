@@ -1,3 +1,5 @@
+## 11.12.2026 – Butchies Media Center 4.0.7: Identifizieren ersetzt jetzt auch Poster, Hintergrund und Logo im Medienordner durch die Bilder des neuen Treffers.
+
 ## 11.12.2026 – Butchies Media Center 4.0.6: Identifizieren wechselt jetzt komplett: alte eigene Änderungen und alte NFO-IDs werden verworfen, der neue TMDb-Treffer gewinnt (Titel, Beschreibung, Besetzung, Bilder).
 
 ## 11.12.2026 – Butchies Media Center 4.0.5: Stand 3.99.6 + Besetzung: Namen stehen unter dem Bild.

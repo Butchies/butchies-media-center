@@ -836,6 +836,14 @@ def identify(kind, key, o, tmdb_id):
     online = (fetch_series if kind == 'series' else fetch_movie)(key, local.get('title') or o['name'], None, local['ids'])
     data = merge(online, local) if online else local   # Online-Treffer gewinnt, Datei-Angaben füllen nur Lücken
     data['_online'] = online
+    if online:
+        try:
+            replace_beside(kind, o, data)   # alte Bilder im Ordner durch die neuen ersetzen
+        except Exception:
+            pass
+        for k in ('poster', 'backdrop', 'logo'):
+            if online.get(k):
+                data[k] = online[k]
     _save(key, local_sig(o, kind), data, 'ok' if online else 'none', time.time())
     if kind == 'series':  # Folgen mit der neuen Serie neu abgleichen
         cat = A.catalog(fresh=True)
@@ -1125,6 +1133,44 @@ def save_beside(kind, o, data):
             f = online.get(key)
             if f and not _has_any(_img_names(d, names)):
                 n += _copy_new(f, d / (name + Path(f).suffix.lower()))
+    return n
+
+
+def replace_beside(kind, o, data):
+    """Nach „Identifizieren“: Poster, Hintergrund und Logo im Medienordner durch die Bilder des neuen Treffers ERSETZEN
+    (vorhandene Dateien werden mit gleichem Namen überschrieben, fehlende neu angelegt)."""
+    import shutil
+    online = data.get('_online') or {}
+    root = S.MEDIA.resolve(); n = 0
+    def put(f, own, new):
+        nonlocal n
+        if not f or not Path(f).is_file():
+            return
+        targets = [t for t in own if Path(t).is_file()] or [new.with_suffix(Path(f).suffix.lower())]
+        for t in targets:
+            t = Path(t)
+            if root not in t.parent.resolve().parents and t.parent.resolve() != root:
+                continue
+            try:
+                shutil.copyfile(f, t); n += 1
+            except OSError:
+                pass
+    if kind == 'movie':
+        src = Path(o['path']); d = src.parent; st = src.stem
+        single = _single_video(d)
+        own_poster = [d / (st + e) for e in IMG_EXT] + _img_names(d, [st + '-poster', st + '-thumb', st + '-cover'])
+        if single:
+            own_poster += _img_names(d, ['poster', 'folder', 'cover'])
+        own_fan = _img_names(d, [st + '-fanart', st + '-backdrop', st + '.fanart']) + (_img_names(d, ['fanart', 'backdrop', 'background']) if single else [])
+        own_logo = _img_names(d, [st + '-logo', st + '-clearlogo']) + (_img_names(d, ['logo', 'clearlogo']) if single else [])
+        put(online.get('poster'), own_poster, d / (st + '-poster'))
+        put(online.get('backdrop'), own_fan, d / (st + '-fanart'))
+        put(online.get('logo'), own_logo, d / (st + '-logo'))
+    elif kind == 'series' and o.get('_folder'):
+        d = Path(o['_folder'])
+        put(online.get('poster'), _img_names(d, ['poster', 'folder', 'cover']), d / 'poster')
+        put(online.get('backdrop'), _img_names(d, ['fanart', 'backdrop', 'background']), d / 'fanart')
+        put(online.get('logo'), _img_names(d, ['logo', 'clearlogo']), d / 'logo')
     return n
 
 
