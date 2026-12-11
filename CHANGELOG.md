@@ -1,3 +1,5 @@
+## 11.12.2026 – Butchies Media Center 4.0.5: Stand 3.99.6 + Besetzung: Namen stehen unter dem Bild.
+
 ## 11.12.2026 – Butchies Media Center 4.0.4: App komplett zurück auf den Stand von 3.99.6 (alles danach entfernt).
 
 ## 11.12.2026 – Butchies Media Center 4.0.3: zurück auf den Stand von 3.99.9 (Original-Abyss, Medieninfo-Verschiebung und Design-Sperre-Änderung wieder entfernt).
