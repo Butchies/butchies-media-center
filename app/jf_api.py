@@ -1443,7 +1443,6 @@ WEB = None
 # id → (Anzeigename, Jellyfin-Grunddesign, Stylesheets). bmcweb/bmc-themes.js schaltet sie je nach Auswahl ein/aus.
 EXTRA_THEMES = {
     'abyss': ('Butchies Standard', 'dark', ['abyss/abyss.css', 'bmc/bmc-abyss-fix.css', 'bmc/bmc-embylook.css']),
-    'abyssorig': ('Abyss', 'dark', ['abyss-orig/abyss.css', 'abyss-orig/bmc-unlock.css']),   # Original von github.com/AumGupta/abyss-jellyfin, unverändert
     'nebula': ('Nebula', 'dark', ['nebula/nebula.css']),
     'jellyfish': ('Jellyfish', 'dark', ['jellyfish/theme.css']),
     'netflin': ('Netflin', 'dark', ['netflin/netflin.css']),
@@ -1584,7 +1583,7 @@ def serve_web(h, rel):
     own = rel.startswith('bmc/')
     if own:
         root = (S.ROOT / 'bmcweb').resolve(); rel = rel[4:]
-    elif rel.startswith(('abyss-orig/', 'nebula/', 'jellyfish/', 'netflin/', 'neutralfin/')):
+    elif rel.startswith(('nebula/', 'jellyfish/', 'netflin/', 'neutralfin/')):
         _d = rel.split('/', 1)[0]
         root = (S.ROOT / _d).resolve(); rel = rel[len(_d) + 1:]
     elif rel.startswith('abyss/') or rel.startswith('ui/'):
