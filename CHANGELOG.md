@@ -1,3 +1,5 @@
+## 11.12.2026 – Butchies Media Center 4.0.2: Original-Abyss: Design-Auswahl war gesperrt (ausgegraut) – Sperre aufgehoben, man kann wieder zu anderen Designs wechseln.
+
 ## 10.12.2026 – Butchies Media Center 4.0.1: Abyss und Butchies Standard: Medieninformationen/Dateien stehen jetzt bei den übrigen Angaben (vor der Besetzung) statt ganz unten.
 
 ## 10.12.2026 – Butchies Media Center 4.0.0: Original-Abyss (github.com/AumGupta/abyss-jellyfin, unverändert) wieder als eigenes Design „Abyss“. „Butchies Standard“ bleibt Standard.
