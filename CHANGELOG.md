@@ -1,3 +1,5 @@
+## 14.12.2026 – Butchies Media Center 4.1.0: Neuer Knopf „VLC“ auf der Detailseite (nur Android/Chromebook): öffnet die Originaldatei direkt in der VLC-App – spielt auch H.265, AC3 und DTS.
+
 ## 11.12.2026 – Butchies Media Center 4.0.9: „Kürzlich hinzugefügt in Filme ›“ öffnet die Filme-Bibliothek sortiert nach „Hinzugefügt am“ (neueste zuerst).
 
 ## 11.12.2026 – Butchies Media Center 4.0.8: Bildwechsel (Hintergrund, Poster, Logo) wird sofort überall angezeigt – Bilder ohne Kennung werden nicht mehr eine Woche im Browser zwischengespeichert.
