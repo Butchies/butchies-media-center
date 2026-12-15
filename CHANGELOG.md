@@ -1,3 +1,5 @@
+## 15.12.2026 – Butchies Media Center 4.1.3: TV-App nutzt die echte Auflösung des Fernsehers (Full HD 1920, 4K 3840). Anzeigemodus war leer (Jellyfin 12 kennt „desktop“ nicht mehr) – jetzt „Desktop (Legacy)“ als Vorgabe und frei wählbar (TV-App und Echo Show).
+
 ## 15.12.2026 – Butchies Media Center 4.1.2: TV-App prüft beim Start die Bildrate und schaltet bei Ruckeln automatisch auf „schlank“ (ohne Weichzeichner, Schatten, Animationen, weiches Scrollen). Im TV-Menü (⚙) umschaltbar: Leistung Automatisch / Schnell / Schön.
 
 ## 15.12.2026 – Butchies Media Center 4.1.1: TV-App passt sich an die Auflösung an wie der Browser am PC: 1920 Breite als Standard, Grundschrift nicht mehr doppelt so groß (Jellyfin-Regel für hohe Bildschirme und Android-Schriftvergrößerung abgeschaltet).
