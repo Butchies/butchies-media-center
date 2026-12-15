@@ -1,3 +1,5 @@
+## 15.12.2026 – Butchies Media Center 4.1.2: TV-App prüft beim Start die Bildrate und schaltet bei Ruckeln automatisch auf „schlank“ (ohne Weichzeichner, Schatten, Animationen, weiches Scrollen). Im TV-Menü (⚙) umschaltbar: Leistung Automatisch / Schnell / Schön.
+
 ## 15.12.2026 – Butchies Media Center 4.1.1: TV-App passt sich an die Auflösung an wie der Browser am PC: 1920 Breite als Standard, Grundschrift nicht mehr doppelt so groß (Jellyfin-Regel für hohe Bildschirme und Android-Schriftvergrößerung abgeschaltet).
 
 ## 14.12.2026 – Butchies Media Center 4.1.0: Neuer Knopf „VLC“ auf der Detailseite (nur Android/Chromebook): öffnet die Originaldatei direkt in der VLC-App – spielt auch H.265, AC3 und DTS.

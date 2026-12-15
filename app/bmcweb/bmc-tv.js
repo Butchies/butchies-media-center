@@ -38,6 +38,38 @@
     '#bmcTvMenu h2{margin:0}#bmcTvMenu button{font:700 19px system-ui;padding:16px;border-radius:12px;border:1px solid #5cc8f5;background:#0b3d5c;color:#fff;text-align:left;cursor:pointer}';
   (document.head || root).appendChild(css);
 
+  /* ---------- Leistung: kurzer Check beim Start, danach richtet sich die App ein ----------
+     bmcTvPerf: 'auto' (Standard, misst), 'fast' (immer schlank), 'nice' (alle Effekte). Ergebnis der Messung: bmcTvLite '1'/'0'. */
+  var perfMode = get('bmcTvPerf') || 'auto';
+  var liteCss = document.createElement('style');
+  liteCss.textContent =
+    // teure Effekte aus: Weichzeichner hinter Glas-Flächen, Schatten, Übergänge/Animationen, weiches Scrollen
+    'html.bmc-tv-lite *,html.bmc-tv-lite *::before,html.bmc-tv-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;' +
+    'transition:none!important;animation-duration:0s!important;animation-delay:0s!important;scroll-behavior:auto!important}' +
+    'html.bmc-tv-lite .card,html.bmc-tv-lite .cardBox,html.bmc-tv-lite .cardImageContainer{box-shadow:none!important;filter:none!important}' +
+    'html.bmc-tv-lite .skinHeader,html.bmc-tv-lite .headerTabs,html.bmc-tv-lite .MuiPaper-root,html.bmc-tv-lite .dialog{background-color:rgba(12,14,18,.94)!important}' +
+    'html.bmc-tv-lite .backdropImage,html.bmc-tv-lite .backgroundContainer{filter:none!important}';
+  (document.head || root).appendChild(liteCss);
+  function lite(on) { root.classList.toggle('bmc-tv-lite', !!on); }
+  if (perfMode === 'fast') lite(true);
+  else if (perfMode === 'nice') lite(false);
+  else {
+    lite(get('bmcTvLite') === '1');                     // letztes Messergebnis sofort anwenden
+    setTimeout(function () {                            // nach dem Laden ~2 s Bildrate messen
+      var n = 0, t0 = 0;
+      function tick(t) {
+        if (!t0) t0 = t;
+        n++;
+        if (t - t0 < 2000) return requestAnimationFrame(tick);
+        var fps = n * 1000 / (t - t0), slow = fps < 50;
+        if (slow || get('bmcTvLite') !== '1') { set('bmcTvLite', slow ? '1' : '0'); lite(slow); }
+        window.bmcTvFps = Math.round(fps);
+      }
+      requestAnimationFrame(tick);
+    }, 4000);
+  }
+  function smooth() { return root.classList.contains('bmc-tv-lite') ? 'auto' : 'smooth'; }
+
   /* ---------- Fernbedienung: Pfeiltasten springen zum nächsten Element in dieser Richtung ---------- */
   var SEL = 'a[href],button,input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"]),.itemAction[data-action="link"]';
   function docs() {
@@ -91,8 +123,8 @@
     try { b.el.focus({ preventScroll: true }); } catch (e) { b.el.focus(); }
     var target = b.f || b.el, r = target.getBoundingClientRect();
     var top = 90, bottom = innerHeight - 40;
-    if (r.top < top || r.bottom > bottom) target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
-    else if (r.left < 20 || r.right > innerWidth - 20) target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    if (r.top < top || r.bottom > bottom) target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: smooth() });
+    else if (r.left < 20 || r.right > innerWidth - 20) target.scrollIntoView({ block: 'nearest', inline: 'center', behavior: smooth() });
   }
   function first(list) {
     if (!scope()) {                                     // Filmseite: Abspielen-Knopf
@@ -133,7 +165,7 @@
       if (score < bs) { bs = score; best = b; }
     });
     if (best) { focus(best); return true; }
-    if (!horiz) { window.scrollBy({ top: sign * innerHeight * 0.5, behavior: 'smooth' }); }
+    if (!horiz) { window.scrollBy({ top: sign * innerHeight * 0.5, behavior: smooth() }); }
     return true;
   }
   var DIRS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
@@ -189,6 +221,8 @@
     function row(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = fn; box.appendChild(b); return b; }
     var size = get('bmcTvSize') || 'klein', names = { gross: 'Groß', mittel: 'Mittel', klein: 'Normal (wie PC)' };
     row('🔍 Anzeigegröße: ' + names[size], function () { var o = ['klein', 'mittel', 'gross']; set('bmcTvSize', o[(o.indexOf(size) + 1) % 3]); location.reload(); });
+    var pn = { auto: 'Automatisch' + (window.bmcTvFps ? ' (' + window.bmcTvFps + ' Bilder/s, ' + (root.classList.contains('bmc-tv-lite') ? 'schlank' : 'alle Effekte') + ')' : ''), fast: 'Schnell (ohne Effekte)', nice: 'Schön (alle Effekte)' };
+    row('⚡ Leistung: ' + pn[perfMode], function () { var o = ['auto', 'fast', 'nice']; set('bmcTvPerf', o[(o.indexOf(perfMode) + 1) % 3]); location.reload(); });
     var band = get('bmcTvBand') !== '0';
     row('🎞️ Laufband auf der Startseite: ' + (band ? 'an' : 'aus'), function () { set('bmcTvBand', band ? '0' : '1'); location.reload(); });
     if (app && app.play) {
