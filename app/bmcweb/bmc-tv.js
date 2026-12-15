@@ -14,7 +14,7 @@
   root.classList.add('bmc-tv');
   set('layout', 'desktop');                             // normale Oberfläche wie am PC
   var SIZES = { gross: 1280, mittel: 1600, klein: 1920 };
-  function width() { return SIZES[get('bmcTvSize')] || SIZES.gross; }
+  function width() { return SIZES[get('bmcTvSize')] || SIZES.klein; }   // Standard: 1920 wie am PC (Full-HD-Fernseher)
   function viewport() {
     var m = document.querySelector('meta[name=viewport]');
     if (!m) { m = document.createElement('meta'); m.name = 'viewport'; (document.head || root).appendChild(m); }
@@ -26,6 +26,10 @@
 
   var css = document.createElement('style');
   css.textContent =
+    // Android-WebView vergrößert Text sonst eigenmächtig („Font Boosting“) – Überschriften/Karten wurden riesig, Kopfzeile klein
+    'html.bmc-tv,html.bmc-tv body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}' +
+    // Jellyfin vergrößert die Grundschrift bei hohen Bildschirmen (min-height 1000px -> 27px) – auf dem TV wurde dadurch alles doppelt so groß wie am PC
+    'html.bmc-tv{font-size:93%!important}' +
     'html.bmc-tv :focus{outline:4px solid #38bdf8!important;outline-offset:3px;box-shadow:0 0 22px #38bdf8aa!important}' +
     'html.bmc-tv .card :focus,html.bmc-tv .cardImageContainer:focus{border-radius:10px}' +
     'html.bmc-tv .bmcTvBtn{position:fixed;left:14px;bottom:14px;z-index:900;width:44px;height:44px;border-radius:50%;border:2px solid #38bdf8;background:#0b3d5ccc;color:#fff;font-size:20px}' +
@@ -183,8 +187,8 @@
     var m = document.createElement('div'); m.id = 'bmcTvMenu'; var box = document.createElement('div'); m.appendChild(box);
     box.innerHTML = '<h2>📺 Fernseher-Einstellungen</h2>';
     function row(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = fn; box.appendChild(b); return b; }
-    var size = get('bmcTvSize') || 'gross', names = { gross: 'Groß', mittel: 'Mittel', klein: 'Klein' };
-    row('🔍 Anzeigegröße: ' + names[size], function () { var o = ['gross', 'mittel', 'klein']; set('bmcTvSize', o[(o.indexOf(size) + 1) % 3]); location.reload(); });
+    var size = get('bmcTvSize') || 'klein', names = { gross: 'Groß', mittel: 'Mittel', klein: 'Normal (wie PC)' };
+    row('🔍 Anzeigegröße: ' + names[size], function () { var o = ['klein', 'mittel', 'gross']; set('bmcTvSize', o[(o.indexOf(size) + 1) % 3]); location.reload(); });
     var band = get('bmcTvBand') !== '0';
     row('🎞️ Laufband auf der Startseite: ' + (band ? 'an' : 'aus'), function () { set('bmcTvBand', band ? '0' : '1'); location.reload(); });
     if (app && app.play) {

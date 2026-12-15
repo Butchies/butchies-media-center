@@ -1,3 +1,5 @@
+## 15.12.2026 – Butchies Media Center 4.1.1: TV-App passt sich an die Auflösung an wie der Browser am PC: 1920 Breite als Standard, Grundschrift nicht mehr doppelt so groß (Jellyfin-Regel für hohe Bildschirme und Android-Schriftvergrößerung abgeschaltet).
+
 ## 14.12.2026 – Butchies Media Center 4.1.0: Neuer Knopf „VLC“ auf der Detailseite (nur Android/Chromebook): öffnet die Originaldatei direkt in der VLC-App – spielt auch H.265, AC3 und DTS.
 
 ## 11.12.2026 – Butchies Media Center 4.0.9: „Kürzlich hinzugefügt in Filme ›“ öffnet die Filme-Bibliothek sortiert nach „Hinzugefügt am“ (neueste zuerst).
