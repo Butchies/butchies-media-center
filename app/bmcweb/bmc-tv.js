@@ -14,12 +14,12 @@
   root.classList.add('bmc-tv');
   var lay = get('layout');                              // normale Oberfläche wie am PC – nur als Vorgabe, Anzeigemodus bleibt wählbar
   if (!lay || lay === 'desktop') set('layout', 'desktop-legacy');   // 'desktop' gibt es in Jellyfin 12 nicht (Auswahl war leer)
-  var SIZES = { gross: 1280, mittel: 1600, klein: 1920 };
+  var SIZES = { gross: 1280, mittel: 1600, klein: 1920, uhd: 3840 };
   function native() {                                  // echte Auflösung des Fernsehers (Full HD 1920, 4K 3840)
     var w = Math.round(Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1));
     return Math.max(1280, Math.min(w || 1920, 3840));
   }
-  function width() { return SIZES[get('bmcTvSize')] || native(); }   // Standard: so viele Pixel, wie der Fernseher hat
+  function width() { return SIZES[get('bmcTvSize')] || SIZES.klein; }   // fest Full HD, außer beim Einrichten anders gewählt
   function viewport() {
     var m = document.querySelector('meta[name=viewport]');
     if (!m) { m = document.createElement('meta'); m.name = 'viewport'; (document.head || root).appendChild(m); }
@@ -219,13 +219,31 @@
 
   /* ---------- TV-Einstellungen (Menütaste der Fernbedienung oder ⚙ unten links) ---------- */
   function closeMenu() { var m = document.getElementById('bmcTvMenu'); if (m) m.remove(); }
+  /* Ersteinrichtung: nach dem Login einmal Auflösung erkennen und zur Auswahl anzeigen (Standard Full HD) */
+  function setup() {
+    closeMenu();
+    var nat = native(), m = document.createElement('div'); m.id = 'bmcTvMenu'; var box = document.createElement('div'); m.appendChild(box);
+    box.innerHTML = '<h2>📺 Auflösung einrichten</h2><div style="opacity:.8">Erkannt: ' + nat + ' Pixel Breite' + (nat >= 3000 ? ' (4K)' : nat >= 1900 ? ' (Full HD)' : '') + '</div>';
+    var cur = get('bmcTvSize') || 'klein', first = null;
+    [['klein', 'Full HD (1920) – empfohlen'], ['uhd', '4K (3840) – alles halb so groß'], ['mittel', 'Mittel (1600) – etwas größer'], ['gross', 'Groß (1280) – sehr groß']].forEach(function (o) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = (o[0] === cur ? '✔ ' : '') + o[1];
+      b.onclick = function () { set('bmcTvSize', o[0]); set('bmcTvSetup', '1'); location.reload(); };
+      box.appendChild(b); if (!first || o[0] === cur) first = b;
+    });
+    document.body.appendChild(m); setTimeout(function () { first && first.focus(); }, 50);
+  }
+  setInterval(function () {                              // einmalig nach dem Einloggen
+    if (get('bmcTvSetup') === '1' || document.getElementById('bmcTvMenu')) return;
+    try { if (window.ApiClient && ApiClient.getCurrentUserId() && !/login|selectserver|startup/i.test(location.hash)) setup(); } catch (e) {}
+  }, 1500);
+
   function menu() {
     if (document.getElementById('bmcTvMenu')) return closeMenu();
     var m = document.createElement('div'); m.id = 'bmcTvMenu'; var box = document.createElement('div'); m.appendChild(box);
     box.innerHTML = '<h2>📺 Fernseher-Einstellungen</h2>';
     function row(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = fn; box.appendChild(b); return b; }
-    var size = get('bmcTvSize') || 'auto', names = { auto: 'Auflösung des Fernsehers (' + native() + ')', gross: 'Groß (1280)', mittel: 'Mittel (1600)', klein: 'Full HD (1920)' };
-    row('🔍 Anzeigegröße: ' + names[size], function () { var o = ['auto', 'klein', 'mittel', 'gross']; set('bmcTvSize', o[(o.indexOf(size) + 1) % 4]); location.reload(); });
+    var size = get('bmcTvSize') || 'klein', names = { klein: 'Full HD (1920)', uhd: '4K (3840)', mittel: 'Mittel (1600)', gross: 'Groß (1280)' };
+    row('🔍 Anzeigegröße: ' + names[size], function () { closeMenu(); setup(); return; location.reload(); });
     var pn = { auto: 'Automatisch' + (window.bmcTvFps ? ' (' + window.bmcTvFps + ' Bilder/s, ' + (root.classList.contains('bmc-tv-lite') ? 'schlank' : 'alle Effekte') + ')' : ''), fast: 'Schnell (ohne Effekte)', nice: 'Schön (alle Effekte)' };
     row('⚡ Leistung: ' + pn[perfMode], function () { var o = ['auto', 'fast', 'nice']; set('bmcTvPerf', o[(o.indexOf(perfMode) + 1) % 3]); location.reload(); });
     var band = get('bmcTvBand') !== '0';
