@@ -144,8 +144,26 @@ public class PlayerActivity extends Activity {
         player.setMedia(media);
         media.release();
         player.play();
+        // Wächter: manche Fernseher melden beim Hardware-Decoder keinen Fehler, zeigen aber nur Schwarz (kein Bild).
+        // Läuft nach 10 s kein Bild bzw. keine Zeit weiter -> automatisch auf Software-Decoder umschalten.
+        final long startAt = position;
+        voutSeen = false;
+        handler.removeCallbacks(watchdog);
+        watchdog = () -> {
+            if (player == null || software || ended) return;
+            if (!voutSeen || (player.isPlaying() && player.getTime() <= startAt + 500)) {
+                software = true;
+                toast("Kein Bild mit Hardware-Decoder – schalte auf Software um");
+                player.stop();
+                start();
+            }
+        };
+        handler.postDelayed(watchdog, 10000);
         decoderButton.setText(software ? "Decoder: Software" : "Decoder: Auto");
     }
+
+    private boolean voutSeen;
+    private Runnable watchdog = () -> {};
 
     private void onPlayerEvent(MediaPlayer.Event e) {
         if (player == null) return;
@@ -157,6 +175,9 @@ public class PlayerActivity extends Activity {
                     ArrayList<String> subs = getIntent().getStringArrayListExtra(SUBTITLES);
                     if (subs != null) for (String s : subs) player.addSlave(IMedia.Slave.Type.Subtitle, Uri.parse(s), false);
                 }
+                break;
+            case MediaPlayer.Event.Vout:
+                if (e.getVoutCount() > 0) voutSeen = true;
                 break;
             case MediaPlayer.Event.Paused:
                 playButton.setText("Weiter");

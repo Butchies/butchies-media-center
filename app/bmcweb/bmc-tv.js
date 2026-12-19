@@ -250,7 +250,7 @@
     row('🎞️ Laufband auf der Startseite: ' + (band ? 'an' : 'aus'), function () { set('bmcTvBand', band ? '0' : '1'); location.reload(); });
     if (app && app.play) {
       var own = get('bmcTvPlayer') !== '0';
-      row('▶ Player: ' + (own ? 'Geräte-Player (Videochip)' : 'Web-Player'), function () { set('bmcTvPlayer', own ? '0' : '1'); closeMenu(); menu(); });
+      row('▶ Player: ' + (own ? 'Geräte-Player (Videochip)' : 'Web-Player (mit Check, sonst Geräte-Player)'), function () { set('bmcTvPlayer', own ? '0' : '1'); closeMenu(); menu(); });
     }
     row('✖ Schließen', closeMenu);
     document.body.appendChild(m);
@@ -280,12 +280,24 @@
   var passing = false, starting = false, last = null;
   function api() { return window.ApiClient; }
   function server() { return String(api().serverAddress()).replace(/\/+$/, ''); }
-  function playNative(id, resume, sourceId, fallback) {
+  /* System-Check: kann der Web-Player (Browser der App) die Datei direkt abspielen? */
+  function webCan(ms) {
+    var v = document.createElement('video'), st = (ms && ms.MediaStreams) || [];
+    var vid = st.filter(function (s) { return s.Type === 'Video'; })[0], aud = st.filter(function (s) { return s.Type === 'Audio'; })[0];
+    var vc = vid && String(vid.Codec || '').toLowerCase(), ac = aud && String(aud.Codec || '').toLowerCase();
+    var VT = { h264: 'avc1.640028', avc: 'avc1.640028', hevc: 'hvc1.1.6.L120.90', h265: 'hvc1.1.6.L120.90', vp9: 'vp09.00.40.08', av1: 'av01.0.08M.08' };
+    var AT = { aac: 'mp4a.40.2', mp3: 'mp4a.69', ac3: 'ac-3', eac3: 'ec-3', opus: 'opus', flac: 'flac' };
+    if (vc && !(VT[vc] && v.canPlayType('video/mp4; codecs="' + VT[vc] + '"'))) return false;
+    if (ac && !(AT[ac] && v.canPlayType('audio/mp4; codecs="' + AT[ac] + '"'))) return false;   // DTS, TrueHD … kann der Browser nie
+    return true;
+  }
+  function playNative(id, resume, sourceId, fallback, check) {
     starting = true;
     api().getItem(api().getCurrentUserId(), id).then(function (item) {
       var list = (item && item.MediaSources) || [];
       if (!item || item.MediaType !== 'Video' || !list.length) { starting = false; fallback(); return; }
       var ms = list.filter(function (m) { return m.Id === sourceId; })[0] || list[0];
+      if (check && webCan(ms)) { starting = false; fallback(); return; }   // Web-Player gewählt und Datei passt -> Web-Player
       var key = '&api_key=' + encodeURIComponent(api().accessToken());
       var url = server() + '/Videos/' + item.Id + '/stream?static=true&MediaSourceId=' + encodeURIComponent(ms.Id) + key;
       var subs = (ms.MediaStreams || []).filter(function (s) { return s.Type === 'Subtitle' && s.IsExternal; }).map(function (s) {
@@ -299,7 +311,8 @@
     }).catch(function () { starting = false; fallback(); });
   }
   document.addEventListener('click', function (e) {
-    if (passing || get('bmcTvPlayer') === '0' || !api() || !api().accessToken || !api().accessToken()) return;
+    if (passing || !api() || !api().accessToken || !api().accessToken()) return;
+    var web = get('bmcTvPlayer') === '0';               // Web-Player gewählt: nur nehmen, wenn das Gerät die Datei kann
     var t = e.target.closest && e.target.closest('.btnPlay,.btnResume,.btnReplay,[data-action="play"],[data-action="resume"]');
     if (!t) return;
     var id = null, resume = false, source = null, page = t.closest('#itemDetailPage');
@@ -315,16 +328,16 @@
     if (!id) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (starting) return;
-    playNative(id, resume, source, function () { passing = true; t.click(); passing = false; });
+    playNative(id, resume, source, function () { passing = true; t.click(); passing = false; }, web);
   }, true);
   window.bmcBandPlay = function (e) {                   // „Abspielen“ im Laufband der Startseite
-    if (passing || get('bmcTvPlayer') === '0') return;
+    if (passing) return;
     var t = e.target.closest && e.target.closest('.btn-play');
     var info = t && t.parentNode.querySelector('.btn-info');
     var m = info && /[?&]id=([0-9a-f-]{32,36})/i.exec(info.getAttribute('href') || '');
     if (!m) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (!starting) playNative(m[1], true, null, function () { passing = true; t.click(); passing = false; });
+    if (!starting) playNative(m[1], true, null, function () { passing = true; t.click(); passing = false; }, get('bmcTvPlayer') === '0');
   };
   /* Rückkehr aus dem Geräte-Player: Position speichern („Weiterschauen“) und Seite auffrischen */
   window.bmcNativeDone = function (item, ms) {
