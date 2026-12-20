@@ -287,6 +287,13 @@
     var vc = vid && String(vid.Codec || '').toLowerCase(), ac = aud && String(aud.Codec || '').toLowerCase();
     var VT = { h264: 'avc1.640028', avc: 'avc1.640028', hevc: 'hvc1.1.6.L120.90', h265: 'hvc1.1.6.L120.90', vp9: 'vp09.00.40.08', av1: 'av01.0.08M.08' };
     var AT = { aac: 'mp4a.40.2', mp3: 'mp4a.69', ac3: 'ac-3', eac3: 'ec-3', opus: 'opus', flac: 'flac' };
+    if (!vc || !ac) {                                   // Technikdaten noch nicht gelesen -> am Dateinamen erkennen
+      var n = String((ms && (ms.Path || ms.Name)) || '').toLowerCase();
+      if (!vc && /x265|h\.?265|hevc/.test(n)) vc = 'hevc';
+      if (!ac && /\bdts|truehd|atmos/.test(n)) ac = 'dts';
+      if (!ac && /e-?ac-?3|ddp|dd\+/.test(n)) ac = 'eac3';
+      if (!ac && /\bac-?3\b|\bdd5/.test(n)) ac = 'ac3';
+    }
     if (vc && !(VT[vc] && v.canPlayType('video/mp4; codecs="' + VT[vc] + '"'))) return false;
     if (ac && !(AT[ac] && v.canPlayType('audio/mp4; codecs="' + AT[ac] + '"'))) return false;   // DTS, TrueHD … kann der Browser nie
     return true;
@@ -330,14 +337,18 @@
     if (starting) return;
     playNative(id, resume, source, function () { passing = true; t.click(); passing = false; }, web);
   }, true);
+  var bandPass = false;
   window.bmcBandPlay = function (e) {                   // „Abspielen“ im Laufband der Startseite
-    if (passing) return;
+    if (passing || bandPass) return;
     var t = e.target.closest && e.target.closest('.btn-play');
     var info = t && t.parentNode.querySelector('.btn-info');
     var m = info && /[?&]id=([0-9a-f-]{32,36})/i.exec(info.getAttribute('href') || '');
     if (!m) return;
     e.preventDefault(); e.stopImmediatePropagation();
-    if (!starting) playNative(m[1], true, null, function () { passing = true; t.click(); passing = false; }, get('bmcTvPlayer') === '0');
+    if (starting) return;
+    // Bei Folgen zeigt der Info-Link auf die SERIE – dann nicht selbst starten, sondern das Laufband normal klicken lassen:
+    // es klickt die Karte der Folge auf der Startseite an, und die fängt der Klick-Wächter oben ab (Geräte-Player).
+    playNative(m[1], true, null, function () { bandPass = true; try { t.click(); } finally { bandPass = false; } }, get('bmcTvPlayer') === '0');
   };
   /* Rückkehr aus dem Geräte-Player: Position speichern („Weiterschauen“) und Seite auffrischen */
   window.bmcNativeDone = function (item, ms) {
