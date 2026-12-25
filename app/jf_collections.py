@@ -16,6 +16,7 @@ M = None     # jf_meta
 _lock = threading.Lock()
 _mem = {'at': 0, 'data': None}
 _wake = threading.Event()
+PROG = {'running': False, 'done': 0, 'total': 0, 'phase': ''}   # Fortschritt für die Admin-Seite
 MIN_MOVIES = 2          # ab 2 vorhandenen Filmen einer Reihe
 
 
@@ -121,8 +122,9 @@ def rescan():
         for info in d['c'].values():
             info.pop('parts', None)                            # Filmlisten (für „Fehlt“) neu holen
         _store(d)
-    _wake.set()
     films = sum(1 for _ in _movies(A.catalog()))
+    PROG.update(running=True, done=0, total=films, phase='startet')
+    _wake.set()
     return {'ok': True, 'Movies': films, 'Collections': len(d['c'])}
 
 
@@ -199,6 +201,15 @@ def _run_once():
     todo = [tid for tid, _ in _movies(cat) if tid not in d['m']]
     new = 0
     again = 0
+    lists = [cid for cid, info in d['c'].items() if 'parts' not in info]
+    PROG.update(running=True, done=0, total=len(todo) + len(lists), phase='Filme prüfen')
+    try:
+        return _run_body(cat, d, todo, new, again)
+    finally:
+        PROG.update(running=False, phase='fertig')
+
+
+def _run_body(cat, d, todo, new, again):
     lang = M.settings()['Language']
     for i, tid in enumerate(todo):
         try:
@@ -206,6 +217,7 @@ def _run_once():
         except M.TmdbError as e:
             print('BMC Sammlungen:', e, flush=True)
             break
+        PROG['done'] += 1
         bc = r.get('belongs_to_collection') or {}
         cid = str(bc.get('id') or '')
         d['m'][tid] = int(cid) if cid else 0
@@ -230,7 +242,10 @@ def _run_once():
         time.sleep(0.3)
     # ältere Sammlungen kennen ihre Filmliste noch nicht -> einmal nachholen (für die grauen „fehlt“-Cover)
     for cid, info in d['c'].items():
-        if 'parts' in info or not _used(cat, d, cid):
+        if 'parts' in info:
+            continue
+        PROG['done'] += 1; PROG['phase'] = 'Filmlisten holen'
+        if not _used(cat, d, cid):
             continue
         try:
             c = M.tmdb('/collection/%s' % cid, language=lang) or {}

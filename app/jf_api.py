@@ -608,6 +608,69 @@ def dup_delete(h, d):
     return J(h, {'ok': True})
 
 
+TRASH_NAMES = {'.recycle', '#recycle', '.recycle.bin', '$recycle.bin', '.@__recycle', '@recycle', '.trashes', 'recycle bin'}
+
+
+def _trash_dirs():
+    """Papierkorb-Ordner im Medienordner (WD-/Samba-Papierkorb „.recycle“, Windows „$RECYCLE.BIN“, „.Trash-1000“ …), bis 3 Ebenen tief."""
+    root = S.MEDIA.resolve(); out = []
+    def walk(d, depth):
+        try:
+            entries = list(os.scandir(d))
+        except OSError:
+            return
+        for e in entries:
+            if not e.is_dir(follow_symlinks=False):
+                continue
+            n = e.name.lower()
+            if n in TRASH_NAMES or n.startswith('.trash-') or n == '.trash':
+                out.append(Path(e.path))
+            elif depth < 3 and not n.startswith('.'):
+                walk(e.path, depth + 1)
+    walk(root, 0)
+    return out
+
+
+def trash_info():
+    res = []
+    for d in _trash_dirs():
+        size = files = 0
+        for base, _dirs, fs in os.walk(d):
+            for f in fs:
+                try:
+                    size += os.lstat(os.path.join(base, f)).st_size; files += 1
+                except OSError:
+                    pass
+        res.append({'Path': show_path(str(d)), 'Bytes': size, 'Files': files})
+    return {'Bins': res, 'Bytes': sum(x['Bytes'] for x in res), 'Files': sum(x['Files'] for x in res)}
+
+
+def trash_empty():
+    """Inhalt aller Papierkörbe endgültig löschen (der Ordner selbst bleibt, die Freigabe braucht ihn)."""
+    import shutil
+    root = S.MEDIA.resolve(); gone = 0; freed = 0
+    for d in _trash_dirs():
+        if root not in d.resolve().parents:
+            continue
+        for e in list(os.scandir(d)):
+            p = Path(e.path)
+            try:
+                if e.is_dir(follow_symlinks=False):
+                    for base, _ds, fs in os.walk(p):
+                        for f in fs:
+                            try:
+                                freed += os.lstat(os.path.join(base, f)).st_size; gone += 1
+                            except OSError:
+                                pass
+                    shutil.rmtree(p, ignore_errors=True)
+                else:
+                    freed += e.stat(follow_symlinks=False).st_size; gone += 1; p.unlink()
+            except OSError:
+                pass
+    print('BMC Papierkorb geleert: %d Dateien, %.1f GB' % (gone, freed / 1073741824), flush=True)
+    return {'ok': True, 'Files': gone, 'Bytes': freed}
+
+
 def pick_version(o, msid):
     """Hat der Player eine andere Version desselben Films gewählt (MediaSourceId), diese Datei nehmen."""
     w = norm_id(msid or '')
@@ -1876,6 +1939,13 @@ def plugin_route(h, method, p):
             return J(h, jf_collections.rescan())
         if act == 'dupes' and method == 'POST':           # doppelte Filme auflisten
             return J(h, duplicates())
+        if act == 'trash' and method == 'POST':           # Papierkörbe im Medienordner anzeigen
+            return J(h, trash_info())
+        if act == 'trashempty' and method == 'POST':      # Papierkörbe endgültig leeren
+            return J(h, trash_empty())
+        if act == 'progress' and method == 'POST':        # Fortschritt: Bibliothek einlesen + Sammlungen
+            import jf_collections
+            return J(h, {'Scanning': S.scan_lock.locked(), 'Collections': dict(jf_collections.PROG)})
         if act == 'dupdelete' and method == 'POST':       # eine doppelte Datei löschen
             return dup_delete(h, body_json(h))
         return h.send(404, b'', 'text/plain', {})

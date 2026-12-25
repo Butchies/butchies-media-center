@@ -61,6 +61,11 @@
           Die beste Datei (höchste Auflösung) ist mit ★ markiert. Löschen entfernt die Datei <b>endgültig</b> vom NAS – samt ihren eigenen Bildern (z. B. „Film - 720p-poster.jpg“). Ordner-Bilder wie poster.jpg bleiben für die andere Version.</div>
         <button is="emby-button" type="button" id="bmcDupLoad" class="raised block"><span>Doppelte Filme suchen</span></button>
         <div id="bmcDupList" class="verticalSection"></div>
+        <h2 style="margin-top:2em">Papierkorb</h2>
+        <div class="fieldDescription">Löschen über diese Seite ist immer <b>endgültig</b> (kein Papierkorb). Dateien, die du vorher z. B. über Windows
+          gelöscht hast, liegen aber oft noch im Papierkorb der NAS-Freigabe (Ordner „.recycle“ o. ä.) und belegen weiter Platz.</div>
+        <button is="emby-button" type="button" id="bmcTrashLoad" class="raised block"><span>Papierkorb prüfen</span></button>
+        <div id="bmcTrash" class="verticalSection"></div>
       </form>
     </div>
   </div>
@@ -153,36 +158,112 @@
       ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Plugins/' + ID + '/Refresh') })
         .then(function () { msg('Neuer Abgleich gestartet.'); load(); });
     });
+    /* ---------- Fortschrittsbalken ---------- */
+    function bar(el, pct, text, ok) {
+      el.innerHTML = '<div style="margin:.6em 0"><div style="height:.7em;border-radius:.35em;background:rgba(255,255,255,.12);overflow:hidden">' +
+        '<div style="height:100%;width:' + (pct == null ? 100 : Math.max(3, Math.min(100, pct))) + '%;background:' + (ok ? '#2e9e4f' : '#00a4dc') + ';' +
+        (pct == null ? 'animation:bmcPulse 1.2s ease-in-out infinite;' : 'transition:width .4s;') + '"></div></div>' +
+        '<div style="margin-top:.35em;opacity:.9">' + text + '</div></div>';
+    }
+    if (!document.getElementById('bmcPulseCss')) { var st = document.createElement('style'); st.id = 'bmcPulseCss';
+      st.textContent = '@keyframes bmcPulse{0%,100%{opacity:.35}50%{opacity:1}}'; document.head.appendChild(st); }
+    function post(act, data) {
+      return ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Plugins/' + ID + '/' + act), dataType: 'json',
+        data: data ? JSON.stringify(data) : undefined, contentType: data ? 'application/json' : undefined });
+    }
+    function prog() { return post('progress'); }
+
+    /* ---------- Sammlungen neu einlesen ---------- */
+    var collBox = document.createElement('div'); $('#bmcCollScan').parentNode.insertBefore(collBox, $('#bmcCollScan').nextSibling);
+    function collWatch(started) {
+      prog().then(function (p) {
+        var c = p.Collections || {};
+        if (c.running) {
+          var pct = c.total ? Math.round(100 * c.done / c.total) : null;
+          bar(collBox, pct, 'Sammlungen: ' + (c.phase || 'läuft') + (c.total ? ' – ' + c.done + ' von ' + c.total + ' (' + pct + ' %)' : ' …'));
+          setTimeout(function () { collWatch(true); }, 1500);
+        } else if (started) {
+          bar(collBox, 100, '✔ Sammlungen fertig eingelesen. Unter „Sammlungen“ nachsehen.', true);
+        }
+      }, function () { if (started) setTimeout(function () { collWatch(true); }, 3000); });
+    }
     $('#bmcCollScan').addEventListener('click', function () {
-      ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Plugins/' + ID + '/collections'), dataType: 'json' })
-        .then(function (r) { msg('Sammlungen werden neu eingelesen (' + (r.Movies || 0) + ' Filme). Das dauert ein paar Minuten – danach unter „Sammlungen“ nachsehen.'); },
-              function () { msg('Konnte nicht gestartet werden.'); });
+      bar(collBox, null, 'Wird gestartet …');
+      post('collections').then(function () { setTimeout(function () { collWatch(true); }, 800); },
+                               function () { collBox.innerHTML = '<p>Konnte nicht gestartet werden.</p>'; });
     });
+    collWatch(false);
+
+    /* ---------- Doppelte Filme ---------- */
     function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
     function gb(b) { return b ? (b / 1073741824).toFixed(2).replace('.', ',') + ' GB' : '?'; }
+    var dupState = document.createElement('div'); $('#bmcDupList').parentNode.insertBefore(dupState, $('#bmcDupList'));
+    function render(r) {
+      var box = $('#bmcDupList');
+      if (!r.Count) { box.innerHTML = '<p>✔ Keine doppelten Filme gefunden.</p>'; return; }
+      box.innerHTML = '<p><b>' + r.Count + '</b> Filme sind mehrfach vorhanden:</p>' + r.Groups.map(function (g) {
+        return '<div class="bmcDupGroup" style="margin:.8em 0;padding:.6em .8em;border-radius:.5em;background:rgba(255,255,255,.05)"><b>' + esc(g.Name) + (g.Year ? ' (' + g.Year + ')' : '') + '</b>' +
+          g.Files.map(function (f) {
+            return '<div class="bmcDupRow" style="display:flex;gap:.8em;align-items:center;margin-top:.4em;flex-wrap:wrap"><span style="flex:1;min-width:16em;word-break:break-all;opacity:.85">' +
+              (f.Keep ? '★ ' : '') + esc(f.Path) + '</span><span>' + (f.Height ? f.Height + 'p ' : '') + esc(f.Codec) + ' · ' + gb(f.Bytes) + '</span>' +
+              '<button is="emby-button" type="button" class="raised bmcDupDel" data-id="' + f.Id + '" data-path="' + esc(f.Path) + '" style="background:#8b1e1e;color:#fff;margin:0"><span>Löschen</span></button></div>';
+          }).join('') + '</div>';
+      }).join('');
+    }
     function dupLoad() {
-      var box = $('#bmcDupList'); box.innerHTML = '<p>Suche …</p>';
-      ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Plugins/' + ID + '/dupes'), dataType: 'json' }).then(function (r) {
-        if (!r.Count) { box.innerHTML = '<p>Keine doppelten Filme gefunden. 👍</p>'; return; }
-        box.innerHTML = '<p><b>' + r.Count + '</b> Filme sind mehrfach vorhanden:</p>' + r.Groups.map(function (g) {
-          return '<div style="margin:.8em 0;padding:.6em .8em;border-radius:.5em;background:rgba(255,255,255,.05)"><b>' + esc(g.Name) + (g.Year ? ' (' + g.Year + ')' : '') + '</b>' +
-            g.Files.map(function (f) {
-              return '<div style="display:flex;gap:.8em;align-items:center;margin-top:.4em;flex-wrap:wrap"><span style="flex:1;min-width:16em;word-break:break-all;opacity:.85">' +
-                (f.Keep ? '★ ' : '') + esc(f.Path) + '</span><span>' + (f.Height ? f.Height + 'p ' : '') + esc(f.Codec) + ' · ' + gb(f.Bytes) + '</span>' +
-                '<button is="emby-button" type="button" class="raised bmcDupDel" data-id="' + f.Id + '" data-path="' + esc(f.Path) + '" style="background:#8b1e1e;color:#fff;margin:0"><span>Löschen</span></button></div>';
-            }).join('') + '</div>';
-        }).join('');
-      }, function () { box.innerHTML = '<p>Liste konnte nicht geladen werden.</p>'; });
+      bar(dupState, null, 'Suche doppelte Filme …');
+      prog().then(function (p) {
+        if (p.Scanning) { bar(dupState, null, 'Bibliothek wird gerade eingelesen – Liste kommt, sobald das fertig ist …'); setTimeout(dupLoad, 2000); return; }
+        post('dupes').then(function (r) { bar(dupState, 100, '✔ Suche fertig – ' + (r.Count || 0) + ' doppelte Filme.', true); render(r); },
+                           function () { dupState.innerHTML = '<p>Liste konnte nicht geladen werden.</p>'; });
+      });
     }
     $('#bmcDupLoad').addEventListener('click', dupLoad);
     $('#bmcDupList').addEventListener('click', function (e) {
       var b = e.target.closest('.bmcDupDel'); if (!b) return;
-      if (!window.confirm('Diese Datei endgültig vom NAS löschen?\n\n' + b.getAttribute('data-path'))) return;
-      b.disabled = true;
-      ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Plugins/' + ID + '/dupdelete'), data: JSON.stringify({ Id: b.getAttribute('data-id') }), contentType: 'application/json', dataType: 'json' })
-        .then(function () { msg('Gelöscht. Die Bibliothek wird neu eingelesen.'); setTimeout(dupLoad, 4000); },
-              function (x) { b.disabled = false; msg('Löschen fehlgeschlagen.'); });
+      if (!window.confirm('Diese Datei endgültig vom NAS löschen (samt ihren eigenen Bildern)?\n\n' + b.getAttribute('data-path'))) return;
+      var row = b.closest('.bmcDupRow'), grp = b.closest('.bmcDupGroup');
+      [].forEach.call(grp.querySelectorAll('.bmcDupDel'), function (x) { x.disabled = true; });
+      var st = document.createElement('div'); row.appendChild(st); st.style.flexBasis = '100%';
+      bar(st, null, 'Wird gelöscht …');
+      post('dupdelete', { Id: b.getAttribute('data-id') }).then(function () {
+        bar(st, 100, '✔ Erfolgreich gelöscht.', true);
+        setTimeout(function () {
+          row.style.transition = 'opacity .4s'; row.style.opacity = '0';
+          setTimeout(function () {
+            row.remove();
+            if (grp.querySelectorAll('.bmcDupRow').length < 2) { grp.style.transition = 'opacity .4s'; grp.style.opacity = '0'; setTimeout(function () { grp.remove(); }, 400); }
+            else [].forEach.call(grp.querySelectorAll('.bmcDupDel'), function (x) { x.disabled = false; });
+          }, 400);
+        }, 1200);
+        (function scanWatch() {        // Bibliothek wird nach dem Löschen neu eingelesen
+          prog().then(function (p) {
+            if (p.Scanning) { bar(dupState, null, 'Bibliothek wird nach dem Löschen neu eingelesen …'); setTimeout(scanWatch, 1500); }
+            else bar(dupState, 100, '✔ Bibliothek aktuell.', true);
+          });
+        })();
+      }, function (x) {
+        var t = 'Löschen fehlgeschlagen.'; try { t = JSON.parse(x.responseText).error || t; } catch (e2) {}
+        bar(st, 100, '✖ ' + esc(t)); [].forEach.call(grp.querySelectorAll('.bmcDupDel'), function (y) { y.disabled = false; });
+      });
     });
+    /* ---------- Papierkorb ---------- */
+    function trashLoad() {
+      var box = $('#bmcTrash'); bar(box, null, 'Suche Papierkörbe …');
+      post('trash').then(function (r) {
+        if (!r.Files) { bar(box, 100, '✔ Papierkorb ist leer' + (r.Bins.length ? '' : ' (kein Papierkorb-Ordner im Medienordner gefunden)') + '.', true); return; }
+        box.innerHTML = '<p><b>' + r.Files + '</b> Dateien, zusammen <b>' + gb(r.Bytes) + '</b>:</p>' +
+          r.Bins.map(function (b) { return '<div style="opacity:.85">' + esc(b.Path) + ' – ' + b.Files + ' Dateien, ' + gb(b.Bytes) + '</div>'; }).join('') +
+          '<button is="emby-button" type="button" id="bmcTrashEmpty" class="raised block" style="background:#8b1e1e;color:#fff;margin-top:.8em"><span>Papierkorb endgültig leeren</span></button>';
+        $('#bmcTrashEmpty').addEventListener('click', function () {
+          if (!window.confirm('Alle ' + r.Files + ' Dateien (' + gb(r.Bytes) + ') im Papierkorb endgültig löschen?')) return;
+          bar(box, null, 'Wird endgültig gelöscht …');
+          post('trashempty').then(function (x) { bar(box, 100, '✔ Erfolgreich geleert: ' + x.Files + ' Dateien, ' + gb(x.Bytes) + ' frei.', true); },
+                                  function () { bar(box, 100, '✖ Leeren fehlgeschlagen.'); });
+        });
+      }, function () { box.innerHTML = '<p>Konnte nicht geprüft werden.</p>'; });
+    }
+    $('#bmcTrashLoad').addEventListener('click', trashLoad);
     if (page.classList.contains('page') && document.contains(page)) load();
   })();
   </script>

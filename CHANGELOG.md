@@ -1,3 +1,5 @@
+## 25.12.2026 – Butchies Media Center 4.2.2 (Admin, TMDb-Metadaten-Seite): Fortschrittsbalken überall – Suche doppelter Filme, Löschen („✔ Erfolgreich gelöscht“, Zeile verschwindet sofort), Neu-Einlesen der Bibliothek danach, „Sammlungen neu einlesen“ mit x von y und %. Neu: „Papierkorb prüfen“ / „Papierkorb endgültig leeren“ (.recycle, $RECYCLE.BIN, .Trash-… im Medienordner). Löschen über die Seite war und ist endgültig.
+
 ## 25.12.2026 – Butchies Media Center 4.2.1: Doppelte Filme löschen nimmt die Bilder dieser Datei mit (Poster, Hintergrund, Logo … mit gleichem Dateinamen). Ordner-Bilder (poster.jpg, fanart.jpg) bleiben für die verbleibende Version.
 
 ## 25.12.2026 – Butchies Media Center 4.2.0 (nur Administrator, Dashboard → Plugins → TMDb-Metadaten): Knopf „Sammlungen neu einlesen“; Sammlungen schon ab 2 Filmen (vorher 3), Filme ohne Reihe werden nach 30 Tagen erneut geprüft. Neu: „Doppelte Filme suchen“ – Liste aller mehrfach vorhandenen Filme mit Pfad, Auflösung, Codec, Größe; beste Datei mit ★; einzelne Dateien nach Rückfrage endgültig löschen.
