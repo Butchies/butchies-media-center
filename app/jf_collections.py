@@ -16,7 +16,7 @@ M = None     # jf_meta
 _lock = threading.Lock()
 _mem = {'at': 0, 'data': None}
 _wake = threading.Event()
-MIN_MOVIES = 3
+MIN_MOVIES = 2          # ab 2 vorhandenen Filmen einer Reihe
 
 
 def setup(server_module, api_module, meta_module):
@@ -113,6 +113,19 @@ def add(cat, items, view):
     return n
 
 
+def rescan():
+    """„Sammlungen neu einlesen“ (Administrator): Filme ohne Sammlung und alle Filmlisten noch einmal bei TMDb nachfragen."""
+    with _lock:
+        d = json.loads(json.dumps(_load()))
+        d['m'] = {k: v for k, v in d['m'].items() if v}       # „gehört zu keiner Reihe“ vergessen -> neu prüfen
+        for info in d['c'].values():
+            info.pop('parts', None)                            # Filmlisten (für „Fehlt“) neu holen
+        _store(d)
+    _wake.set()
+    films = sum(1 for _ in _movies(A.catalog()))
+    return {'ok': True, 'Movies': films, 'Collections': len(d['c'])}
+
+
 def wake():
     _wake.set()
 
@@ -180,6 +193,9 @@ def _run_once():
     cat = A.catalog()
     with _lock:
         d = json.loads(json.dumps(_load()))
+    old = time.time() - 30 * 86400            # „keine Reihe“ nach 30 Tagen noch einmal prüfen (TMDb ergänzt Reihen später)
+    for tid in [t for t, v in d['m'].items() if not v and (d.get('z') or {}).get(t, 0) < old]:
+        d['m'].pop(tid, None)
     todo = [tid for tid, _ in _movies(cat) if tid not in d['m']]
     new = 0
     again = 0
@@ -193,6 +209,8 @@ def _run_once():
         bc = r.get('belongs_to_collection') or {}
         cid = str(bc.get('id') or '')
         d['m'][tid] = int(cid) if cid else 0
+        if not cid:
+            d.setdefault('z', {})[tid] = int(time.time())
         if cid and cid not in d['c']:
             try:
                 c = M.tmdb('/collection/%s' % cid, language=lang) or {}

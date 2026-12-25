@@ -1,3 +1,5 @@
+## 25.12.2026 – Butchies Media Center 4.2.0 (nur Administrator, Dashboard → Plugins → TMDb-Metadaten): Knopf „Sammlungen neu einlesen“; Sammlungen schon ab 2 Filmen (vorher 3), Filme ohne Reihe werden nach 30 Tagen erneut geprüft. Neu: „Doppelte Filme suchen“ – Liste aller mehrfach vorhandenen Filme mit Pfad, Auflösung, Codec, Größe; beste Datei mit ★; einzelne Dateien nach Rückfrage endgültig löschen.
+
 ## 25.12.2026 – Butchies Media Center 4.1.9: Angemeldet bleiben – zweite Reserve: Der Server erkennt das Gerät an Adresse + Browser-Kennung (im Heimnetz jedes Gerät, von unterwegs nur Echo Show/Silk) und stellt die Anmeldung wieder her, auch wenn der Browser Seitenspeicher UND Cookies gelöscht hat. Nach „Abmelden“ wird der Eintrag gelöscht.
 
 ## 25.12.2026 – Butchies Media Center 4.1.8: Echo Show: Wischen ruhiger – Kartenreihen ohne Schnapp-Punkte und weiches Scrollen, seitliches Wischen schiebt die Seite nicht mehr mit hoch/runter (overscroll-behavior), keine Hover-Vergrößerung beim Antippen.

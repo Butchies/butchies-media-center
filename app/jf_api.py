@@ -557,6 +557,43 @@ def _merge_versions(items):
             a['dup_of'] = g[0]['jid']
 
 
+def duplicates():
+    """Doppelte Filme (gleiche TMDb-Nummer bzw. gleicher Titel + Jahr): Haupteintrag + weitere Dateien."""
+    cat = catalog(); out = []
+    for o in cat['items'].values():
+        if o.get('type') != 'Movie' or not o.get('alts'):
+            continue
+        def info(x, keep):
+            return {'Id': x['jid'], 'Path': show_path(x['path']), 'Bytes': x.get('bytes') or 0,
+                    'Height': x.get('height') or 0, 'Codec': (next((st.get('codec') for st in (x.get('streams') or []) if st.get('type') == 'Video'), '') or '').upper(), 'Keep': keep}
+        out.append({'Name': o['name'], 'Year': o.get('year'), 'Files': [info(o, True)] + [info(a, False) for a in o['alts']]})
+    out.sort(key=lambda g: (g['Name'] or '').lower())
+    return {'Groups': out, 'Count': len(out)}
+
+
+def dup_delete(h, d):
+    """Löscht genau EINE Videodatei eines doppelten Films – nur auf ausdrücklichen Klick des Administrators,
+    nur Dateien im Medienordner, nur wenn es vom selben Film noch eine andere Datei gibt."""
+    iid = norm_id(str(d.get('Id') or ''))
+    cat = catalog(); o = cat['items'].get(iid)
+    if not o or o.get('type') != 'Movie' or o.get('folder'):
+        return J(h, {'error': 'Nicht gefunden.'}, 404)
+    main = cat['items'].get(o.get('dup_of')) if o.get('dup_of') else o
+    if not main or not (main.get('alts') or o.get('dup_of')):
+        return J(h, {'error': 'Dieser Film ist nicht doppelt – es wird nichts gelöscht.'}, 400)
+    f = Path(o['path']).resolve(); root = S.MEDIA.resolve()
+    if root not in f.parents or not f.is_file():
+        return J(h, {'error': 'Datei liegt nicht im Medienordner.'}, 400)
+    try:
+        f.unlink()
+    except OSError as e:
+        return J(h, {'error': 'Löschen fehlgeschlagen: %s' % e.strerror}, 500)
+    print('BMC Doppelte: gelöscht', show_path(str(f)), flush=True)
+    if S.scan_lock.acquire(blocking=False):
+        threading.Thread(target=lambda: (S.run_scan('manual', lock_held=True), invalidate()), daemon=True).start()
+    return J(h, {'ok': True})
+
+
 def pick_version(o, msid):
     """Hat der Player eine andere Version desselben Films gewählt (MediaSourceId), diese Datei nehmen."""
     w = norm_id(msid or '')
@@ -1819,6 +1856,14 @@ def plugin_route(h, method, p):
             with S.sqlite_session(S.DATA / 'library.sqlite') as c:
                 c.execute("UPDATE jf_meta SET tmdb_status='off'")
             jf_meta.wake(); return none(h)
+        # --- nur Administrator (POST ist oben schon auf Admin geprüft) ---
+        if act == 'collections' and method == 'POST':     # Sammlungen neu einlesen
+            import jf_collections
+            return J(h, jf_collections.rescan())
+        if act == 'dupes' and method == 'POST':           # doppelte Filme auflisten
+            return J(h, duplicates())
+        if act == 'dupdelete' and method == 'POST':       # eine doppelte Datei löschen
+            return dup_delete(h, body_json(h))
         return h.send(404, b'', 'text/plain', {})
     if m and norm_id(m.group(1)) in switch_pages():
         key = switch_pages()[norm_id(m.group(1))][1]

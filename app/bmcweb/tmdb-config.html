@@ -29,7 +29,7 @@
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
           <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbColl" /><span>Film-Sammlungen automatisch anlegen</span></label>
-          <div class="fieldDescription checkboxFieldDescription">Filme einer Reihe (z. B. „Hotel Transsilvanien“) erscheinen zusammen unter „Sammlungen“, sobald mindestens 2 davon da sind. Deine eigenen Sammlungen bleiben unverändert.</div>
+          <div class="fieldDescription checkboxFieldDescription">Filme einer Reihe (z. B. „Hotel Transsilvanien“) erscheinen zusammen unter „Sammlungen“, sobald mindestens 2 davon da sind. Fehlende Filme der Reihe werden dort grau mit „Fehlt“ angezeigt. Deine eigenen Sammlungen bleiben unverändert.</div>
         </div>
         <div class="checkboxContainer checkboxContainer-withDescription">
           <label><input is="emby-checkbox" type="checkbox" id="bmcTmdbPeopleEn" /><span>Schauspieler-Infos auf Englisch, wenn es keine deutschen gibt</span></label>
@@ -52,6 +52,15 @@
         <div class="verticalSection" id="bmcTmdbOverview"></div>
         <button is="emby-button" type="submit" class="raised button-submit block"><span>Speichern</span></button>
         <button is="emby-button" type="button" id="bmcTmdbAgain" class="raised block"><span>Alle Filme und Serien neu abgleichen</span></button>
+        <h2 style="margin-top:2em">Sammlungen</h2>
+        <div class="fieldDescription">Fragt für alle Filme noch einmal bei TMDb nach, zu welcher Reihe sie gehören, und holt die Filmlisten neu
+          (für die grauen „Fehlt“-Cover). Läuft im Hintergrund, kann je nach Menge einige Minuten dauern.</div>
+        <button is="emby-button" type="button" id="bmcCollScan" class="raised block"><span>Sammlungen neu einlesen</span></button>
+        <h2 style="margin-top:2em">Doppelte Filme</h2>
+        <div class="fieldDescription">Filme, die mehrfach vorhanden sind (gleiche TMDb-Nummer oder gleicher Titel und Jahr).
+          Die beste Datei (höchste Auflösung) ist mit ★ markiert. Löschen entfernt die Datei <b>endgültig</b> vom NAS.</div>
+        <button is="emby-button" type="button" id="bmcDupLoad" class="raised block"><span>Doppelte Filme suchen</span></button>
+        <div id="bmcDupList" class="verticalSection"></div>
       </form>
     </div>
   </div>
@@ -143,6 +152,36 @@
     $('#bmcTmdbAgain').addEventListener('click', function () {
       ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Plugins/' + ID + '/Refresh') })
         .then(function () { msg('Neuer Abgleich gestartet.'); load(); });
+    });
+    $('#bmcCollScan').addEventListener('click', function () {
+      ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Plugins/' + ID + '/collections'), dataType: 'json' })
+        .then(function (r) { msg('Sammlungen werden neu eingelesen (' + (r.Movies || 0) + ' Filme). Das dauert ein paar Minuten – danach unter „Sammlungen“ nachsehen.'); },
+              function () { msg('Konnte nicht gestartet werden.'); });
+    });
+    function esc(t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
+    function gb(b) { return b ? (b / 1073741824).toFixed(2).replace('.', ',') + ' GB' : '?'; }
+    function dupLoad() {
+      var box = $('#bmcDupList'); box.innerHTML = '<p>Suche …</p>';
+      ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Plugins/' + ID + '/dupes'), dataType: 'json' }).then(function (r) {
+        if (!r.Count) { box.innerHTML = '<p>Keine doppelten Filme gefunden. 👍</p>'; return; }
+        box.innerHTML = '<p><b>' + r.Count + '</b> Filme sind mehrfach vorhanden:</p>' + r.Groups.map(function (g) {
+          return '<div style="margin:.8em 0;padding:.6em .8em;border-radius:.5em;background:rgba(255,255,255,.05)"><b>' + esc(g.Name) + (g.Year ? ' (' + g.Year + ')' : '') + '</b>' +
+            g.Files.map(function (f) {
+              return '<div style="display:flex;gap:.8em;align-items:center;margin-top:.4em;flex-wrap:wrap"><span style="flex:1;min-width:16em;word-break:break-all;opacity:.85">' +
+                (f.Keep ? '★ ' : '') + esc(f.Path) + '</span><span>' + (f.Height ? f.Height + 'p ' : '') + esc(f.Codec) + ' · ' + gb(f.Bytes) + '</span>' +
+                '<button is="emby-button" type="button" class="raised bmcDupDel" data-id="' + f.Id + '" data-path="' + esc(f.Path) + '" style="background:#8b1e1e;color:#fff;margin:0"><span>Löschen</span></button></div>';
+            }).join('') + '</div>';
+        }).join('');
+      }, function () { box.innerHTML = '<p>Liste konnte nicht geladen werden.</p>'; });
+    }
+    $('#bmcDupLoad').addEventListener('click', dupLoad);
+    $('#bmcDupList').addEventListener('click', function (e) {
+      var b = e.target.closest('.bmcDupDel'); if (!b) return;
+      if (!window.confirm('Diese Datei endgültig vom NAS löschen?\n\n' + b.getAttribute('data-path'))) return;
+      b.disabled = true;
+      ApiClient.ajax({ type: 'POST', url: ApiClient.getUrl('Plugins/' + ID + '/dupdelete'), data: JSON.stringify({ Id: b.getAttribute('data-id') }), contentType: 'application/json', dataType: 'json' })
+        .then(function () { msg('Gelöscht. Die Bibliothek wird neu eingelesen.'); setTimeout(dupLoad, 4000); },
+              function (x) { b.disabled = false; msg('Löschen fehlgeschlagen.'); });
     });
     if (page.classList.contains('page') && document.contains(page)) load();
   })();
