@@ -589,6 +589,20 @@ def dup_delete(h, d):
     except OSError as e:
         return J(h, {'error': 'Löschen fehlgeschlagen: %s' % e.strerror}, 500)
     print('BMC Doppelte: gelöscht', show_path(str(f)), flush=True)
+    # dazugehörige Bilder mitlöschen – nur die mit dem Dateinamen DIESER Datei (z. B. „Film - 720p-poster.jpg“),
+    # nie Ordner-Bilder wie poster.jpg/fanart.jpg, die zur verbleibenden Version gehören
+    gone = 0
+    st = f.stem.lower()
+    for x in f.parent.iterdir():
+        n = x.name.lower()
+        if x.is_file() and x.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp', '.tbn') and \
+                (x.stem.lower() == st or n.startswith(st + '-') or n.startswith(st + '.')):
+            try:
+                x.unlink(); gone += 1
+            except OSError:
+                pass
+    if gone:
+        print('BMC Doppelte: %d Bild(er) mitgelöscht' % gone, flush=True)
     if S.scan_lock.acquire(blocking=False):
         threading.Thread(target=lambda: (S.run_scan('manual', lock_held=True), invalidate()), daemon=True).start()
     return J(h, {'ok': True})
