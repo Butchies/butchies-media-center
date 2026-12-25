@@ -1,3 +1,5 @@
+## 25.12.2026 – Butchies Media Center 4.1.9: Angemeldet bleiben – zweite Reserve: Der Server erkennt das Gerät an Adresse + Browser-Kennung (im Heimnetz jedes Gerät, von unterwegs nur Echo Show/Silk) und stellt die Anmeldung wieder her, auch wenn der Browser Seitenspeicher UND Cookies gelöscht hat. Nach „Abmelden“ wird der Eintrag gelöscht.
+
 ## 25.12.2026 – Butchies Media Center 4.1.8: Echo Show: Wischen ruhiger – Kartenreihen ohne Schnapp-Punkte und weiches Scrollen, seitliches Wischen schiebt die Seite nicht mehr mit hoch/runter (overscroll-behavior), keine Hover-Vergrößerung beim Antippen.
 
 ## 25.12.2026 – Butchies Media Center 4.1.7: Sammlungen zeigen fehlende (schon erschienene) Filme der Reihe als graues Cover mit „Fehlt“ – nur in Sammlungen, nicht anklickbar. TV-App: Auf der Detailseite steuert die Fernbedienung nur noch Knöpfe, Karten (Besetzung, Staffeln, Ähnliches) und Reiter an – nicht mehr Genres, Studios, Links im Text und Datei-Infos.

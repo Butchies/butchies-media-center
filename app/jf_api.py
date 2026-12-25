@@ -2060,9 +2060,9 @@ def route(h, method, path, p):
     if p == '/bmc/qr/approve' and method == 'POST':
         return jf_qr.approve(h, user) if user else J(h, {'error': 'AUTH_REQUIRED'}, 401)
     if p == '/sessions/logout' and method == 'POST':
-        S.accounts.logout(auth_token(h)); keep = keep_cookie(h)
+        device_forget(auth_token(h)); S.accounts.logout(auth_token(h)); keep = keep_cookie(h)
         if keep:
-            S.accounts.logout(keep)
+            device_forget(keep); S.accounts.logout(keep)
         h.send(204, b'', 'text/plain', {'Set-Cookie': keep_cookie_header(h, '', 0)}); return True
     if p in ('/users/me',) or (len(lp) == 2 and lp[0] == 'users' and norm_id(lp[1]) and method == 'GET'):
         return J(h, user_dto(user, sid))
@@ -3007,9 +3007,64 @@ def login(h, sid):
     body = json.dumps({'User': ud, 'SessionInfo': session, 'AccessToken': token, 'ServerId': sid}, ensure_ascii=False).encode()
     # Reserve für Browser, die beim Schließen den Seitenspeicher leeren (z. B. Silk auf dem Echo Show):
     # „Angemeldet bleiben“ legt zusätzlich ein Cookie ab, mit dem /bmc/restore die Anmeldung wiederherstellt.
+    if remember:
+        device_remember(h, token)
     h.send(200, body, 'application/json; charset=utf-8',
            {'X-Frame-Options': 'SAMEORIGIN', 'Set-Cookie': keep_cookie_header(h, token if remember else '', KEEP_SECONDS if remember else 0)})
     return True
+
+
+# ---- Geräte-Erkennung (zweite Reserve, falls ein Browser auch Cookies löscht – z. B. Silk auf dem Echo Show) ----
+# Ein Browser kann die MAC-Adresse nicht verraten. Erkannt wird das Gerät deshalb an Adresse + Browser-Kennung (User-Agent):
+#  - im Heimnetz (192.168…, 10…, 172.16–31…): jedes Gerät
+#  - von unterwegs nur Echo Show (Silk) mit genau gleicher Kennung
+# Gespeichert wird nur ein Prüfwert (sha256), nach „Abmelden“ wird der Eintrag gelöscht.
+def _dev_key(h):
+    import ipaddress
+    ip = S.client_ip(h); ua = (h.headers.get('User-Agent') or '')[:400]
+    try:
+        lan = ipaddress.ip_address(ip).is_private
+    except ValueError:
+        lan = False
+    if not ua or not (lan or re.search(r'\bSilk/|AEO[A-Z]{1,3}[ ;)]', ua)):
+        return None
+    return hashlib.sha256(('%s|%s' % (ip, ua)).encode()).hexdigest()
+
+
+def _dev_file():
+    return S.DATA / 'meta' / 'geraete.json'
+
+
+def _dev_load():
+    try:
+        return json.loads(_dev_file().read_text('utf-8'))
+    except (OSError, ValueError):
+        return {}
+
+
+def _dev_store(d):
+    f = _dev_file(); f.parent.mkdir(parents=True, exist_ok=True)
+    tmp = f.with_suffix('.tmp'); tmp.write_text(json.dumps(d), 'utf-8'); tmp.replace(f)
+
+
+def device_remember(h, token):
+    k = _dev_key(h)
+    if not k:
+        return
+    d = _dev_load(); d[k] = {'t': token, 'at': int(time.time())}
+    _dev_store(d)
+
+
+def device_forget(token):
+    d = _dev_load(); n = {k: v for k, v in d.items() if v.get('t') != token}
+    if len(n) != len(d):
+        _dev_store(n)
+
+
+def device_token(h):
+    k = _dev_key(h)
+    v = _dev_load().get(k) if k else None
+    return v.get('t') if v else ''
 
 
 KEEP_COOKIE = 'bmc_keep'
@@ -3033,6 +3088,13 @@ def restore(h, sid):
     """Anmeldung aus dem „Angemeldet bleiben“-Cookie zurückgeben (nur gleiche Seite, Cookie ist HttpOnly/SameSite=Strict)."""
     token = keep_cookie(h)
     user = S.accounts.user(token) if token else None
+    if not user:                       # kein (gültiges) Cookie mehr -> Gerät an Adresse + Kennung erkennen
+        t2 = device_token(h)
+        u2 = S.accounts.user(t2) if t2 else None
+        if u2:
+            token, user = t2, u2
+        elif t2:
+            device_forget(t2)
     if not user:
         h.send(401, b'{}', 'application/json', {'Set-Cookie': keep_cookie_header(h, '', 0)} if token else {})
         return True
