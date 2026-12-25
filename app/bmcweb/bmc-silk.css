@@ -78,3 +78,15 @@ html.bmc-silk .videoOsdBottom .mdl-slider::-webkit-slider-thumb { transform: sca
 html.bmc-silk .bmcNav button { width: 64px; height: 64px; }
 html.bmc-silk .bmcNav svg { width: 44px; height: 44px; }
 html.bmc-silk .bmcNav { gap: 6px; }
+
+/* 4.1.8 Echo Show: Wischen in den Kartenreihen ruhiger – waagerecht wischen bewegt nur die Reihe, senkrecht nur die Seite.
+   Vorher sprang die Seite beim seitlichen Wischen hoch/runter (beide Richtungen gleichzeitig, weiches Scrollen, Schnapp-Punkte). */
+html.bmc-silk, html.bmc-silk body { scroll-behavior: auto !important; overscroll-behavior-y: none; }
+html.bmc-silk .emby-scroller, html.bmc-silk .scrollX, html.bmc-silk .itemsContainer.scrollSlider,
+html.bmc-silk [is="emby-scroller"] { touch-action: pan-x pan-y !important; overscroll-behavior-x: contain !important;
+  scroll-snap-type: none !important; scroll-behavior: auto !important; -webkit-overflow-scrolling: touch; }
+html.bmc-silk .scrollSlider > *, html.bmc-silk .card { scroll-snap-align: none !important; }
+/* kein Wackeln durch Hover-Effekte beim Antippen/Wischen */
+html.bmc-silk .card:hover .cardBox, html.bmc-silk .card:hover .cardScalable, html.bmc-silk .card:hover .cardImageContainer,
+html.bmc-silk .card:focus .cardBox { transform: none !important; }
+html.bmc-silk .cardOverlayContainer { display: none !important; }

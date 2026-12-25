@@ -1,3 +1,5 @@
+## 25.12.2026 – Butchies Media Center 4.1.8: Echo Show: Wischen ruhiger – Kartenreihen ohne Schnapp-Punkte und weiches Scrollen, seitliches Wischen schiebt die Seite nicht mehr mit hoch/runter (overscroll-behavior), keine Hover-Vergrößerung beim Antippen.
+
 ## 25.12.2026 – Butchies Media Center 4.1.7: Sammlungen zeigen fehlende (schon erschienene) Filme der Reihe als graues Cover mit „Fehlt“ – nur in Sammlungen, nicht anklickbar. TV-App: Auf der Detailseite steuert die Fernbedienung nur noch Knöpfe, Karten (Besetzung, Staffeln, Ähnliches) und Reiter an – nicht mehr Genres, Studios, Links im Text und Datei-Infos.
 
 ## 20.12.2026 – Butchies Media Center 4.1.6: TV-App: „Abspielen“ im großen Startbild startete bei Folgen immer den originalen Player (Info-Link zeigt auf die Serie) – jetzt Geräte-Player. System-Check erkennt das Format auch am Dateinamen (x265/HEVC, DTS, AC3, E-AC3), wenn die Technikdaten noch nicht gelesen sind.
