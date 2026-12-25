@@ -1,3 +1,5 @@
+## 25.12.2026 – Butchies Media Center 4.1.7: Sammlungen zeigen fehlende (schon erschienene) Filme der Reihe als graues Cover mit „Fehlt“ – nur in Sammlungen, nicht anklickbar. TV-App: Auf der Detailseite steuert die Fernbedienung nur noch Knöpfe, Karten (Besetzung, Staffeln, Ähnliches) und Reiter an – nicht mehr Genres, Studios, Links im Text und Datei-Infos.
+
 ## 20.12.2026 – Butchies Media Center 4.1.6: TV-App: „Abspielen“ im großen Startbild startete bei Folgen immer den originalen Player (Info-Link zeigt auf die Serie) – jetzt Geräte-Player. System-Check erkennt das Format auch am Dateinamen (x265/HEVC, DTS, AC3, E-AC3), wenn die Technikdaten noch nicht gelesen sind.
 
 ## 19.12.2026 – Butchies Media Center 4.1.5 / TV-App 5.0.1: TV-App: Geräte-Player (VLC) schaltet nach 10 s ohne Bild automatisch auf Software-Decoder (vorher nur schwarz). System-Check: Ist „Web-Player“ gewählt, prüft die App vor dem Start, ob das Gerät Video- und Tonformat kann – sonst wird automatisch der eigene Geräte-Player benutzt.

@@ -687,6 +687,16 @@ def series_wide(ser):
 
 
 def dto(cat, o, state, sid, full=False):
+    if o.get('missing'):   # Film der Reihe, der nicht vorhanden ist (nur in Sammlungen, grau angezeigt)
+        d = {'Name': o['name'], 'ServerId': sid, 'Id': o['jid'], 'Type': 'Movie', 'IsFolder': False, 'LocationType': 'Virtual',
+             'IsMissing': True, 'MediaType': 'Video', 'ParentId': o['parent'], 'ProductionYear': o['year'],
+             'PremiereDate': '%04d-01-01T00:00:00.0000000Z' % o['year'], 'SortName': o['sort_name'], 'CanDelete': False,
+             'CanDownload': False, 'ImageTags': {}, 'BackdropImageTags': [], 'ImageBlurHashes': {}, 'PrimaryImageAspectRatio': 2 / 3,
+             'ProviderIds': {'Tmdb': o['ids']['tmdb']}, 'Overview': o.get('overview') or '', 'Tags': ['bmc-fehlt'],
+             'UserData': {'Played': False, 'IsFavorite': False, 'PlaybackPositionTicks': 0, 'PlayCount': 0, 'Key': o['jid']}}
+        if o.get('cover_tag'):
+            d['ImageTags']['Primary'] = o['cover_tag']
+        return d
     t = o['type']
     d = {'Name': o['name'], 'ServerId': sid, 'Id': o['jid'], 'Type': t, 'IsFolder': bool(o.get('folder')),
          'DateCreated': iso(o.get('date') or 0), 'SortName': (o.get('sort_name') or o['name'] or '').lower(), 'LocationType': 'FileSystem',
@@ -1162,6 +1172,8 @@ def query_items(cat, q, user, state, forced_parent=None):
                 pool += [items[z] for z in p['children']]
         else:
             pool = [items[ch] for ch in p.get('children', [])]
+            if p['type'] == 'BoxSet':
+                pool += p.get('missing_items') or []      # fehlende Filme der Reihe (grau)
     else:
         pool = [o for o in items.values() if o['type'] != 'CollectionFolder'] if (recursive or types) else [items[i] for i in cat['libs']]
     if not ids and not (parent and items.get(parent, {}).get('type') in ('Playlist', 'BoxSet') or parent in (jf_playlists.VIEW_ID, jf_playlists.BOX_VIEW_ID)):
@@ -2199,7 +2211,9 @@ def route(h, method, path, p):
     m = re.fullmatch(r'/(?:users/[0-9a-f-]+/)?items/([0-9a-f-]{32,36})(?:/(.*))?', p)
     if m:
         iid = norm_id(m.group(1)); rest = m.group(2) or ''
-        o = cat['items'].get(iid) or cat.get('people', {}).get(iid)
+        o = cat['items'].get(iid) or cat.get('people', {}).get(iid) or cat.get('missing', {}).get(iid)
+        if o and o.get('missing') and rest and not rest.startswith('images'):
+            return J(h, {'error': 'NOT_FOUND'}, 404)   # fehlender Film: nur Bild und Grunddaten
         if rest == 'refresh' and method == 'POST':
             if user[2] != 'admin':
                 return J(h, {'error': 'FORBIDDEN'}, 403)

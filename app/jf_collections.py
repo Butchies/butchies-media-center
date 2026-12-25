@@ -91,6 +91,22 @@ def add(cat, items, view):
              'children': [x['jid'] for x in movies], 'entries': [(x['jid'], x['jid']) for x in movies],
              'media_type': 'Video', 'kind': 'boxset', 'overview': info.get('overview') or '',
              'cover': cover, 'cover_tag': (hashlib.md5(str(cover).encode()).hexdigest()[:12] if cover else None)}
+        # Fehlende Filme der Reihe (schon erschienen, aber nicht vorhanden): nur hier in der Sammlung als graues Cover,
+        # NICHT in items (sonst tauchten sie in „Filme“, Suche, „Neu“ … auf)
+        have = {str((x.get('ids') or {}).get('tmdb') or '') for x in movies}
+        miss = []
+        today = time.strftime('%Y-%m-%d')
+        for pt in info.get('parts') or []:
+            if str(pt.get('id')) in have or not pt.get('date') or pt['date'] > today:
+                continue
+            mid = '94' + hashlib.md5(('fehlt' + str(pt['id'])).encode()).hexdigest()[:30]
+            pc = pt.get('poster') if pt.get('poster') and Path(pt['poster']).is_file() else None
+            miss.append({'jid': mid, 'type': 'Movie', 'missing': True, 'parent': jid, 'name': pt.get('title') or '?',
+                         'year': int(pt['date'][:4]), 'kind': 'video', 'sort_name': (pt.get('title') or '').lower(), 'date': 0,
+                         'ids': {'tmdb': str(pt['id'])}, 'overview': pt.get('overview') or '',
+                         'cover': pc, 'cover_tag': (hashlib.md5(str(pc).encode()).hexdigest()[:12] if pc else None)})
+        o['missing_items'] = miss
+        cat.setdefault('missing', {}).update({x['jid']: x for x in miss})
         items[jid] = o
         view['children'].append(jid)
         n += 1
@@ -140,12 +156,33 @@ def _poster(cid, lang, pp=None):
     return None
 
 
+def _used(cat, d, cid):
+    """Wird die Sammlung angezeigt (mind. MIN_MOVIES vorhandene Filme)?"""
+    return sum(1 for tid, _ in _movies(cat) if str(d['m'].get(tid)) == str(cid)) >= MIN_MOVIES
+
+
+def _parts(c, cid):
+    """Filmliste einer TMDb-Sammlung; kleines Plakat (w185) nur für die Grau-Anzeige, im Datenordner der App."""
+    out = []
+    for pt in c.get('parts') or []:
+        if not pt.get('id'):
+            continue
+        poster = None
+        if pt.get('poster_path'):
+            pp = pt['poster_path']
+            poster = M.download(pp, 'w185', S.DATA / 'meta' / 'coll' / 'fehlt' / ('%s%s' % (pt['id'], pp[pp.rfind('.'):] if '.' in pp else '.jpg')))
+        out.append({'id': pt['id'], 'title': pt.get('title') or '', 'date': pt.get('release_date') or '',
+                    'overview': (pt.get('overview') or '')[:600], 'poster': str(poster) if poster else None})
+    return out
+
+
 def _run_once():
     cat = A.catalog()
     with _lock:
         d = json.loads(json.dumps(_load()))
     todo = [tid for tid, _ in _movies(cat) if tid not in d['m']]
     new = 0
+    again = 0
     lang = M.settings()['Language']
     for i, tid in enumerate(todo):
         try:
@@ -166,14 +203,24 @@ def _run_once():
                 if name.endswith(cut) and len(name) > len(cut) + 1:
                     name = name[:-len(cut)].strip(' -–')
             poster = _poster(cid, lang, c.get('poster_path') or bc.get('poster_path'))
-            d['c'][cid] = {'name': name, 'overview': c.get('overview') or '', 'poster': poster, 'ptry': time.time()}
+            d['c'][cid] = {'name': name, 'overview': c.get('overview') or '', 'poster': poster, 'ptry': time.time(),
+                           'parts': _parts(c, cid)}
             new += 1
         if i % 25 == 24:
             with _lock:
                 _store(d)
         time.sleep(0.3)
+    # ältere Sammlungen kennen ihre Filmliste noch nicht -> einmal nachholen (für die grauen „fehlt“-Cover)
+    for cid, info in d['c'].items():
+        if 'parts' in info or not _used(cat, d, cid):
+            continue
+        try:
+            c = M.tmdb('/collection/%s' % cid, language=lang) or {}
+        except M.TmdbError:
+            break
+        info['parts'] = _parts(c, cid); again += 1
+        time.sleep(0.3)
     # Sammlungen ohne Plakat (früher fehlgeschlagen oder Datei gelöscht): höchstens einmal am Tag neu versuchen
-    again = 0
     for cid, info in d['c'].items():
         have = info.get('poster') and Path(info['poster']).is_file()
         if have or time.time() - info.get('ptry', 0) < 86400:

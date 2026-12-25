@@ -97,6 +97,10 @@
   function usable(el) {
     if (el.disabled || el.closest('[aria-hidden="true"],.hide,[hidden],[inert]')) return null;
     if (el.closest('.cardOverlayContainer') && !el.matches('a.cardImageContainer')) return null;   // in Filmkacheln nur das Bild
+    // Detailseite: nur Knöpfe (Abspielen …), Karten (Besetzung, Staffeln, Ähnliches) und Reiter ansteuern –
+    // nicht durch Genres, Studios, Schlagwörter, Links im Text und die Datei-Infos klicken
+    if (el.closest('#itemDetailPage') && !el.closest('.mainDetailButtons, .card, .itemAction.cardImageContainer, .emby-scrollbuttons, .detailsTabs, .emby-tabs, .bmcVlc, .btnSeasonsMore, .selectSourceContainer, .selectAudioContainer, .selectSubtitlesContainer, .selectVideoContainer'))
+      return null;
     if (el.matches('.textActionButton') && el.closest('.card') && el.closest('.card').querySelector('a.cardImageContainer')) return null;
     var r = el.getBoundingClientRect();
     if (r.width < 6 || r.height < 6) return null;
