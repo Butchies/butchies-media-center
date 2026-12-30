@@ -57,6 +57,9 @@ def setup(server_module):
     jf_themes.setup(server_module, _sys.modules[__name__])
     jf_images.setup(server_module, _sys.modules[__name__], jf_meta)
     jf_sessions.setup(server_module, _sys.modules[__name__])
+    import jf_devices, jf_geoip
+    jf_devices.setup(server_module, _sys.modules[__name__])
+    jf_geoip.setup(server_module)
     jf_playlists.setup(server_module, _sys.modules[__name__])
     jf_thumbs.setup(server_module, _sys.modules[__name__])
     jf_qr.setup(server_module, _sys.modules[__name__])
@@ -571,7 +574,22 @@ def duplicates():
     return {'Groups': out, 'Count': len(out)}
 
 
+def _dev_ok(h, right):
+    import jf_devices
+    return jf_devices.allowed(h, right)
+
+
+def _dev_log(h, icon, text):
+    try:
+        import jf_devices
+        jf_devices.log(h, icon, text)
+    except Exception:
+        pass
+
+
 def dup_delete(h, d):
+    if not _dev_ok(h, 'del'):
+        return J(h, {'error': 'Auf diesem Gerät ist Löschen gesperrt.'}, 403)
     """Löscht genau EINE Videodatei eines doppelten Films – nur auf ausdrücklichen Klick des Administrators,
     nur Dateien im Medienordner, nur wenn es vom selben Film noch eine andere Datei gibt."""
     iid = norm_id(str(d.get('Id') or ''))
@@ -589,6 +607,7 @@ def dup_delete(h, d):
     except OSError as e:
         return J(h, {'error': 'Löschen fehlgeschlagen: %s' % e.strerror}, 500)
     print('BMC Doppelte: gelöscht', show_path(str(f)), flush=True)
+    _dev_log(h, '🗑', 'Doppelte Datei gelöscht: %s' % f.name)
     # dazugehörige Bilder mitlöschen – nur die mit dem Dateinamen DIESER Datei (z. B. „Film - 720p-poster.jpg“),
     # nie Ordner-Bilder wie poster.jpg/fanart.jpg, die zur verbleibenden Version gehören
     gone = 0
@@ -1581,7 +1600,7 @@ def theme_head():
     links = ''.join('<link rel="stylesheet" href="%s" media="not all" data-bmc-theme="%s">' % (css, tid)
                     for tid, (_n, _b, files) in EXTRA_THEMES.items() for css in files)
     splash = 'true' if jf_settings().get('splash_on', True) else 'false'
-    return (links + '<script>try{if(!document.documentElement.getAttribute("data-culture"))document.documentElement.setAttribute("data-culture","de")}catch(e){}</script><script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script><script defer src="bmc/bmc-fast.js"></script><script defer src="bmc/bmc-embylook.js"></script><script defer src="bmc/bmc-progress.js"></script><script defer src="bmc/bmc-latest.js"></script><script defer src="bmc/bmc-vlc.js"></script>'+('<script defer src="bmc/bmc-collection-preview.js"></script>' if jf_settings().get('coll_preview', False) else '')+''
+    return (links + '<script>try{if(!document.documentElement.getAttribute("data-culture"))document.documentElement.setAttribute("data-culture","de")}catch(e){}</script><script src="bmc/bmc-keep.js"></script><script src="bmc/bmc-silk.js"></script><script src="bmc/bmc-tv.js"></script><script src="bmc/bmc-themes.js"></script><script defer src="bmc/bmc-links.js"></script><script defer src="bmc/bmc-credits.js"></script><script defer src="bmc/bmc-autometa.js"></script><script defer src="bmc/bmc-fast.js"></script><script defer src="bmc/bmc-embylook.js"></script><script defer src="bmc/bmc-progress.js"></script><script defer src="bmc/bmc-latest.js"></script><script defer src="bmc/bmc-vlc.js"></script><script defer src="bmc/bmc-devices.js"></script>'+('<script defer src="bmc/bmc-collection-preview.js"></script>' if jf_settings().get('coll_preview', False) else '')+''
                     '<script defer src="bmc/bmc-defaults.js"></script><script defer src="bmc/bmc-uisize.js"></script><script defer src="bmc/bmc-account.js"></script><script defer src="bmc/bmc-login.js"></script><script defer src="bmc/bmc-options.js"></script><script defer src="bmc/bmc-codectest.js"></script>'
                     '<link rel="stylesheet" href="bmc/bmc-brand.css"><link rel="stylesheet" href="bmc/bmc-splash.css"><link rel="stylesheet" href="bmc/bmc-login.css">'
                     '<script>window.BMC_SPLASH={on:%s}</script>'
@@ -1942,7 +1961,10 @@ def plugin_route(h, method, p):
         if act == 'trash' and method == 'POST':           # Papierkörbe im Medienordner anzeigen
             return J(h, trash_info())
         if act == 'trashempty' and method == 'POST':      # Papierkörbe endgültig leeren
-            return J(h, trash_empty())
+            if not _dev_ok(h, 'del'):
+                return J(h, {'error': 'Auf diesem Gerät ist Löschen gesperrt.'}, 403)
+            r = trash_empty(); _dev_log(h, '🗑', 'Papierkorb geleert: %d Dateien' % r['Files'])
+            return J(h, r)
         if act == 'progress' and method == 'POST':        # Fortschritt: Bibliothek einlesen + Sammlungen
             import jf_collections
             return J(h, {'Scanning': S.scan_lock.locked(), 'Collections': dict(jf_collections.PROG)})
@@ -2152,6 +2174,25 @@ def route(h, method, path, p):
             return J(h, {'error': 'AUTH_REQUIRED'}, 401) if is_api(p) else False
     if user:
         jf_sessions.touch(h, user)
+        import jf_devices
+        if user[2] == 'admin' and not jf_devices.allowed(h, 'admin'):
+            user = (user[0], user[1], 'user')      # dieses Gerät darf nicht verwalten (Dashboard, Bearbeiten, Löschen)
+        if p.startswith('/bmc/devices'):           # neue Geräte-Seite (nur Administrator)
+            if user[2] != 'admin':
+                return J(h, {'error': 'FORBIDDEN'}, 403)
+            if p == '/bmc/devices' and method == 'GET':
+                import jf_geoip
+                r = jf_devices.listing(); r['Geo'] = dict(jf_geoip.STATUS); r['Me'] = jf_devices.device_id(h)
+                return J(h, r)
+            if p == '/bmc/devices/log' and method == 'GET':
+                return J(h, jf_devices.device_log(str(q.get('id') or '')))
+            if p == '/bmc/devices/rights' and method == 'POST':
+                d = body_json(h); did = str(d.get('Id') or '')
+                if did == jf_devices.device_id(h) and d.get('Rights', {}).get('admin') is False:
+                    return J(h, {'error': 'Dem Gerät, an dem du gerade sitzt, kannst du die Verwaltung nicht wegnehmen – sonst sperrst du dich aus.'}, 400)
+                jf_devices.set_rights(did, d.get('Rights') or {})
+                return J(h, {'ok': True})
+            return J(h, {'error': 'NOT_FOUND'}, 404)
         import jf_admin
         r = jf_admin.route(h, method, path, p, q, user, sid)
         if r is not None:
@@ -2313,7 +2354,7 @@ def route(h, method, path, p):
     # Identifizieren (TMDB-Suche) – nur Admin
     m = re.fullmatch(r'/items/remotesearch/(movie|series|apply/([0-9a-f-]{32,36}))', p)
     if m and method == 'POST':
-        if user[2] != 'admin':
+        if user[2] != 'admin' or not _dev_ok(h, 'edit'):
             return J(h, {'error': 'FORBIDDEN'}, 403)
         d = body_json(h)
         if m.group(2):
@@ -2365,6 +2406,10 @@ def route(h, method, path, p):
             jf_meta.forget([k for k in keys if not (eds.get(k) or {}).get('lock_data')])  # gesperrte Einträge bleiben
             return none(h)
         if rest.startswith(('images', 'remoteimages')):
+            if method != 'GET' and not _dev_ok(h, 'edit'):
+                return J(h, {'error': 'FORBIDDEN'}, 403)
+            if method in ('POST', 'DELETE'):
+                _dev_log(h, '🖼', 'Bild %s: %s' % ('gelöscht' if method == 'DELETE' else 'geändert', (o or {}).get('name', '')))
             r = jf_images.route(h, method, cat, o, rest, q, user)
             if r is not None:
                 return True
@@ -2390,8 +2435,9 @@ def route(h, method, path, p):
         if rest == '' and method == 'DELETE' and o and o['type'] in ('Playlist', 'BoxSet'):
             return none(h) if jf_playlists.delete(user, iid) else J(h, {'error': 'NOT_FOUND'}, 404)
         if rest == '' and method == 'POST':
-            if user[2] != 'admin':
+            if user[2] != 'admin' or not _dev_ok(h, 'edit'):
                 return J(h, {'error': 'FORBIDDEN'}, 403)
+            _dev_log(h, '✎', 'Angaben bearbeitet: %s' % (o or {}).get('name', ''))
             return save_item_edit(h, cat, o, body_json(h))
         if rest == 'externalidinfos':
             t = 'Series' if o['type'] == 'Series' else 'Movie'
@@ -2404,6 +2450,10 @@ def route(h, method, path, p):
                          'Countries': [{'Name': 'DE', 'DisplayName': 'Deutschland', 'TwoLetterISORegionName': 'DE', 'ThreeLetterISORegionName': 'DEU'}],
                          'Cultures': [{'Name': 'German', 'DisplayName': 'Deutsch', 'TwoLetterISOLanguageName': 'de', 'ThreeLetterISOLanguageName': 'ger', 'ThreeLetterISOLanguageNames': ['ger']}],
                          'ExternalIdInfos': [], 'ContentType': None, 'ContentTypeOptions': []})
+        if rest == 'download' and not _dev_ok(h, 'dl'):
+            return J(h, {'error': 'Auf diesem Gerät ist Herunterladen gesperrt.'}, 403)
+        if rest == 'playbackinfo' and not _dev_ok(h, 'play'):
+            return J(h, {'error': 'Auf diesem Gerät ist Abspielen gesperrt.'}, 403)
         if rest == 'playbackinfo':
             body = body_json(h) if method == 'POST' else {}
             if blocked(o):
@@ -2510,6 +2560,8 @@ def route(h, method, path, p):
 
     # Streams
     m = re.fullmatch(r'/(videos|audio)/([0-9a-f-]{32,36})/(?:stream|universal|main|master)(?:\.[a-z0-9]+)?', p)
+    if m and not _dev_ok(h, 'dl' if q.get('bmcdl') else 'play'):
+        return J(h, {'error': 'Auf diesem Gerät ist Abspielen gesperrt.'}, 403)
     if m:
         o = cat['items'].get(norm_id(m.group(2)))
         if not o or o.get('folder'):
@@ -3138,6 +3190,7 @@ def login(h, sid):
     # „Angemeldet bleiben“ legt zusätzlich ein Cookie ab, mit dem /bmc/restore die Anmeldung wiederherstellt.
     if remember:
         device_remember(h, token)
+    _dev_log(h, '🔑', 'Angemeldet')
     h.send(200, body, 'application/json; charset=utf-8',
            {'X-Frame-Options': 'SAMEORIGIN', 'Set-Cookie': keep_cookie_header(h, token if remember else '', KEEP_SECONDS if remember else 0)})
     return True

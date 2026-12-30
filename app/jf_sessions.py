@@ -78,6 +78,11 @@ def touch(h, user):
                           (ci['device_id'], user[0], user[1], ci['client'], ci['device'], ci['version'], now))
         except Exception as e:
             print('JF Geräte:', type(e).__name__, str(e)[:100], flush=True)
+        try:
+            import jf_devices
+            jf_devices.seen(h, ci['device_id'])
+        except Exception as e:
+            print('BMC Geräte:', type(e).__name__, str(e)[:100], flush=True)
 
 
 def report(h, user, kind, d, o):
@@ -106,6 +111,17 @@ def report(h, user, kind, d, o):
             if d.get('PlaylistItemId'):
                 s['playlist_item'] = _clean(d['PlaylistItemId'], 40)
     sid = psid or ('%s-%s' % (did[:40], o['mid']))
+    if kind in ('start', 'stopped'):
+        try:
+            import jf_devices
+            nm = o.get('name') or ''
+            ser = o.get('series_name') or o.get('series')
+            if o.get('type') == 'Episode' and isinstance(ser, str):
+                nm = '%s – %s' % (ser, nm)
+            jf_devices.log(h, '▶' if kind == 'start' else '⏹',
+                           ('„%s“ gestartet' % nm) if kind == 'start' else ('„%s“ gestoppt bei %d min' % (nm, pos // 60)))
+        except Exception:
+            pass
     try:
         with S.sqlite_session(S.DATA / 'library.sqlite') as c:
             if kind == 'start':
