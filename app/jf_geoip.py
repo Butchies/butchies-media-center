@@ -98,7 +98,12 @@ def _build(month):
     tmp = d / 'download.csv.gz'
     STATUS.update(state='lädt %s' % month)
     req = urllib.request.Request(url, headers={'User-Agent': 'ButchiesMediaCenter'})
-    with urllib.request.urlopen(req, timeout=60) as r, open(tmp, 'wb') as out:
+    try:
+        import jf_meta
+        ctx = jf_meta._ssl()            # gleiche Zertifikate wie für TMDb (NAS-Python hat keine eigenen)
+    except Exception:
+        ctx = None
+    with urllib.request.urlopen(req, timeout=60, context=ctx) as r, open(tmp, 'wb') as out:
         while True:
             b = r.read(1 << 20)
             if not b:
@@ -150,6 +155,7 @@ def _build(month):
 def _loop():
     time.sleep(90)
     while True:
+        wait = 24 * 3600
         try:
             d = _dir()
             have = (d / 'month.txt').read_text().strip() if (d / 'month.txt').exists() else ''
@@ -165,6 +171,7 @@ def _loop():
                     if have != prev:
                         _build(prev)
         except Exception as e:
-            STATUS.update(state='Fehler: %s' % str(e)[:80])
+            STATUS.update(state='Fehler: %s – neuer Versuch in 1 Stunde' % str(e)[:80])
             print('BMC Standort-Liste:', type(e).__name__, str(e)[:120], flush=True)
-        time.sleep(24 * 3600)
+            wait = 3600
+        time.sleep(wait)
