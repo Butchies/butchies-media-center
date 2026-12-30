@@ -2190,7 +2190,13 @@ def route(h, method, path, p):
                 d = body_json(h); did = str(d.get('Id') or '')
                 if did == jf_devices.device_id(h) and d.get('Rights', {}).get('admin') is False:
                     return J(h, {'error': 'Dem Gerät, an dem du gerade sitzt, kannst du die Verwaltung nicht wegnehmen – sonst sperrst du dich aus.'}, 400)
-                jf_devices.set_rights(did, d.get('Rights') or {})
+                for x in [did] + [str(o) for o in (d.get('Older') or [])][:50]:
+                    jf_devices.set_rights(x, d.get('Rights') or {})
+                return J(h, {'ok': True})
+            if p == '/bmc/devices/remove' and method == 'POST':
+                for x in [str(o) for o in (body_json(h).get('Ids') or [])][:60]:
+                    if x != jf_devices.device_id(h):
+                        jf_sessions.delete_device(x)
                 return J(h, {'ok': True})
             return J(h, {'error': 'NOT_FOUND'}, 404)
         import jf_admin

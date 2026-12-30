@@ -79,9 +79,10 @@
         '<div class="row1"><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#5fd0f5" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="' + (ICON[d.Kind] || ICON.web) + '"></path></svg></div>' +
         '<span class="pill' + (d.Active ? ' on' : '') + '">' + (d.Active ? 'aktiv' : 'offline') + '</span></div>' +
         '<div class="nm">' + esc(d.Name) + (d.Id === st.data.Me ? ' <span class="sub">(dieses Gerät)</span>' : '') + '</div>' +
-        (d.Model ? '<div class="sub">' + esc(d.Model) + '</div>' : '') + '<div class="sub">' + esc(d.App) + '</div>' +
+        (d.Model && d.Model !== d.Name ? '<div class="sub">' + esc(d.Model) + '</div>' : '') + '<div class="sub">' + esc(d.App) + '</div>' +
         (d.Place ? '<div class="sub" style="color:#cfcfcf">📍 ' + esc(d.Place) + '</div>' : '') +
         '<div class="sub">Zuletzt: ' + (d.Last ? when(d.Last) : '–') + ' · ' + esc(d.User) + '</div>' +
+        (d.Sessions > 1 ? '<div class="sub" style="font-size:12px">' + d.Sessions + ' Anmeldungen zusammengefasst</div>' : '') +
         (locked ? '<div class="lock">🔒 eingeschränkt</div>' : '') + '</button>';
     }).join('') + '</div>' +
     (items.length ? '' : '<p class="sub">Keine Geräte in dieser Auswahl.</p>') +
@@ -114,7 +115,7 @@
       '<div class="msg" id="bmcDevMsg"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">' +
       '<button type="button" class="btn" data-rename="1">Umbenennen</button>' +
       (me ? '' : '<button type="button" class="btn red" data-del="1">Aus der Liste entfernen</button>') + '</div></div></section>';
-    api('/bmc/devices/log?id=' + encodeURIComponent(d.Id)).then(function (j) {
+    api('/bmc/devices/log?id=' + encodeURIComponent([d.Id].concat(d.Older || []).join(','))).then(function (j) {
       var l = document.getElementById('bmcDevLog'); if (!l) return;
       l.innerHTML = j.Items.length ? j.Items.map(function (e) {
         return '<div class="le"><span class="t">' + when(e.At) + '</span><span>' + esc(e.Icon) + '</span><span style="flex:1">' + esc(e.Text) + '</span><span class="w">' + esc(e.Place) + '</span></div>';
@@ -140,7 +141,7 @@
       if (nr[k] === true) delete nr[k];
       var danger = (k === 'del' || k === 'admin') && nr[k] !== false;
       if (danger && !window.confirm('„' + b.getAttribute('aria-label') + '“ für dieses Gerät wieder erlauben?')) return;
-      api('/bmc/devices/rights', { method: 'POST', body: JSON.stringify({ Id: d.Id, Rights: nr }) })
+      api('/bmc/devices/rights', { method: 'POST', body: JSON.stringify({ Id: d.Id, Older: d.Older || [], Rights: nr }) })
         .then(function () { d.Rights = nr; render(); }, function (er) { var m = document.getElementById('bmcDevMsg'); if (m) m.textContent = er.message; });
       return;
     }
@@ -152,7 +153,7 @@
     }
     if (e.target.closest('[data-del]')) {
       if (!window.confirm('Gerät „' + d.Name + '“ aus der Liste entfernen? (Meldet es sich wieder, erscheint es neu.)')) return;
-      window.ApiClient.ajax({ type: 'DELETE', url: window.ApiClient.getUrl('Devices', { id: d.Id }) })
+      api('/bmc/devices/remove', { method: 'POST', body: JSON.stringify({ Ids: [d.Id].concat(d.Older || []) }) })
         .then(function () { st.sel = null; load(); });
     }
   }, true);

@@ -166,23 +166,50 @@ def set_rights(did, d):
 
 
 # ---------------- Admin-Seite ----------------
+GENERIC = re.compile(r'^(Chrome|Firefox|Edge|Safari|Opera|Chrome Android|Firefox Android|Samsung Internet|Browser|Gerät|Fernseher|t)$', re.I)
+
+
 def listing():
+    """Geräte für die Admin-Seite. Browser bekommen nach dem Löschen ihrer Daten oft eine neue Kennung –
+    gleiche Geräte (gleiches Modell, gleiche App, gleicher Benutzer) werden deshalb zu EINER Kachel zusammengefasst;
+    Einträge, die 30 Tage nicht mehr da waren, räumt der Server weg. Die interne Laufband-Kennung (Abyss Spotlight) ist kein Gerät."""
     now = int(time.time())
     with S.sqlite_session(S.DATA / 'library.sqlite') as c:
+        old = [r[0] for r in c.execute('SELECT device_id FROM jf_devices WHERE last_seen<?', (now - 30 * 86400,)).fetchall()]
+        if old:
+            c.executemany('DELETE FROM jf_devices WHERE device_id=?', [(d,) for d in old])
         rows = c.execute('SELECT device_id,user_name,client,device,version,last_seen,custom_name,model,os,kind,place,ip '
-                         'FROM jf_devices ORDER BY last_seen DESC LIMIT 200').fetchall()
-    out = []
+                         'FROM jf_devices ORDER BY last_seen DESC LIMIT 300').fetchall()
+    out, groups = [], {}
     for did, uname, client, dev, ver, last, custom, model, os_, kind, place, ip in rows:
+        if did == 'abyss-spotlight' or (client or '').startswith('Abyss'):
+            continue
+        dev = re.sub(r'%20|%2B', ' ', dev or ''); client = re.sub(r'%20|%2B', ' ', client or '')
         if not kind:
             kind, model2, os2 = parse('', client, dev)
             model, os_ = model or model2, os_ or os2
-        out.append({'Id': did, 'Name': custom or re.sub(r'%20|%2B', ' ', dev or '') or did, 'App': ('%s %s' % (re.sub(r'%20', ' ', client or ''), ver or '')).strip(),
-                    'User': uname or '', 'Last': last, 'Active': now - (last or 0) < 600, 'Kind': kind or 'web', 'Model': model or '',
-                    'Os': os_ or '', 'Place': place or '', 'Ip': ip or '', 'Rights': rights_of(did)})
+        nice = ''
+        if model and GENERIC.match(dev.strip()):
+            a = model.split(' · ')
+            nice = ('%s (PC)' % re.sub(r' \d+$', '', a[1])) if a[0] == 'PC' and len(a) > 1 else a[0]
+        name = custom or nice or dev or did
+        key = (custom or '', kind, (model or dev).split(' · ')[0].lower(), client.lower(), uname or '')
+        g = groups.get(key)
+        if g:                       # älterer Eintrag desselben Geräts -> nur mitzählen
+            g['Older'].append(did)
+            continue
+        e = {'Id': did, 'Name': name, 'App': ('%s %s' % (client, ver or '')).strip(), 'User': uname or '', 'Last': last,
+             'Active': now - (last or 0) < 600, 'Kind': kind or 'web', 'Model': model or '', 'Os': os_ or '', 'Place': place or '',
+             'Ip': ip or '', 'Rights': rights_of(did), 'Older': []}
+        groups[key] = e; out.append(e)
+    for e in out:
+        e['Sessions'] = 1 + len(e['Older'])
     return {'Items': out}
 
 
 def device_log(did, limit=200):
+    ids = [x for x in str(did).split(',') if x][:50]
     with S.sqlite_session(S.DATA / 'library.sqlite') as c:
-        rows = c.execute('SELECT at,icon,text,place FROM device_log WHERE device_id=? ORDER BY at DESC LIMIT ?', (did, limit)).fetchall()
+        rows = c.execute('SELECT at,icon,text,place FROM device_log WHERE device_id IN (%s) ORDER BY at DESC LIMIT ?' % ','.join('?' * len(ids)),
+                         ids + [limit]).fetchall() if ids else []
     return {'Items': [{'At': a, 'Icon': i or '', 'Text': t or '', 'Place': p or ''} for a, i, t, p in rows]}
